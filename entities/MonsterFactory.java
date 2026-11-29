@@ -1,12 +1,8 @@
 package entities;
 
 import exceptions.InvalidMonsterException;
-import variants.slime.EarthSlime;
-import variants.slime.FireSlime;
-import variants.slime.NormalSlime;
-import variants.slime.SlimeVariant;
-import variants.slime.WaterSlime;
-import variants.slime.WindSlime;
+import variants.slime.*;
+import variants.wolf.*;
 
 public class MonsterFactory{
     /*
@@ -21,9 +17,6 @@ public class MonsterFactory{
     Valid monster types: slime
     NOTE: entity2, entity3 and entity4 are placeholders and still create a Slime for now.
 
-    getEntity() returns an Entity, so to call a monster-specific method (like setElement)
-    you have to cast it first: ((Slime) slime01).setElement("water");
-
     Throws InvalidMonsterException if the monster type or the element does not exist.
      */
     Entity newentity;
@@ -31,6 +24,9 @@ public class MonsterFactory{
         switch (entity){
             case "slime":
                 newentity = new Slime(slimeVariant(element));
+                break;
+            case "wolf":
+                 newentity = new Wolf(wolfVariant(element));
                 break;
             default:
                 throw new InvalidMonsterException("The entity "+entity+" does not exist in our game gng");
@@ -51,5 +47,17 @@ public class MonsterFactory{
             default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
         };
     }
+
+    public static WolfVariant wolfVariant(String element) {
+        return switch (element) {
+            case "fire" -> new FireWolf();
+            case "water" -> new WaterWolf();
+            case "earth" -> new EarthWolf();
+            case "wind" -> new WindWolf();
+            case "none", "normal" -> new NormalWolf();
+            default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
+        };
+    }
+
 
 }
