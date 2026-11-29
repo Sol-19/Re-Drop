@@ -26,30 +26,16 @@ public class Game {
     public static void userEdit(Monster monster) {
 
         while (true) {
-            System.out.print("Change element: ");
-            String userinput = scanner.nextLine().trim().toLowerCase();
+            System.out.print("Change variant: ");
+            String userinput = scanner.nextLine().trim();
             try {
-                switch (monster.getVariant().species().toLowerCase()){
-                    case "slime":
-                        monster.setVariant(MonsterFactory.slimeVariant(userinput));
-                        break;
-                    case "wolf":
-                        monster.setVariant(MonsterFactory.wolfVariant(userinput));
-                        break;
-                    case "ghoul":
-                        monster.setVariant(MonsterFactory.ghoulVariant(userinput));
-                        break;
-                    case "golem":
-                        monster.setVariant(MonsterFactory.golemVariant(userinput));
-                        break;
-                    default:
-                        throw new InvalidMonsterException("Error");
-                }
+                monster.setVariant(MonsterFactory.variantByName(userinput));
             } catch (InvalidMonsterException e) {
                 System.out.println(e.getMessage());
                 continue;
             }
             monster.repr();
+            break;
         }
     }
 }
