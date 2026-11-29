@@ -2,8 +2,7 @@ import core.Game;
 public class Main {
     /*
     Summary:
-    This is the entry point of the game. It currently shows how to create a Player
-    and a monster (through MonsterFactory) and print their stats with repr().
+    This is the entry point of the game. It controls to create a new game
      */
 
     public static void main (String args[]){
