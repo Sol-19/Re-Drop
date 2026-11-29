@@ -3,6 +3,8 @@ package entities;
 import exceptions.InvalidMonsterException;
 import variants.slime.*;
 import variants.wolf.*;
+import variants.ghoul.*;
+import variants.golem.*;
 
 public class MonsterFactory{
     /*
@@ -27,6 +29,12 @@ public class MonsterFactory{
                 break;
             case "wolf":
                 newentity = new Wolf(wolfVariant(element));
+                break;
+            case "ghoul":
+                newentity = new Ghoul(ghoulVariant(element));
+                break;
+            case "golem":
+                newentity = new Golem(golemVariant(element));
                 break;
             default:
                 throw new InvalidMonsterException("The entity "+entity+" does not exist in our game gng");
@@ -59,5 +67,26 @@ public class MonsterFactory{
         };
     }
 
+    public static GhoulVariant ghoulVariant(String element) {
+        return switch (element) {
+            case "fire" -> new FireGhoul();
+            case "water" -> new WaterGhoul();
+            case "earth" -> new EarthGhoul();
+            case "wind" -> new WindGhoul();
+            case "none", "normal" -> new NormalGhoul();
+            default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
+        };
+    }
+
+    public static GolemVariant golemVariant(String element) {
+        return switch (element) {
+            case "fire" -> new FireGolem();
+            case "water" -> new WaterGolem();
+            case "earth" -> new EarthGolem();
+            case "wind" -> new WindGolem();
+            case "none", "normal" -> new NormalGolem();
+            default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
+        };
+    }
 
 }
