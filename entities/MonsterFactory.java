@@ -1,6 +1,9 @@
 package entities;
 
 import exceptions.InvalidMonsterException;
+import java.util.HashMap;
+import java.util.Map;
+import variants.Variant;
 import variants.slime.*;
 import variants.wolf.*;
 import variants.ghoul.*;
@@ -21,6 +24,52 @@ public class MonsterFactory{
 
     Throws InvalidMonsterException if the monster type or the element does not exist.
      */
+    /*
+    VARIANTS: every variant in the game, looked up by its exact class name.
+    The key is what the player types in a codeblock (case-sensitive, so "fireslime" is not found).
+    Variants only return constants, so one shared object per name is safe.
+    To add a new variant, add one put() line here.
+     */
+    private static final Map<String, Variant> VARIANTS = new HashMap<>();
+
+    static {
+        VARIANTS.put("NormalSlime", new NormalSlime());
+        VARIANTS.put("FireSlime", new FireSlime());
+        VARIANTS.put("WaterSlime", new WaterSlime());
+        VARIANTS.put("EarthSlime", new EarthSlime());
+        VARIANTS.put("WindSlime", new WindSlime());
+
+        VARIANTS.put("NormalWolf", new NormalWolf());
+        VARIANTS.put("FireWolf", new FireWolf());
+        VARIANTS.put("WaterWolf", new WaterWolf());
+        VARIANTS.put("EarthWolf", new EarthWolf());
+        VARIANTS.put("WindWolf", new WindWolf());
+
+        VARIANTS.put("NormalGhoul", new NormalGhoul());
+        VARIANTS.put("FireGhoul", new FireGhoul());
+        VARIANTS.put("WaterGhoul", new WaterGhoul());
+        VARIANTS.put("EarthGhoul", new EarthGhoul());
+        VARIANTS.put("WindGhoul", new WindGhoul());
+
+        VARIANTS.put("NormalGolem", new NormalGolem());
+        VARIANTS.put("FireGolem", new FireGolem());
+        VARIANTS.put("WaterGolem", new WaterGolem());
+        VARIANTS.put("EarthGolem", new EarthGolem());
+        VARIANTS.put("WindGolem", new WindGolem());
+    }
+
+    /*
+    Returns the variant with this exact name.
+    Throws InvalidMonsterException if no variant has that name.
+     */
+    public static Variant variantByName(String name) {
+        Variant variant = VARIANTS.get(name);
+        if (variant == null) {
+            throw new InvalidMonsterException("cannot find symbol: " + name);
+        }
+        return variant;
+    }
+
     Monster newentity;
     public MonsterFactory(String element, String entity) throws InvalidMonsterException{
         switch (entity){
