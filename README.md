@@ -79,3 +79,10 @@ In this case, the Decorator pattern is applied to the trait editing feature. Eac
 The State design pattern is a behavioral design pattern that lets an object change its behavior when its internal state changes, appearing as if it changed its class.
 
 In this case, the State pattern is applied to the game flow. Each condition, such as alive or dead, online or offline, active or inactive, and which battle window is open, is represented as its own state object. The game switches between these states at runtime, and each state defines what actions are allowed and how the game responds.
+
+
+ADDING THIS HERE FOR RECALL LANG
+CREATE 4 TYPES OF WEAPON 1 FOR EACH ELEMENT
+SET A WEAK TO THIS,STRONG TO THIS,AVERAGE TO THIS FOR ELEMENTS OR SMTH LIKE THAT
+ANG SKILL CAN BE CHANGE TO DEBUFFS
+EACH SPECIES WOULD HAVE 4 SKILLS AND EACH ENEMY ENCOUNTER THE SAID ENEMY WOULD HAVE 2 SKILLS

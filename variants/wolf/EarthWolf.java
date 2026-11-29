@@ -7,7 +7,7 @@ public class EarthWolf extends WolfVariant {
     @Override
     public Element element() {return Element.EARTH;}
     @Override
-    public int baseAttack() {return 5;}
+    public int baseAttack() {return 10;}
     @Override
-    public int baseHp() {return 60;}
+    public int baseHp() {return 120;}
 }

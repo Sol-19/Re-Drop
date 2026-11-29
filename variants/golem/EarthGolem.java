@@ -7,7 +7,7 @@ public class EarthGolem extends GolemVariant {
     @Override
     public Element element() { return Element.EARTH; }
     @Override
-    public int baseAttack() { return 5; }
+    public int baseAttack() { return 13; }
     @Override
-    public int baseHp() { return 60; }
+    public int baseHp() { return 150; }
 }

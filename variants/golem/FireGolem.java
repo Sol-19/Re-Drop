@@ -7,7 +7,7 @@ public class FireGolem extends GolemVariant {
     @Override
     public Element element() { return Element.FIRE; }
     @Override
-    public int baseAttack() { return 8; }
+    public int baseAttack() { return 20; }
     @Override
-    public int baseHp() { return 40; }
+    public int baseHp() { return 100; }
 }
