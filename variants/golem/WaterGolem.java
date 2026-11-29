@@ -7,7 +7,7 @@ public class WaterGolem extends GolemVariant {
     @Override
     public Element element() { return Element.WATER; }
     @Override
-    public int baseAttack() { return 6; }
+    public int baseAttack() { return 15; }
     @Override
-    public int baseHp() { return 50; }
+    public int baseHp() { return 125; }
 }

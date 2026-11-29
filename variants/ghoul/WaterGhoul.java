@@ -7,7 +7,7 @@ public class WaterGhoul extends GhoulVariant {
     @Override
     public Element element() { return Element.WATER; }
     @Override
-    public int baseAttack() { return 6; }
+    public int baseAttack() { return 9; }
     @Override
-    public int baseHp() { return 50; }
+    public int baseHp() { return 75; }
 }

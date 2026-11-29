@@ -7,7 +7,7 @@ public class WindGolem extends GolemVariant {
     @Override
     public Element element() { return Element.WIND; }
     @Override
-    public int baseAttack() { return 10; }
+    public int baseAttack() { return 25; }
     @Override
-    public int baseHp() { return 30; }
+    public int baseHp() { return 75; }
 }
