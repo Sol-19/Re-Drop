@@ -36,6 +36,12 @@ public class Game {
                     case "wolf":
                         monster.setVariant(MonsterFactory.wolfVariant(userinput));
                         break;
+                    case "ghoul":
+                        monster.setVariant(MonsterFactory.ghoulVariant(userinput));
+                        break;
+                    case "golem":
+                        monster.setVariant(MonsterFactory.golemVariant(userinput));
+                        break;
                     default:
                         throw new InvalidMonsterException("Error");
                 }
