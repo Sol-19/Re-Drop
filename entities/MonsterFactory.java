@@ -1,6 +1,8 @@
 package entities;
 
 import exceptions.InvalidMonsterException;
+import variants.slime.*;
+import variants.wolf.*;
 
 public class MonsterFactory{
     /*
@@ -15,32 +17,47 @@ public class MonsterFactory{
     Valid monster types: slime
     NOTE: entity2, entity3 and entity4 are placeholders and still create a Slime for now.
 
-    getEntity() returns an Entity, so to call a monster-specific method (like setElement)
-    you have to cast it first: ((Slime) slime01).setElement("water");
-
     Throws InvalidMonsterException if the monster type or the element does not exist.
      */
-    Entity newentity;
+    Monster newentity;
     public MonsterFactory(String element, String entity) throws InvalidMonsterException{
         switch (entity){
             case "slime":
-                newentity = new Slime(element);
+                newentity = new Slime(slimeVariant(element));
                 break;
-            case "entity2":
-                newentity = new Slime(element);
-                break;
-            case "entity3":
-                newentity = new Slime(element);
-                break;
-            case "entity4":
-                newentity = new Slime(element);
+            case "wolf":
+                newentity = new Wolf(wolfVariant(element));
                 break;
             default:
                 throw new InvalidMonsterException("The entity "+entity+" does not exist in our game gng");
         }
     }
 
-    public Entity getEntity(){
+    public Monster getEntity(){
         return this.newentity;
     }
+
+    public static SlimeVariant slimeVariant(String element) {
+        return switch (element) {
+            case "fire" -> new FireSlime();
+            case "water" -> new WaterSlime();
+            case "earth" -> new EarthSlime();
+            case "wind" -> new WindSlime();
+            case "none", "normal" -> new NormalSlime();
+            default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
+        };
+    }
+
+    public static WolfVariant wolfVariant(String element) {
+        return switch (element) {
+            case "fire" -> new FireWolf();
+            case "water" -> new WaterWolf();
+            case "earth" -> new EarthWolf();
+            case "wind" -> new WindWolf();
+            case "none", "normal" -> new NormalWolf();
+            default -> throw new InvalidMonsterException("The element " + element + " does not exist in our game gng");
+        };
+    }
+
+
 }
