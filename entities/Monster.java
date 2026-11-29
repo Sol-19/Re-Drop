@@ -19,6 +19,10 @@ public abstract class Monster extends Entity{
         System.out.println("Element: " + this.getElement());
     }
 
+    public Variant getVariant(){
+        return this.variant;
+    }
+
     public void setVariant(Variant variant) {
         if (!variant.species().equals(this.variant.species())) {
         throw new InvalidMonsterException("A " + this.variant.species() + " can't become a " + variant.species());
