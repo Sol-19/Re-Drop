@@ -19,21 +19,21 @@ public class MonsterFactory{
 
     Throws InvalidMonsterException if the monster type or the element does not exist.
      */
-    Entity newentity;
+    Monster newentity;
     public MonsterFactory(String element, String entity) throws InvalidMonsterException{
         switch (entity){
             case "slime":
                 newentity = new Slime(slimeVariant(element));
                 break;
             case "wolf":
-                 newentity = new Wolf(wolfVariant(element));
+                newentity = new Wolf(wolfVariant(element));
                 break;
             default:
                 throw new InvalidMonsterException("The entity "+entity+" does not exist in our game gng");
         }
     }
 
-    public Entity getEntity(){
+    public Monster getEntity(){
         return this.newentity;
     }
 
