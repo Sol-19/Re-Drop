@@ -15,7 +15,7 @@ public class Game {
     public Game(){
         new GameWindow();
         Entity player = new Player();
-        Monster monster01 = MonsterFactory.createMonster("FireSlime");
+        Monster monster01 = MonsterFactory.createMonster("MagmaSlime");
         System.out.println("Created new player: ");
         player.repr();
         System.out.println("Created new Monster: ");

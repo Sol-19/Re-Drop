@@ -1,7 +1,7 @@
 package variants.ghoul;
 import variants.Element;
 
-public class WindGhoul extends GhoulVariant {
+public class WailingGhoul extends GhoulVariant {
     @Override
     public Element element() { return Element.WIND; }
     @Override

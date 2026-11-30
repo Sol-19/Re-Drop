@@ -16,9 +16,9 @@ public class MonsterFactory {
     This is the class you use to create monsters. Pass in a variant's exact class name.
 
     Example:
-    Monster slime01 = MonsterFactory.createMonster("FireSlime");
+    Monster slime01 = MonsterFactory.createMonster("MagmaSlime");
 
-    Names are case-sensitive, so "fireslime" is not found.
+    Names are case-sensitive, so "magmaslime" is not found.
     Throws InvalidMonsterException if no variant has that name.
      */
 
@@ -31,10 +31,10 @@ public class MonsterFactory {
 
     static {
         List<Variant> all = List.of(
-            new NormalSlime(), new FireSlime(), new WaterSlime(), new EarthSlime(), new WindSlime(),
-            new NormalWolf(), new FireWolf(), new WaterWolf(), new EarthWolf(), new WindWolf(),
-            new NormalGhoul(), new FireGhoul(), new WaterGhoul(), new EarthGhoul(), new WindGhoul(),
-            new NormalGolem(), new FireGolem(), new WaterGolem(), new EarthGolem(), new WindGolem()
+            new NormalSlime(), new MagmaSlime(), new BrineSlime(), new MudSlime(), new AirSlime(),
+            new NormalWolf(), new CinderWolf(), new TidalWolf(), new StoneWolf(), new GaleWolf(),
+            new NormalGhoul(), new EmberGhoul(), new DrownedGhoul(), new GraveGhoul(), new WailingGhoul(),
+            new NormalGolem(), new ForgeGolem(), new CoralGolem(), new GraniteGolem(), new StormGolem()
         );
         for (Variant variant : all) {
             VARIANTS.put(variant.name(), variant);

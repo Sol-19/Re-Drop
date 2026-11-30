@@ -1,7 +1,7 @@
 package variants.wolf;
 import variants.Element;
 
-public class FireWolf extends WolfVariant {
+public class CinderWolf extends WolfVariant {
     @Override 
     public Element element() {return Element.FIRE;}
     @Override 

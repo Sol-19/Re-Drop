@@ -1,7 +1,7 @@
 package variants.slime;
 import variants.Element;
 
-public class WaterSlime extends SlimeVariant {
+public class BrineSlime extends SlimeVariant {
     @Override
     public Element element() {return Element.WATER;}
     @Override

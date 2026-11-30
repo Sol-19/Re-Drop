@@ -1,7 +1,7 @@
 package variants.golem;
 import variants.Element;
 
-public class FireGolem extends GolemVariant {
+public class ForgeGolem extends GolemVariant {
     @Override
     public Element element() { return Element.FIRE; }
     @Override

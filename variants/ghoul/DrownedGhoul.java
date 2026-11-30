@@ -1,7 +1,7 @@
 package variants.ghoul;
 import variants.Element;
 
-public class WaterGhoul extends GhoulVariant {
+public class DrownedGhoul extends GhoulVariant {
     @Override
     public Element element() { return Element.WATER; }
     @Override
