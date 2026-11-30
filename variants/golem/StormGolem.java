@@ -1,7 +1,7 @@
 package variants.golem;
 import variants.Element;
 
-public class WindGolem extends GolemVariant {
+public class StormGolem extends GolemVariant {
     @Override
     public Element element() { return Element.WIND; }
     @Override

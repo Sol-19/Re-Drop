@@ -3,7 +3,7 @@ package variants;
 public abstract class Variant {
     /*
     The variant's name is always its class name, so the two can never disagree.
-    Renaming the class (e.g. FireSlime -> MagmaSlime) renames the variant too.
+    Renaming the class (e.g. MagmaSlime -> MagmaSlime) renames the variant too.
      */
     public final String name() { return getClass().getSimpleName(); }
     public abstract String species();

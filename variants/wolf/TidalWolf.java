@@ -1,7 +1,7 @@
 package variants.wolf;
 import variants.Element;
 
-public class WaterWolf extends WolfVariant {
+public class TidalWolf extends WolfVariant {
     @Override
     public Element element() {return Element.WATER;}
     @Override
