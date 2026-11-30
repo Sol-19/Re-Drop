@@ -2,8 +2,6 @@ package variants.slime;
 import variants.Element;
 
 public class EarthSlime extends SlimeVariant {
-    @Override 
-    public String name() {return "EarthSlime";}
     @Override
     public Element element() {return Element.EARTH;}
     @Override

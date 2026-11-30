@@ -2,8 +2,6 @@ package variants.wolf;
 import variants.Element;
 
 public class EarthWolf extends WolfVariant {
-    @Override 
-    public String name() {return "EarthWolf";}
     @Override
     public Element element() {return Element.EARTH;}
     @Override
