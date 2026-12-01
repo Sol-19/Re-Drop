@@ -18,7 +18,6 @@ public class Game {
         player.repr();
         System.out.println("Created new Monster: ");
         monster01.repr();
-        userEdit(monster01);
     }
     
     public static void userEdit(Monster monster) {
