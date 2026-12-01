@@ -11,6 +11,7 @@ public class PlayerControlPanel extends HBox{
         decisionsPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
         omnisPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
         setHgrow(terminalPanel, Priority.ALWAYS);
+        setSpacing(10);
         getChildren().addAll(decisionsPanel,terminalPanel,omnisPanel);
     }
 }
