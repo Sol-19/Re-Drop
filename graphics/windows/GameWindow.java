@@ -1,7 +1,7 @@
 package graphics.windows;
 import javax.swing.JFrame;
 
-import graphics.panels.BattleScreen;
+import graphics.screens.BattleScreen;
 
 import java.awt.Dimension;
 
