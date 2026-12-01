@@ -1,4 +1,6 @@
 package variants;
+import abilities.Ability;
+import java.util.List;
 
 public abstract class Variant {
     /*
@@ -10,4 +12,5 @@ public abstract class Variant {
     public abstract Element element();
     public abstract int baseHp();
     public abstract int baseAttack();
+    public abstract List<Ability> startingAbilities();
 }
