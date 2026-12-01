@@ -44,7 +44,7 @@ public class MonsterFactory {
     /*
     Returns the variant with this exact name.
     Throws InvalidMonsterException if no variant has that name.
-     */
+    */
     public static Variant variantByName(String name) {
         Variant variant = VARIANTS.get(name);
         if (variant == null) {
@@ -55,7 +55,7 @@ public class MonsterFactory {
 
     /*
     Creates a new monster of the right species from a variant name.
-     */
+    */
     public static Monster createMonster(String name) {
         Variant variant = variantByName(name);
         if (variant instanceof SlimeVariant v) return new Slime(v);
