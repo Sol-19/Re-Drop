@@ -3,6 +3,7 @@ import abilities.Ability;
 import exceptions.InvalidMonsterException;
 import variants.Element;
 import variants.Variant;
+import java.util.List;
 
 public abstract class Monster extends Entity{
     private Variant variant;
@@ -12,6 +13,10 @@ public abstract class Monster extends Entity{
         super(variant.baseHp(), variant.baseAttack());
         this.variant = variant;
         this.abilities = new Ability[slotCount()];
+        List<Ability> starting = variant.startingAbilities();
+        for (int i = 0; i < starting.size(); i++) {
+            abilities[i] = starting.get(i);
+        }
     }
 
     // Each species decides how many slots it has
