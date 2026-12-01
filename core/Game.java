@@ -6,21 +6,18 @@ import entities.Entity;
 import entities.Monster;
 import entities.Player;
 import exceptions.InvalidMonsterException;
-import graphics.windows.GameWindow;
 
 
 public class Game {
     private static Scanner scanner = new Scanner(System.in);
     
     public Game(){
-        new GameWindow();
         Entity player = new Player();
         Monster monster01 = MonsterFactory.createMonster("MagmaSlime");
         System.out.println("Created new player: ");
         player.repr();
         System.out.println("Created new Monster: ");
         monster01.repr();
-        userEdit(monster01);
     }
     
     public static void userEdit(Monster monster) {
