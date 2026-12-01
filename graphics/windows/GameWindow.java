@@ -10,7 +10,7 @@ public class GameWindow {
     public GameWindow(){
         createGameFrame();
     }
-    public void createGameFrame(){
+    private void createGameFrame(){
         gameFrame = new JFrame("Re:Drop");
         gameFrame.add(new BattleScreen());
 
