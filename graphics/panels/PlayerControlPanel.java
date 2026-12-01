@@ -1,0 +1,16 @@
+package graphics.panels;
+
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+
+public class PlayerControlPanel extends HBox{
+    private final DecisionsPanel decisionsPanel = new DecisionsPanel();
+    private final TerminalPanel terminalPanel = new TerminalPanel();
+    private final OmnisPanel omnisPanel = new OmnisPanel();
+    public PlayerControlPanel(){
+        decisionsPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
+        omnisPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
+        setHgrow(terminalPanel, Priority.ALWAYS);
+        getChildren().addAll(decisionsPanel,terminalPanel,omnisPanel);
+    }
+}
