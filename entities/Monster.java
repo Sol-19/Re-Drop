@@ -1,6 +1,7 @@
 package entities;
 import exceptions.InvalidMonsterException;
 import variants.Element;
+import variants.Species;
 import variants.Variant;
 import java.util.List;
 
@@ -11,15 +12,22 @@ public abstract class Monster extends Entity {
     Monster(Variant variant) {
         super(variant.getBaseHp(), variant.getBaseAttack());
         this.variant = variant;
-        this.abilities = new AbilitySlots(
-            variant.getSpecies(), getSlotCount(), getAllowedAbilities(), variant.getStartingAbilities());
+        this.abilities = new AbilitySlots(variant.getSpecies(), variant.getStartingAbilities());
     }
 
-    // Each species decides how many slots it has
-    public abstract int getSlotCount();
+    public Species getSpecies() {
+        return variant.getSpecies();
+    }
 
-    // Each species decides which buffs and debuffs it can have
-    public abstract List<String> getAllowedAbilities();
+    // How many ability slots this monster has (from its species)
+    public int getSlotCount() {
+        return getSpecies().getSlotCount();
+    }
+
+    // Which buffs and debuffs this monster can have (from its species)
+    public List<String> getAllowedAbilities() {
+        return getSpecies().getAllowedAbilities();
+    }
 
     public AbilitySlots getAbilities() {
         return this.abilities;
@@ -39,7 +47,7 @@ public abstract class Monster extends Entity {
     Throws InvalidMonsterException if the variant is from another species.
      */
     public void setVariant(Variant variant) {
-        if (!variant.getSpecies().equals(this.variant.getSpecies())) {
+        if (variant.getSpecies() != this.variant.getSpecies()) {
             throw new InvalidMonsterException("A " + this.variant.getSpecies() + " can't become a " + variant.getSpecies());
         }
         this.variant = variant;

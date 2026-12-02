@@ -1,7 +1,7 @@
 package abilities.buffs;
-import abilities.BaseAbility;
+import abilities.Ability;
 
-public abstract class Buff extends BaseAbility {
+public abstract class Buff extends Ability {
     /*
     Summary:
     A good ability for the monster (a Gift in Omnis).
