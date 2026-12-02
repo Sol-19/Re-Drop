@@ -5,10 +5,11 @@ import variants.Species;
 import variants.Variant;
 import java.util.List;
 
-public abstract class Monster extends Entity {
+public class Monster extends Entity {
     private Variant variant;
     private final AbilitySlots abilities;
 
+    // Package-private: create monsters through MonsterFactory.createMonster(...)
     Monster(Variant variant) {
         super(variant.getBaseHp(), variant.getBaseAttack());
         this.variant = variant;

@@ -9,7 +9,7 @@ public abstract class Entity {
     Every subclass has to override toString(), which returns the entity's stats as text.
 
     The constructor is package-private, so code outside the entities package can't call
-    new Slime(...) directly. Use MonsterFactory to create monsters instead.
+    new Monster(...) directly. Use MonsterFactory to create monsters instead.
 
     Encapsulation rules:
     - HP always stays between 0 and maxHealthPoints (setHealthPoints clamps it).

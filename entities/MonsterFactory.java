@@ -54,14 +54,10 @@ public class MonsterFactory {
     }
 
     /*
-    Creates a new monster of the right species from a variant name.
+    Creates a new monster from a variant name. Its species (slot count, allowed abilities)
+    comes from the variant, so no species subclass is needed.
     */
     public static Monster createMonster(String name) {
-        Variant variant = variantByName(name);
-        if (variant instanceof SlimeVariant v) return new Slime(v);
-        if (variant instanceof WolfVariant v) return new Wolf(v);
-        if (variant instanceof GhoulVariant v) return new Ghoul(v);
-        if (variant instanceof GolemVariant v) return new Golem(v);
-        throw new InvalidMonsterException("No monster species for variant: " + name);
+        return new Monster(variantByName(name));
     }
 }
