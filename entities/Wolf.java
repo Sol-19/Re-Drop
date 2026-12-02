@@ -10,10 +10,10 @@ public class Wolf extends Monster {
     }
 
     @Override
-    public int slotCount() { return SLOT_COUNT; }
+    public int getSlotCount() { return SLOT_COUNT; }
 
     @Override
-    public List<String> allowedAbilities() {
+    public List<String> getAllowedAbilities() {
         return List.of(
             "Empower", "Counter", "DoubleStrike", "Guard",
             "LowPower", "LowAccuracy", "Slow", "Vulnerable"

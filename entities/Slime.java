@@ -10,10 +10,10 @@ public class Slime extends Monster {
     }
 
     @Override
-    public int slotCount() { return SLOT_COUNT; }
+    public int getSlotCount() { return SLOT_COUNT; }
 
     @Override
-    public List<String> allowedAbilities() {
+    public List<String> getAllowedAbilities() {
         return List.of(
             "Regeneration", "DoubleStrike", "Guard", "Reflect",
             "Vulnerable", "Recoil", "LifeGift", "Decay"

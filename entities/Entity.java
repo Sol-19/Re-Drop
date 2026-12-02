@@ -6,34 +6,74 @@ public abstract class Entity {
     This is the base class for everything in the game that has HP and attack (the Player and all monsters).
     You can't create an Entity directly, only one of its subclasses.
 
-    Every subclass has to implement repr(), which prints the entity's stats.
+    Every subclass has to override toString(), which returns the entity's stats as text.
 
     The constructor is package-private, so code outside the entities package can't call
     new Slime(...) directly. Use MonsterFactory to create monsters instead.
+
+    Encapsulation rules:
+    - HP always stays between 0 and maxHealthPoints (setHealthPoints clamps it).
+    - Attack can never be negative.
      */
-    private int healthpoints;
-    private int attackpoints;
+    private int maxHealthPoints;
+    private int healthPoints;
+    private int attackPoints;
 
-    public abstract void repr();
-    
-    Entity(int health, int attack){
-        this.healthpoints = health;
-        this.attackpoints = attack;
+    Entity(int health, int attack) {
+        if (health <= 0) {
+            throw new IllegalArgumentException("Starting HP must be above 0");
+        }
+        setAttackPoints(attack);
+        this.maxHealthPoints = health;
+        this.healthPoints = health;
     }
 
-    public void setHealthPoints(int health){
-        this.healthpoints = health;
+    @Override
+    public abstract String toString();
+
+    public int getHealthPoints() {
+        return this.healthPoints;
     }
 
-    public void setAttackPoints(int attackpoints){
-        this.attackpoints = attackpoints;
+    public int getMaxHealthPoints() {
+        return this.maxHealthPoints;
     }
 
-    public int getHealthPoints(){
-        return this.healthpoints;
+    public int getAttackPoints() {
+        return this.attackPoints;
     }
 
-    public int getAttackPoints(){
-        return this.attackpoints;
+    public boolean isAlive() {
+        return this.healthPoints > 0;
+    }
+
+    // Keeps HP between 0 and max: overkill damage stops at 0, overhealing stops at max.
+    public void setHealthPoints(int health) {
+        this.healthPoints = Math.max(0, Math.min(health, this.maxHealthPoints));
+    }
+
+    public void setAttackPoints(int attackPoints) {
+        if (attackPoints < 0) {
+            throw new IllegalArgumentException("Attack can't be negative");
+        }
+        this.attackPoints = attackPoints;
+    }
+
+    /*
+    Changes max HP but keeps the same HP percentage (50% stays 50%).
+    Protected: only subclasses can call this (e.g. a Monster changing variant).
+    A living entity never drops to 0 HP just from rounding.
+     */
+    protected void setMaxHealthPoints(int newMax) {
+        if (newMax <= 0) {
+            throw new IllegalArgumentException("Max HP must be above 0");
+        }
+        double percent = (double) this.healthPoints / this.maxHealthPoints;
+        int newHealth = (int) Math.round(percent * newMax);
+        if (this.healthPoints > 0 && newHealth == 0) {
+            newHealth = 1;
+        }
+        this.maxHealthPoints = newMax;
+        this.healthPoints = newHealth;
     }
 }

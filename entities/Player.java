@@ -12,9 +12,9 @@ public class Player extends Entity{
         super(STARTING_HP, STARTING_ATTACK);
     }
 
-    @Override 
-    public void repr(){
-        System.out.println("HP: "+this.getHealthPoints());
-        System.out.println("Attack: "+this.getAttackPoints());
+    @Override
+    public String toString() {
+        return "HP: " + getHealthPoints() + "\n"
+             + "Attack: " + getAttackPoints();
     }
 }
