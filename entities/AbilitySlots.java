@@ -2,7 +2,6 @@ package entities;
 import abilities.Ability;
 import abilities.AbilityFactory;
 import exceptions.InvalidEditException;
-import java.util.List;
 import variants.Species;
 
 public class AbilitySlots {
@@ -14,11 +13,19 @@ public class AbilitySlots {
     private final Species species; // gives the slot count and the allowed abilities
     private final Ability[] abilities; // null means the slot is empty
 
-    AbilitySlots(Species species, List<Ability> starting) {
+    // Starting abilities go through the same rules as edits
+    AbilitySlots(Species species, Ability... starting) {
         this.species = species;
         this.abilities = new Ability[species.getSlotCount()];
-        for (int i = 0; i < starting.size(); i++) {
-            abilities[i] = starting.get(i);
+        if (starting.length > abilities.length) {
+            throw new InvalidEditException("A " + species + " has only " + abilities.length + " slots");
+        }
+        for (int i = 0; i < starting.length; i++) {
+            if (starting[i] == null) {
+                throw new IllegalArgumentException("Starting ability " + (i + 1) + " is null");
+            }
+            checkAllowed(starting[i]);
+            abilities[i] = starting[i];
         }
     }
 
@@ -69,18 +76,24 @@ public class AbilitySlots {
         return index;
     }
 
-    // Creates the ability only if this monster is allowed to receive it
+    // Creates the ability from its name, only if this monster is allowed to receive it
     private Ability createAllowed(String name) {
         Ability newAbility = AbilityFactory.create(name);
-        if (!species.isAllowed(newAbility)) {
-            throw new InvalidEditException("A " + species + " can't have " + name);
+        checkAllowed(newAbility);
+        return newAbility;
+    }
+
+    // The shared rule check for starting abilities and edits:
+    // the species must allow it, and the monster must not already have it.
+    // (This also stops changing an ability into itself.)
+    private void checkAllowed(Ability ability) {
+        if (!species.isAllowed(ability)) {
+            throw new InvalidEditException("A " + species + " can't have " + ability.getName());
         }
-        // This also stops changing an ability into itself
-        for (Ability ability : abilities) {
-            if (ability != null && ability.getName().equals(name)) {
-                throw new InvalidEditException("Duplicate ability: " + name);
+        for (Ability existing : abilities) {
+            if (existing != null && existing.getName().equals(ability.getName())) {
+                throw new InvalidEditException("Duplicate ability: " + ability.getName());
             }
         }
-        return newAbility;
     }
 }

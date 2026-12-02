@@ -11,10 +11,10 @@ public class Monster extends Entity {
     private final AbilitySlots abilities;
 
     // Package-private: create monsters through MonsterFactory.createMonster(...)
-    Monster(Variant variant) {
+    Monster(Variant variant, Ability... startingAbilities) {
         super(variant.getBaseHp(), variant.getBaseAttack());
         this.variant = variant;
-        this.abilities = new AbilitySlots(variant.getSpecies(), variant.getStartingAbilities());
+        this.abilities = new AbilitySlots(variant.getSpecies(), startingAbilities);
     }
 
     public Species getSpecies() {

@@ -1,12 +1,11 @@
 package variants;
-import abilities.Ability;
-import java.util.List;
-
 public abstract class Variant {
     /*
     Summary:
     A variant is one "kind" of a species (e.g. MagmaSlime is a kind of Species.SLIME).
     It holds the stats a monster gets when it becomes this variant.
+    Starting abilities are NOT part of a variant: they are given per monster
+    in MonsterFactory.createMonster(name, abilities...).
 
     All fields are private and final: a variant never changes after it is made,
     so other classes can only read it through the getters below.
@@ -17,12 +16,10 @@ public abstract class Variant {
     private final Element element;
     private final int baseHp;
     private final int baseAttack;
-    private final List<Ability> startingAbilities;
 
-    protected Variant(Species species, Element element, int baseHp, int baseAttack,
-                      List<Ability> startingAbilities) {
-        if (species == null || element == null || startingAbilities == null) {
-            throw new IllegalArgumentException("A variant needs a species, an element and starting abilities");
+    protected Variant(Species species, Element element, int baseHp, int baseAttack) {
+        if (species == null || element == null) {
+            throw new IllegalArgumentException("A variant needs a species and an element");
         }
         if (baseHp <= 0 || baseAttack < 0) {
             throw new IllegalArgumentException("Invalid stats for " + getClass().getSimpleName());
@@ -34,7 +31,6 @@ public abstract class Variant {
         this.element = element;
         this.baseHp = baseHp;
         this.baseAttack = baseAttack;
-        this.startingAbilities = List.copyOf(startingAbilities); // read-only copy
     }
 
     public String getName() { return name; }
@@ -46,7 +42,4 @@ public abstract class Variant {
     public int getBaseHp() { return baseHp; }
 
     public int getBaseAttack() { return baseAttack; }
-
-    // Returns a read-only list; trying to add or remove from it throws an error.
-    public List<Ability> getStartingAbilities() { return startingAbilities; }
 }
