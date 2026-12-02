@@ -1,9 +1,14 @@
 package variants.slime;
+import abilities.Ability;
+import java.util.List;
+import variants.Element;
 import variants.Variant;
 
 public abstract class SlimeVariant extends Variant {
-    @Override
-    public final String species (){ return "Slime";}
+    // Every Slime variant passes "Slime" as its species, so no slime can get it wrong.
+    protected SlimeVariant(Element element, int baseHp, int baseAttack, List<Ability> startingAbilities) {
+        super("Slime", element, baseHp, baseAttack, startingAbilities);
+    }
 }
 
 

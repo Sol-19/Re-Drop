@@ -1,7 +1,13 @@
 package variants.golem;
+import abilities.Ability;
+import java.util.List;
+import variants.Element;
 import variants.Variant;
 
 public abstract class GolemVariant extends Variant {
-    @Override
-    public final String species() { return "Golem"; }
+    // Every Golem variant passes "Golem" as its species, so no golem can get it wrong.
+    protected GolemVariant(Element element, int baseHp, int baseAttack, List<Ability> startingAbilities) {
+        super("Golem", element, baseHp, baseAttack, startingAbilities);
+    }
 }
+

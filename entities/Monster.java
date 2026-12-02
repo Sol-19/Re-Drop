@@ -9,10 +9,10 @@ public abstract class Monster extends Entity{
     private final AbilitySlots abilities;
 
     Monster(Variant variant){
-        super(variant.baseHp(), variant.baseAttack());
+        super(variant.getBaseHp(), variant.getBaseAttack());
         this.variant = variant;
         this.abilities = new AbilitySlots(
-            variant.species(), slotCount(), allowedAbilities(), variant.startingAbilities());
+            variant.getSpecies(), slotCount(), allowedAbilities(), variant.getStartingAbilities());
     }
 
     // Each species decides how many slots it has
@@ -27,7 +27,7 @@ public abstract class Monster extends Entity{
 
     @Override
     public void repr() {
-        System.out.println("Name: " + variant.name());
+        System.out.println("Name: " + variant.getName());
         System.out.println("HP: " + this.getHealthPoints());
         System.out.println("Attack: " + this.getAttackPoints());
         System.out.println("Element: " + this.getElement());
@@ -39,14 +39,14 @@ public abstract class Monster extends Entity{
     }
 
     public void setVariant(Variant variant) {
-        if (!variant.species().equals(this.variant.species())) {
-            throw new InvalidMonsterException("A " + this.variant.species() + " can't become a " + variant.species());
+        if (!variant.getSpecies().equals(this.variant.getSpecies())) {
+            throw new InvalidMonsterException("A " + this.variant.getSpecies() + " can't become a " + variant.getSpecies());
         }
         this.variant = variant;
-        this.setAttackPoints(variant.baseAttack());
+        this.setAttackPoints(variant.getBaseAttack());
     }
 
     public Element getElement() {
-        return variant.element();
+        return variant.getElement();
     }
 }
