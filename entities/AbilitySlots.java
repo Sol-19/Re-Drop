@@ -3,6 +3,7 @@ import abilities.Ability;
 import abilities.AbilityFactory;
 import exceptions.InvalidEditException;
 import java.util.List;
+import variants.Species;
 
 public class AbilitySlots {
     /*
@@ -10,14 +11,12 @@ public class AbilitySlots {
     Holds one monster's ability slots and enforces the edit rules.
     Slot numbers start at 1.
      */
-    private final String species;
-    private final List<String> allowed;
+    private final Species species; // gives the slot count and the allowed abilities
     private final Ability[] abilities; // null means the slot is empty
 
-    AbilitySlots(String species, int slotCount, List<String> allowed, List<Ability> starting) {
+    AbilitySlots(Species species, List<Ability> starting) {
         this.species = species;
-        this.allowed = allowed;
-        this.abilities = new Ability[slotCount];
+        this.abilities = new Ability[species.getSlotCount()];
         for (int i = 0; i < starting.size(); i++) {
             abilities[i] = starting.get(i);
         }
@@ -73,7 +72,7 @@ public class AbilitySlots {
     // Creates the ability only if this monster is allowed to receive it
     private Ability createAllowed(String name) {
         Ability newAbility = AbilityFactory.create(name);
-        if (!allowed.contains(name)) {
+        if (!species.isAllowed(name)) {
             throw new InvalidEditException("A " + species + " can't have " + name);
         }
         // This also stops changing an ability into itself

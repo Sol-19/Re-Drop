@@ -5,7 +5,7 @@ import java.util.List;
 public abstract class Variant {
     /*
     Summary:
-    A variant is one "kind" of a species (e.g. MagmaSlime is a kind of Slime).
+    A variant is one "kind" of a species (e.g. MagmaSlime is a kind of Species.SLIME).
     It holds the stats a monster gets when it becomes this variant.
 
     All fields are private and final: a variant never changes after it is made,
@@ -13,13 +13,13 @@ public abstract class Variant {
     This is why MonsterFactory can safely share one object per variant name.
      */
     private final String name;
-    private final String species;
+    private final Species species;
     private final Element element;
     private final int baseHp;
     private final int baseAttack;
     private final List<Ability> startingAbilities;
 
-    protected Variant(String species, Element element, int baseHp, int baseAttack,
+    protected Variant(Species species, Element element, int baseHp, int baseAttack,
                       List<Ability> startingAbilities) {
         if (species == null || element == null || startingAbilities == null) {
             throw new IllegalArgumentException("A variant needs a species, an element and starting abilities");
@@ -39,7 +39,7 @@ public abstract class Variant {
 
     public String getName() { return name; }
 
-    public String getSpecies() { return species; }
+    public Species getSpecies() { return species; }
 
     public Element getElement() { return element; }
 
