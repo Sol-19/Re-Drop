@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class ReducedHealth implements Debuff {
-    @Override
-    public String description() { return "Has lower max HP"; }
+public class ReducedHealth extends Debuff {
+    public ReducedHealth() {
+        super("Has lower max HP");
+    }
 }

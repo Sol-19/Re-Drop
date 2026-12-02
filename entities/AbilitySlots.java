@@ -46,7 +46,7 @@ public class AbilitySlots {
     public void print() {
         System.out.println("Slots:");
         for (int i = 0; i < abilities.length; i++) {
-            String text = abilities[i] == null ? "[Empty]" : abilities[i].name();
+            String text = abilities[i] == null ? "[Empty]" : abilities[i].getName();
             System.out.println("  " + (i + 1) + ". " + text);
         }
     }
@@ -75,7 +75,7 @@ public class AbilitySlots {
         }
         // This also stops changing an ability into itself
         for (Ability ability : abilities) {
-            if (ability != null && ability.name().equals(name)) {
+            if (ability != null && ability.getName().equals(name)) {
                 throw new InvalidEditException("Duplicate ability: " + name);
             }
         }

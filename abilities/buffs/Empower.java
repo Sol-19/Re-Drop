@@ -1,6 +1,7 @@
 package abilities.buffs;
 
-public class Empower implements Buff {
-    @Override
-    public String description() { return "Increases its damage"; }
+public class Empower extends Buff {
+    public Empower() {
+        super("Increases its damage");
+    }
 }

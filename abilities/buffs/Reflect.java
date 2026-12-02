@@ -1,6 +1,7 @@
 package abilities.buffs;
 
-public class Reflect implements Buff {
-    @Override
-    public String description() { return "Reflects part of the damage back to the player"; }
+public class Reflect extends Buff {
+    public Reflect() {
+        super("Reflects part of the damage back to the player");
+    }
 }

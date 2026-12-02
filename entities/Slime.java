@@ -3,12 +3,14 @@ import java.util.List;
 import variants.slime.SlimeVariant;
 
 public class Slime extends Monster {
+    private static final int SLOT_COUNT = 2;
+
     Slime(SlimeVariant variant) {
         super(variant);
     }
 
     @Override
-    public int slotCount() { return 2; }
+    public int slotCount() { return SLOT_COUNT; }
 
     @Override
     public List<String> allowedAbilities() {

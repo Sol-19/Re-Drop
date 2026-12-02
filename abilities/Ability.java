@@ -3,12 +3,14 @@ package abilities;
 public interface Ability {
     /*
     Summary:
-    Base type for every monster ability, both buffs and debuffs.
-    A monster will hold its abilities as Ability objects (2 per monster, added later).
+    The contract every monster ability follows, both buffs and debuffs.
+    A monster "implements" its abilities in the game, so this stays an interface.
 
-    name() is the class name, so it always matches what the player types
-    (e.g. "Regeneration"). description() is the text shown in Omnis.
+    getName() is the class name, so it always matches what the player types
+    (e.g. "Regeneration"). getDescription() is the text shown in Omnis.
+
+    The shared fields live in BaseAbility; interfaces can't hold fields.
      */
-    default String name() { return getClass().getSimpleName(); }
-    String description();
+    String getName();
+    String getDescription();
 }

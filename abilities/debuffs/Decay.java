@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class Decay implements Debuff {
-    @Override
-    public String description() { return "Loses HP every turn"; }
+public class Decay extends Debuff {
+    public Decay() {
+        super("Loses HP every turn");
+    }
 }

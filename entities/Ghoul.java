@@ -4,12 +4,14 @@ import variants.ghoul.GhoulVariant;
 
 
 public class Ghoul extends Monster {
+    private static final int SLOT_COUNT = 3;
+
     Ghoul(GhoulVariant variant) {
         super(variant);
     }
 
     @Override
-    public int slotCount() { return 3; }
+    public int slotCount() { return SLOT_COUNT; }
 
     @Override
     public List<String> allowedAbilities() {

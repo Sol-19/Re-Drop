@@ -1,6 +1,7 @@
 package abilities.buffs;
 
-public class Regeneration implements Buff {
-    @Override
-    public String description() { return "Recovers HP every turn"; }
+public class Regeneration extends Buff {
+    public Regeneration() {
+        super("Recovers HP every turn");
+    }
 }

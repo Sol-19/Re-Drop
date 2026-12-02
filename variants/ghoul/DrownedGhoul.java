@@ -4,7 +4,10 @@ import abilities.buffs.*;
 import java.util.List;
 
 public class DrownedGhoul extends GhoulVariant {
+    private static final int BASE_HP = 75;
+    private static final int BASE_ATTACK = 9;
+
     public DrownedGhoul() {
-        super(Element.WATER, 75, 9, List.of(new Regeneration(), new Weaken()));
+        super(Element.WATER, BASE_HP, BASE_ATTACK, List.of(new Regeneration(), new Weaken()));
     }
 }

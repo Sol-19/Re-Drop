@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class LowAccuracy implements Debuff {
-    @Override
-    public String description() { return "Its attacks may miss"; }
+public class LowAccuracy extends Debuff {
+    public LowAccuracy() {
+        super("Its attacks may miss");
+    }
 }

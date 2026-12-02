@@ -1,6 +1,7 @@
 package abilities.buffs;
 
-public class Counter implements Buff {
-    @Override
-    public String description() { return "Attacks right after your edit, without using its turn"; }
+public class Counter extends Buff {
+    public Counter() {
+        super("Attacks right after your edit, without using its turn");
+    }
 }
