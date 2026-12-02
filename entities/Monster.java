@@ -1,4 +1,5 @@
 package entities;
+import abilities.Ability;
 import exceptions.InvalidMonsterException;
 import variants.Element;
 import variants.Species;
@@ -26,7 +27,7 @@ public class Monster extends Entity {
     }
 
     // Which buffs and debuffs this monster can have (from its species)
-    public List<String> getAllowedAbilities() {
+    public List<Class<? extends Ability>> getAllowedAbilities() {
         return getSpecies().getAllowedAbilities();
     }
 

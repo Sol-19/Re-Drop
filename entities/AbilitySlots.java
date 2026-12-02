@@ -72,7 +72,7 @@ public class AbilitySlots {
     // Creates the ability only if this monster is allowed to receive it
     private Ability createAllowed(String name) {
         Ability newAbility = AbilityFactory.create(name);
-        if (!species.isAllowed(name)) {
+        if (!species.isAllowed(newAbility)) {
             throw new InvalidEditException("A " + species + " can't have " + name);
         }
         // This also stops changing an ability into itself

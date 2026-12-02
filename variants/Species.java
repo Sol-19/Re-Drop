@@ -1,4 +1,7 @@
 package variants;
+import abilities.Ability;
+import abilities.buffs.*;
+import abilities.debuffs.*;
 import java.util.List;
 
 public enum Species {
@@ -7,44 +10,42 @@ public enum Species {
     Every monster species in the game, with the rules Omnis records for it:
     how many ability slots it has, and which abilities it is allowed to have.
 
-    Using an enum instead of a String means a typo (e.g. Species.SLIEM) is a compile error,
-    and each species' rules live in exactly one place.
-
-    toString() returns the display name ("Slime"), which is what error messages show.
+    Allowed abilities are listed as classes (Regeneration.class), not strings,
+    so a typo is a compile error instead of a silent bug.
+    toString() gives the display name ("Slime"), which is what error messages show.
      */
-    SLIME("Slime", 2, List.of(
-        "Regeneration", "DoubleStrike", "Guard", "Reflect",
-        "Vulnerable", "Recoil", "LifeGift", "Decay")),
-    WOLF("Wolf", 4, List.of(
-        "Empower", "Counter", "DoubleStrike", "Guard",
-        "LowPower", "LowAccuracy", "Slow", "Vulnerable")),
-    GHOUL("Ghoul", 3, List.of(
-        "Regeneration", "Revive", "Weaken", "DoubleStrike",
-        "Decay", "HealBlock", "Slow", "LowAccuracy")),
-    GOLEM("Golem", 5, List.of(
-        "Guard", "Reflect", "Restore", "Endure",
-        "Vulnerable", "Recoil", "ReducedHealth", "Shutdown"));
+    SLIME(2, List.of(
+        Regeneration.class, DoubleStrike.class, Guard.class, Reflect.class,
+        Vulnerable.class, Recoil.class, LifeGift.class, Decay.class)),
+    WOLF(4, List.of(
+        Empower.class, Counter.class, DoubleStrike.class, Guard.class,
+        LowPower.class, LowAccuracy.class, Slow.class, Vulnerable.class)),
+    GHOUL(3, List.of(
+        Regeneration.class, Revive.class, Weaken.class, DoubleStrike.class,
+        Decay.class, HealBlock.class, Slow.class, LowAccuracy.class)),
+    GOLEM(5, List.of(
+        Guard.class, Reflect.class, Restore.class, Endure.class,
+        Vulnerable.class, Recoil.class, ReducedHealth.class, Shutdown.class));
 
-    private final String displayName;
     private final int slotCount;
-    private final List<String> allowedAbilities;
+    private final List<Class<? extends Ability>> allowedAbilities;
 
-    Species(String displayName, int slotCount, List<String> allowedAbilities) {
-        this.displayName = displayName;
+    Species(int slotCount, List<Class<? extends Ability>> allowedAbilities) {
         this.slotCount = slotCount;
-        this.allowedAbilities = List.copyOf(allowedAbilities); // read-only
+        this.allowedAbilities = allowedAbilities; // List.of is already read-only
     }
-
-    public String getDisplayName() { return displayName; }
 
     public int getSlotCount() { return slotCount; }
 
-    public List<String> getAllowedAbilities() { return allowedAbilities; }
+    public List<Class<? extends Ability>> getAllowedAbilities() { return allowedAbilities; }
 
-    public boolean isAllowed(String abilityName) {
-        return allowedAbilities.contains(abilityName);
+    public boolean isAllowed(Ability ability) {
+        return allowedAbilities.contains(ability.getClass());
     }
 
+    // SLIME -> "Slime"
     @Override
-    public String toString() { return displayName; }
+    public String toString() {
+        return name().charAt(0) + name().substring(1).toLowerCase();
+    }
 }
