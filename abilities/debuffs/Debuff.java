@@ -1,7 +1,7 @@
 package abilities.debuffs;
-import abilities.BaseAbility;
+import abilities.Ability;
 
-public abstract class Debuff extends BaseAbility {
+public abstract class Debuff extends Ability {
     /*
     Summary:
     A bad ability for the monster (a Flaw in Omnis).
