@@ -1,4 +1,5 @@
 package core;
+import abilities.buffs.Reflect;
 import entities.MonsterFactory;
 
 import java.util.Scanner;
@@ -13,7 +14,7 @@ public class Game {
     
     public Game(){
         Entity player = new Player();
-        Monster monster01 = MonsterFactory.createMonster("MagmaSlime");
+        Monster monster01 = MonsterFactory.createMonster("MagmaSlime", new Reflect());
         System.out.println("Created new player: ");
         System.out.println(player);
         System.out.println("Created new Monster: ");
