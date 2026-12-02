@@ -24,7 +24,7 @@ public class MonsterFactory {
 
     /*
     VARIANTS: every variant in the game, looked up by its name (its class name).
-    Variants only return constants, so one shared object per name is safe.
+    Variants are immutable (private final fields, no setters), so one shared object per name is safe.
     To add a new variant, add it to the list below.
      */
     private static final Map<String, Variant> VARIANTS = new HashMap<>();
@@ -37,7 +37,7 @@ public class MonsterFactory {
             new NormalGolem(), new ForgeGolem(), new CoralGolem(), new GraniteGolem(), new StormGolem()
         );
         for (Variant variant : all) {
-            VARIANTS.put(variant.name(), variant);
+            VARIANTS.put(variant.getName(), variant);
         }
     }
 

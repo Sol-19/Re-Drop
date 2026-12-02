@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class HealBlock implements Debuff {
-    @Override
-    public String description() { return "Cannot heal or revive"; }
+public class HealBlock extends Debuff {
+    public HealBlock() {
+        super("Cannot heal or revive");
+    }
 }

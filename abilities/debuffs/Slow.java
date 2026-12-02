@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class Slow implements Debuff {
-    @Override
-    public String description() { return "Can attack only once every two turns"; }
+public class Slow extends Debuff {
+    public Slow() {
+        super("Can attack only once every two turns");
+    }
 }

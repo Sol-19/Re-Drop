@@ -1,16 +1,13 @@
 package variants.golem;
 import variants.Element;
-import abilities.Ability;
 import abilities.buffs.*;
 import java.util.List;
 
 public class CoralGolem extends GolemVariant {
-    @Override
-    public Element element() { return Element.WATER; }
-    @Override
-    public int baseAttack() { return 15; }
-    @Override
-    public int baseHp() { return 125; }
-    @Override
-    public List<Ability> startingAbilities() {return List.of(new Guard(), new Reflect(), new Restore(), new Endure());}
+    private static final int BASE_HP = 125;
+    private static final int BASE_ATTACK = 15;
+
+    public CoralGolem() {
+        super(Element.WATER, BASE_HP, BASE_ATTACK, List.of(new Guard(), new Reflect(), new Restore(), new Endure()));
+    }
 }

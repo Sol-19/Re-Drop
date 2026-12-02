@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class LowPower implements Debuff {
-    @Override
-    public String description() { return "Deals less damage"; }
+public class LowPower extends Debuff {
+    public LowPower() {
+        super("Deals less damage");
+    }
 }

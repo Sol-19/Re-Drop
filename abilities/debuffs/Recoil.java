@@ -1,6 +1,7 @@
 package abilities.debuffs;
 
-public class Recoil implements Debuff {
-    @Override
-    public String description() { return "Takes some damage each time it attacks"; }
+public class Recoil extends Debuff {
+    public Recoil() {
+        super("Takes some damage each time it attacks");
+    }
 }

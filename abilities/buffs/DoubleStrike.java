@@ -1,6 +1,7 @@
 package abilities.buffs;
 
-public class DoubleStrike implements Buff {
-    @Override
-    public String description() { return "Attacks twice"; }
+public class DoubleStrike extends Buff {
+    public DoubleStrike() {
+        super("Attacks twice");
+    }
 }

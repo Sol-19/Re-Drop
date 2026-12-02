@@ -43,12 +43,15 @@ public class AbilitySlots {
         abilities[filledIndex(slot)] = null;
     }
 
-    public void print() {
-        System.out.println("Slots:");
+    // Lists every slot, e.g. "1. Reflect" or "2. [Empty]"
+    @Override
+    public String toString() {
+        StringBuilder text = new StringBuilder("Slots:");
         for (int i = 0; i < abilities.length; i++) {
-            String text = abilities[i] == null ? "[Empty]" : abilities[i].name();
-            System.out.println("  " + (i + 1) + ". " + text);
+            String name = abilities[i] == null ? "[Empty]" : abilities[i].getName();
+            text.append("\n  ").append(i + 1).append(". ").append(name);
         }
+        return text.toString();
     }
 
     // Turns a slot number into an array index
@@ -75,7 +78,7 @@ public class AbilitySlots {
         }
         // This also stops changing an ability into itself
         for (Ability ability : abilities) {
-            if (ability != null && ability.name().equals(name)) {
+            if (ability != null && ability.getName().equals(name)) {
                 throw new InvalidEditException("Duplicate ability: " + name);
             }
         }

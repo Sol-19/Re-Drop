@@ -1,16 +1,13 @@
 package variants.ghoul;
 import variants.Element;
-import abilities.Ability;
 import abilities.buffs.*;
 import java.util.List;
 
 public class WailingGhoul extends GhoulVariant {
-    @Override
-    public Element element() { return Element.WIND; }
-    @Override
-    public int baseAttack() { return 15; }
-    @Override
-    public int baseHp() { return 45; }
-    @Override
-    public List<Ability> startingAbilities() {return List.of(new Revive(), new DoubleStrike());}
+    private static final int BASE_HP = 45;
+    private static final int BASE_ATTACK = 15;
+
+    public WailingGhoul() {
+        super(Element.WIND, BASE_HP, BASE_ATTACK, List.of(new Revive(), new DoubleStrike()));
+    }
 }

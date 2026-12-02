@@ -15,9 +15,9 @@ public class Game {
         Entity player = new Player();
         Monster monster01 = MonsterFactory.createMonster("MagmaSlime");
         System.out.println("Created new player: ");
-        player.repr();
+        System.out.println(player);
         System.out.println("Created new Monster: ");
-        monster01.repr();
+        System.out.println(monster01);
     }
     
     public static void userEdit(Monster monster) {
@@ -31,7 +31,7 @@ public class Game {
                 System.out.println(e.getMessage());
                 continue;
             }
-            monster.repr();
+            System.out.println(monster);
             break;
         }
     }
