@@ -1,4 +1,4 @@
-package battle;
+package battle.events;
 
 public enum BattleResult {
     /*

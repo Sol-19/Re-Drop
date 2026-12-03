@@ -1,7 +1,7 @@
 package console;
 
-import battle.BattleListener;
-import battle.BattleResult;
+import battle.events.BattleListener;
+import battle.events.BattleResult;
 
 public class ConsoleListener implements BattleListener {
     /*

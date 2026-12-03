@@ -1,4 +1,4 @@
-package battle;
+package battle.encounters;
 
 import abilities.Ability;
 import abilities.AbilityFactory;
@@ -62,5 +62,11 @@ public final class Encounter { // final: the constructor calls createMonster() (
     // The variant the monster starts as (E1's lock lasts while it still is this one)
     public String getVariantName() {
         return variantName;
+    }
+
+    // E1's lock (EncounterRule.FLOATING): Attack is locked while the monster
+    // is still its starting variant. Editing its variant unlocks it.
+    public boolean isAttackLocked(Monster monster) {
+        return rule == EncounterRule.FLOATING && monster.getVariant().getName().equals(variantName);
     }
 }

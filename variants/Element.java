@@ -28,4 +28,16 @@ public enum Element {
     public boolean resists(Element attack) {
         return attack.isWeakTo(this);
     }
+
+    // How well an attack of that element does against this element, e.g. WIND.effectivenessAgainst(FIRE)
+    // is SUPER_EFFECTIVE. The multiplier itself lives in Effectiveness.
+    public Effectiveness effectivenessAgainst(Element attack) {
+        if (isWeakTo(attack)) {
+            return Effectiveness.SUPER_EFFECTIVE;
+        }
+        if (resists(attack)) {
+            return Effectiveness.NOT_VERY_EFFECTIVE;
+        }
+        return Effectiveness.NEUTRAL;
+    }
 }
