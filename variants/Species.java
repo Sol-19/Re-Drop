@@ -14,18 +14,30 @@ public enum Species {
     so a typo is a compile error instead of a silent bug.
     toString() gives the display name ("Slime"), which is what error messages show.
      */
+
+    // Slime: 2 slots
     SLIME(2, List.of(
-        Regeneration.class, DoubleStrike.class, Guard.class, Reflect.class,
-        Vulnerable.class, Recoil.class, LifeGift.class, Decay.class)),
+        Regeneration.class, DoubleStrike.class, Guard.class, Reflect.class,  // buffs
+        Vulnerable.class, Recoil.class, LifeGift.class, Decay.class          // debuffs
+    )),
+
+    // Wolf: 4 slots
     WOLF(4, List.of(
-        Empower.class, Counter.class, DoubleStrike.class, Guard.class,
-        LowPower.class, LowAccuracy.class, Slow.class, Vulnerable.class)),
+        Empower.class, Counter.class, DoubleStrike.class, Guard.class,       // buffs
+        LowPower.class, LowAccuracy.class, Slow.class, Vulnerable.class      // debuffs
+    )),
+
+    // Ghoul: 3 slots
     GHOUL(3, List.of(
-        Regeneration.class, Revive.class, Weaken.class, DoubleStrike.class,
-        Decay.class, HealBlock.class, Slow.class, LowAccuracy.class)),
+        Regeneration.class, Revive.class, Weaken.class, DoubleStrike.class,  // buffs
+        Decay.class, HealBlock.class, Slow.class, LowAccuracy.class          // debuffs
+    )),
+
+    // Golem: 5 slots
     GOLEM(5, List.of(
-        Guard.class, Reflect.class, Restore.class, Endure.class,
-        Vulnerable.class, Recoil.class, ReducedHealth.class, Shutdown.class));
+        Guard.class, Reflect.class, Restore.class, Endure.class,             // buffs
+        Vulnerable.class, Recoil.class, ReducedHealth.class, Shutdown.class  // debuffs
+    ));
 
     private final int slotCount;
     private final List<Class<? extends Ability>> allowedAbilities;
