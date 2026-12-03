@@ -4,15 +4,17 @@ import java.util.List;
 
 /*
 Summary:
-Act 1 (the dungeon), in order. The lines are from the team's script.
+Act 1 (the dungeon), in order: the slime's room, then the wolf's room. The lines are from the team's script.
 Lines the MC says during a fight aren't here, since they belong to the battle screen.
  */
 public class Act1 {
     private static final double START = 0.25; // where the MC found Omnis in Act 0
     private static final double SLIME = 0.45;
+    private static final double EXIT = 0.85;
+    private static final double WOLF_ROOM_START = 0.1;
     private static final double WOLF = 0.7;
 
-    public static final StoryScene DUNGEON = new StoryScene("Act 1: Dungeon", "DUNGEON BACKGROUND", "EXIT", true, START, List.of(
+    public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "SLIME ROOM BACKGROUND", "EXIT", true, START, List.of(
         new StoryStep(START, "", false, List.of(
             new Line("Omnis", "HOHOHO, be grateful, kid. For I, Omnis will guide you."),
             new Line("MC", "But you're just a book, what can you do?"),
@@ -37,6 +39,10 @@ public class Act1 {
             new Line("Omnis", "Did you get some good stuff? Kung oo, bilisan mo na at lumabas na tayo dito, ang dilim dilim..."),
             new Line("MC", "Oo na, eto na..."))),
 
+        new StoryStep(EXIT, "", false, List.of()) // walk to the exit
+    ));
+
+    public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "WOLF ROOM BACKGROUND", "EXIT", true, WOLF_ROOM_START, List.of(
         new StoryStep(WOLF, "GREAT WOLF", true, List.of(
             new Line("MC", "Nakikita ko na 'yung exit! *WOAH!* Why is there a wolf guarding the entrance?!"),
             new Line("Great Wolf", "*ROARS*"),
