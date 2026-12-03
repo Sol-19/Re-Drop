@@ -1,6 +1,6 @@
 package graphics.screens;
 
-import graphics.panels.DialougePanel;
+import graphics.panels.DialoguePanel;
 import graphics.panels.ExplorationPanel;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
@@ -20,22 +20,22 @@ public class ExplorationScreen extends StackPane {
     private static final Duration FADE_TIME = Duration.seconds(0.5);
 
     private final ExplorationPanel explorationPanel = new ExplorationPanel();
-    private final DialougePanel dialougePanel = new DialougePanel();
+    private final DialoguePanel dialoguePanel = new DialoguePanel();
     private final Region black = new Region(); // covers the screen during a fade
 
     public ExplorationScreen() {
-        dialougePanel.prefWidthProperty().bind(widthProperty().multiply(0.9));
-        dialougePanel.prefHeightProperty().bind(heightProperty().multiply(0.3));
-        dialougePanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        StackPane.setAlignment(dialougePanel, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(dialougePanel, new Insets(0, 0, 20, 0));
+        dialoguePanel.prefWidthProperty().bind(widthProperty().multiply(0.9));
+        dialoguePanel.prefHeightProperty().bind(heightProperty().multiply(0.3));
+        dialoguePanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(dialoguePanel, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(dialoguePanel, new Insets(0, 0, 20, 0));
 
-        dialougePanel.setVisible(false);
+        dialoguePanel.setVisible(false);
 
         black.setStyle("-fx-background-color: black;");
         black.setVisible(false);
 
-        getChildren().addAll(explorationPanel, dialougePanel, black);
+        getChildren().addAll(explorationPanel, dialoguePanel, black);
     }
 
     // Fades to black, runs whenBlack while nothing can be seen, then fades back in
@@ -89,23 +89,23 @@ public class ExplorationScreen extends StackPane {
 
     // The box covers the characters, so it only shows while someone is talking
     public void showLine(Line line) {
-        dialougePanel.showLine(line);
-        dialougePanel.setVisible(true);
+        dialoguePanel.showLine(line);
+        dialoguePanel.setVisible(true);
     }
 
     public void hideDialogue() {
-        dialougePanel.setVisible(false);
+        dialoguePanel.setVisible(false);
     }
 
     public boolean isTyping() {
-        return dialougePanel.isTyping();
+        return dialoguePanel.isTyping();
     }
 
     public void finishTyping() {
-        dialougePanel.finishTyping();
+        dialoguePanel.finishTyping();
     }
 
     public boolean isTalking() {
-        return dialougePanel.isVisible();
+        return dialoguePanel.isVisible();
     }
 }

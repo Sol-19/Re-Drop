@@ -20,7 +20,7 @@ Summary:
 The dialogue box: a portrait, the speaker's name and what they say,
 typed out one letter at a time.
  */
-public class DialougePanel extends BorderPane {
+public class DialoguePanel extends BorderPane {
     private static final int PORTRAIT_WIDTH = 130;
     private static final int TEXT_SIZE = 18;
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller types faster
@@ -31,7 +31,7 @@ public class DialougePanel extends BorderPane {
     private final Text hiddenText = new Text();
     private final Timeline typing = new Timeline(new KeyFrame(LETTER_TIME, e -> typeLetter()));
 
-    public DialougePanel() {
+    public DialoguePanel() {
         setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
         setPadding(new Insets(12));
 
