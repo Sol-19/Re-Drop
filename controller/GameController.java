@@ -14,7 +14,7 @@ public class GameController {
     // Created once, so a screen keeps its contents when the player comes back to it
     private final GameState title = new TitleState();
     private final GameState exploration = new ExplorationState();
-    private final GameState battle = new BattleState();
+    private final GameState battle = new BattleState(this);
 
     private final Scene scene;
     private GameState current = title;
