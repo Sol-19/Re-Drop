@@ -8,17 +8,24 @@ public class Player extends Entity{
     /*
     Summary:
     This is a class for the Player. Its starting stats are the constants below.
-    The player starts with the Dagger and no Code Blocks.
-    Code Blocks are spent on edits; weapons are found in chests.
+    The player starts with the Dagger (equipped) and no Code Blocks.
+    Code Blocks are spent on edits; weapons are found in chests and kept in the inventory.
+
+    One weapon is equipped at a time, and it can only be changed outside a fight (BR-12):
+    a Battle takes the equipped weapon when it starts and keeps it, retries included.
      */
     private static final int STARTING_HP = 100;
     private static final int STARTING_ATTACK = 10;
 
     private int codeBlocks = 0;
-    private final List<Weapon> weapons = new ArrayList<>(List.of(new Dagger()));
+    private final List<Weapon> weapons = new ArrayList<>();
+    private Weapon equippedWeapon;
 
     public Player(){
         super(STARTING_HP, STARTING_ATTACK);
+        Weapon dagger = new Dagger();
+        weapons.add(dagger);
+        equippedWeapon = dagger;
     }
 
     public int getCodeBlocks() {
@@ -58,11 +65,30 @@ public class Player extends Entity{
         weapons.add(weapon);
     }
 
+    public Weapon getEquippedWeapon() {
+        return equippedWeapon;
+    }
+
+    // Equips one of the player's own weapons. Only call it outside a fight.
+    public void equip(Weapon weapon) {
+        if (weapon == null) {
+            throw new IllegalArgumentException("Weapon can't be null");
+        }
+        for (Weapon owned : weapons) {
+            if (owned.getClass() == weapon.getClass()) {
+                equippedWeapon = owned;
+                return;
+            }
+        }
+        throw new IllegalArgumentException("The player doesn't have the " + weapon);
+    }
+
     @Override
     public String toString() {
         return "HP: " + getHealthPoints() + "\n"
              + "Attack: " + getAttackPoints() + "\n"
              + "Code Blocks: " + codeBlocks + "\n"
-             + "Weapons: " + weapons;
+             + "Weapons: " + weapons + "\n"
+             + "Equipped: " + equippedWeapon;
     }
 }

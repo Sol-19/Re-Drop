@@ -30,6 +30,9 @@ public class Battle {
     The player goes first. On their turn they attack OR make one edit (1 Code Block),
     then the monster takes its turn. A win or a loss is checked after every hit (BR-5).
 
+    The player's equipped weapon is taken when the battle starts and kept for the whole
+    fight, retries included (BR-12): no switching weapons mid-fight.
+
     The abilities that react to attacks, turns and edits live here (battle-rules §4):
     the damage multipliers, Guard, DoubleStrike, LowAccuracy, Reflect, LifeGift, Recoil,
     Slow and Counter. The ones about losing or gaining HP live in Monster.
@@ -52,6 +55,7 @@ public class Battle {
     private final Player player;
     private final Encounter encounter;
     private final Random random;
+    private final Weapon weapon;          // locked for the whole fight (BR-12)
     private final int startingCodeBlocks; // given back on a retry (BR-30)
     private final List<BattleListener> listeners = new ArrayList<>();
     private Monster monster;
@@ -68,6 +72,7 @@ public class Battle {
         this.player = player;
         this.encounter = encounter;
         this.random = random;
+        this.weapon = player.getEquippedWeapon();
         this.monster = encounter.createMonster();
         this.startingCodeBlocks = player.getCodeBlocks();
         player.setHealthPoints(player.getMaxHealthPoints()); // BR-1: the player starts at full HP
@@ -78,6 +83,11 @@ public class Battle {
             throw new IllegalArgumentException("Listener can't be null");
         }
         listeners.add(listener);
+    }
+
+    // The weapon this fight uses: the one equipped when it started
+    public Weapon getWeapon() {
+        return weapon;
     }
 
     // The monster can change on a retry, so always ask the battle for it
@@ -101,16 +111,13 @@ public class Battle {
 
     // ---- The player's turn: attack ----
 
-    // Hit the monster with a weapon. Returns the damage of the hit.
-    public int playerAttack(Weapon weapon) {
-        if (weapon == null) {
-            throw new IllegalArgumentException("Weapon can't be null");
-        }
+    // Hit the monster with the fight's weapon. Returns the damage of the hit.
+    public int playerAttack() {
         checkTurn(true);
         if (!canAttack()) {
             throw new IllegalStateException("It's floating out of reach!");
         }
-        int damage = calculatePlayerDamage(weapon);
+        int damage = calculatePlayerDamage();
         monster.takeDamage(damage, random);
         playerTurn = false;
         tellMessage("You hit for " + damage);
@@ -170,6 +177,7 @@ public class Battle {
 
     // Starts the same encounter again, at any time (also from the pause menu):
     // a fresh monster, full HP, the Code Blocks from the battle's start, and a new warning.
+    // The weapon stays: after a loss you know the enemy, so no counter-picking (BR-12).
     public void retry() {
         monster = encounter.createMonster();
         player.setHealthPoints(player.getMaxHealthPoints());
@@ -242,7 +250,7 @@ public class Battle {
 
     // BR-9: weakness or resistance, the DamageTakenModifier abilities, then Guard's roll.
     // Rounded once, at the end.
-    private int calculatePlayerDamage(Weapon weapon) {
+    private int calculatePlayerDamage() {
         double damage = player.getAttackPoints() + weapon.getPower();
         if (weapon.hasElement()) { // the Dagger has no element: never strong or weak
             Element attack = weapon.getElement();

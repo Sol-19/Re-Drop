@@ -10,6 +10,7 @@ import battle.Encounters;
 import entities.Monster;
 import entities.MonsterFactory;
 import entities.Player;
+import items.weapons.Dagger;
 import items.weapons.EarthHammer;
 import items.weapons.WaterBow;
 import items.weapons.Weapon;
@@ -27,6 +28,7 @@ public class ConsoleGame {
     Summary:
     Plays the fights of Acts 1 and 2 in the terminal (roadmap B5): E1 to E4 in order,
     with each chest's reward in between, and a retry after a loss.
+    Weapons are equipped only between fights, before the next one starts (BR-12).
 
     It's the console's View and Controller: it reads the player's choices, calls Battle,
     and shows the state. Every rule lives in Battle; this class only asks and prints.
@@ -55,6 +57,7 @@ public class ConsoleGame {
 
     public void play() {
         try {
+            checkStartingElements();
             System.out.println("=== Re:Drop (console) ===");
             int start = askNumber("Start at which fight? (1-" + FIGHTS.size() + ")", 1, FIGHTS.size());
             player.addCodeBlocks(OMNIS_CODE_BLOCKS);
@@ -62,6 +65,7 @@ public class ConsoleGame {
                 openChest(CHESTS[i]); // skipping ahead still gives the earlier rewards
             }
             for (int i = start - 1; i < FIGHTS.size(); i++) {
+                chooseWeapon();
                 if (!fight(FIGHTS.get(i))) {
                     System.out.println("You quit. Thanks for playing!");
                     return;
@@ -112,16 +116,7 @@ public class ConsoleGame {
             System.out.println("  It's floating out of reach! Omnis might know a way...");
             return;
         }
-        List<Weapon> weapons = player.getWeapons();
-        StringBuilder menu = new StringBuilder("Pick a weapon:");
-        for (int i = 0; i < weapons.size(); i++) {
-            Weapon weapon = weapons.get(i);
-            menu.append("  ").append(i + 1).append(") ").append(weapon)
-                .append(" (+").append(weapon.getPower())
-                .append(weapon.hasElement() ? ", " + weapon.getElement() : "").append(")");
-        }
-        Weapon weapon = weapons.get(askNumber(menu.toString(), 1, weapons.size()) - 1);
-        battle.playerAttack(weapon);
+        battle.playerAttack();
         if (!battle.isOver()) {
             battle.monsterTurn();
         }
@@ -157,7 +152,7 @@ public class ConsoleGame {
         Monster monster = battle.getMonster();
         System.out.println();
         System.out.println("You: HP " + player.getHealthPoints() + "/" + player.getMaxHealthPoints()
-                + " | Code Blocks " + player.getCodeBlocks() + " | Weapons " + player.getWeapons());
+                + " | Code Blocks " + player.getCodeBlocks() + " | Weapon " + describe(battle.getWeapon()));
         System.out.println(codeOf(monster));
         StringBuilder slots = new StringBuilder("  Slots:");
         for (int slot = 1; slot <= monster.getSlotCount(); slot++) {
@@ -202,6 +197,44 @@ public class ConsoleGame {
             }
             if (monster.getElement().resists(element)) {
                 System.out.println("It shrugs off " + element);
+            }
+        }
+    }
+
+    // Between fights only: the weapon is locked once a fight starts (BR-12)
+    private void chooseWeapon() {
+        List<Weapon> weapons = player.getWeapons();
+        if (weapons.size() == 1) {
+            return; // nothing to choose
+        }
+        StringBuilder menu = new StringBuilder("\nEquip which weapon for the next fight?");
+        for (int i = 0; i < weapons.size(); i++) {
+            menu.append("  ").append(i + 1).append(") ").append(describe(weapons.get(i)));
+        }
+        Weapon weapon = weapons.get(askNumber(menu.toString(), 1, weapons.size()) - 1);
+        player.equip(weapon);
+        System.out.println("You equip the " + weapon + ".");
+    }
+
+    // "Earth Hammer (+5, EARTH)"
+    private static String describe(Weapon weapon) {
+        return weapon + " (+" + weapon.getPower() + (weapon.hasElement() ? ", " + weapon.getElement() : "") + ")";
+    }
+
+    // BR-11's design rule: no fight may start weak to a weapon the player owns by then,
+    // so the variant edit is always needed. Fails at once if a new fight or chest breaks it.
+    private static void checkStartingElements() {
+        List<Weapon> owned = new ArrayList<>(List.of(new Dagger()));
+        for (int i = 0; i < FIGHTS.size(); i++) {
+            Element start = FIGHTS.get(i).createMonster().getElement();
+            for (Weapon weapon : owned) {
+                if (weapon.hasElement() && start.isWeakTo(weapon.getElement())) {
+                    throw new IllegalStateException(FIGHTS.get(i).getTitle()
+                            + " starts weak to the " + weapon + " (breaks BR-11's design rule)");
+                }
+            }
+            if (CHESTS[i].weapon != null) {
+                owned.add(CHESTS[i].weapon);
             }
         }
     }
