@@ -1,5 +1,6 @@
 package entities;
-import items.Weapon;
+import items.weapons.Dagger;
+import items.weapons.Weapon;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +15,7 @@ public class Player extends Entity{
     private static final int STARTING_ATTACK = 10;
 
     private int codeBlocks = 0;
-    private final List<Weapon> weapons = new ArrayList<>(List.of(Weapon.DAGGER));
+    private final List<Weapon> weapons = new ArrayList<>(List.of(new Dagger()));
 
     public Player(){
         super(STARTING_HP, STARTING_ATTACK);
@@ -48,8 +49,11 @@ public class Player extends Entity{
         if (weapon == null) {
             throw new IllegalArgumentException("Weapon can't be null");
         }
-        if (weapons.contains(weapon)) {
-            throw new IllegalArgumentException("The player already has the " + weapon);
+        // Each new EarthHammer() is a different object, so compare the classes
+        for (Weapon owned : weapons) {
+            if (owned.getClass() == weapon.getClass()) {
+                throw new IllegalArgumentException("The player already has the " + weapon);
+            }
         }
         weapons.add(weapon);
     }
