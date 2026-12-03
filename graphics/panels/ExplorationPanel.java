@@ -1,5 +1,6 @@
 package graphics.panels;
 
+import graphics.assets.Sprites;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
@@ -26,10 +27,10 @@ public class ExplorationPanel extends StackPane {
 
     private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
 
-    private static final Image LYING = loadSprite("defeat");
-    private static final Image HURT = loadSprite("hit");
-    private static final Image IDLE = loadSprite("idle");
-    private static final Image[] RUN = {loadSprite("run1"), loadSprite("run2")};
+    private static final Image LYING = Sprites.load("mc/defeat");
+    private static final Image HURT = Sprites.load("mc/hit");
+    private static final Image IDLE = Sprites.load("mc/idle");
+    private static final Image[] RUN = {Sprites.load("mc/run1"), Sprites.load("mc/run2")};
 
     private final Pane world = new Pane();
     private final ImageView player = new ImageView(IDLE);
@@ -139,11 +140,6 @@ public class ExplorationPanel extends StackPane {
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
-    }
-
-    // Loads the sprite 8 times bigger without smoothing (the last false), so the pixel art stays sharp
-    private static Image loadSprite(String name) {
-        return new Image("file:graphics/assets/mc/" + name + ".png", 64 * 8, 64 * 8, true, false);
     }
 
     // A box standing on the ground
