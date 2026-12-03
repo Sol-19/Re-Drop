@@ -22,6 +22,7 @@ public class GameController {
     public GameController() {
         scene = new Scene(current.getScreen(), WIDTH, HEIGHT);
         scene.setOnKeyPressed(e -> current.handleKey(e.getCode(), this));
+        scene.setOnKeyReleased(e -> current.handleKeyRelease(e.getCode()));
     }
 
     public Scene getScene() {
