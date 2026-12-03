@@ -1,0 +1,43 @@
+package controller;
+
+import javafx.scene.Scene;
+
+/*
+Summary:
+Controls which screen is showing. It keeps the current GameState, shows that
+state's screen, and passes every key press to it.
+ */
+public class GameController {
+    private static final int WIDTH = 1280;
+    private static final int HEIGHT = 720;
+
+    // Created once, so a screen keeps its contents when the player comes back to it
+    private final GameState title = new TitleState();
+    private final GameState exploration = new ExplorationState();
+    private final GameState battle = new BattleState();
+
+    private final Scene scene;
+    private GameState current = title;
+
+    public GameController() {
+        scene = new Scene(current.getScreen(), WIDTH, HEIGHT);
+        scene.setOnKeyPressed(e -> current.handleKey(e.getCode(), this));
+    }
+
+    public Scene getScene() {
+        return scene;
+    }
+
+    public void showExploration() {
+        changeState(exploration);
+    }
+
+    public void showBattle() {
+        changeState(battle);
+    }
+
+    private void changeState(GameState next) {
+        current = next;
+        scene.setRoot(next.getScreen());
+    }
+}
