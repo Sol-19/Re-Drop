@@ -7,6 +7,11 @@ import javafx.scene.input.KeyCode;
 public class BattleState implements GameState {
     private final BattleScreen screen = new BattleScreen();
 
+    public BattleState(GameController game) {
+        // Temporary: skipping counts as a win, until the real battle is connected
+        screen.setOnSkip(game::showExploration);
+    }
+
     @Override
     public Pane getScreen() {
         return screen;
@@ -14,9 +19,6 @@ public class BattleState implements GameState {
 
     @Override
     public void handleKey(KeyCode key, GameController game) {
-        // Temporary: B leaves the battle until a battle can end by itself
-        if (key == KeyCode.B) {
-            game.showExploration();
-        }
+        // The battle is played with the mouse
     }
 }
