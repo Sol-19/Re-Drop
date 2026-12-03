@@ -1,5 +1,6 @@
 package controller;
 
+import battle.encounters.Encounter;
 import javafx.scene.Scene;
 
 /*
@@ -14,7 +15,7 @@ public class GameController {
     // Created once, so a screen keeps its contents when the player comes back to it
     private final GameState title = new TitleState();
     private final GameState exploration = new ExplorationState();
-    private final GameState battle = new BattleState(this);
+    private final BattleState battle = new BattleState(this);
 
     private final Scene scene;
     private GameState current = title;
@@ -33,7 +34,8 @@ public class GameController {
         changeState(exploration);
     }
 
-    public void showBattle() {
+    public void showBattle(Encounter encounter) {
+        battle.startFight(encounter);
         changeState(battle);
     }
 
