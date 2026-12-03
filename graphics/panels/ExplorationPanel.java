@@ -1,34 +1,88 @@
 package graphics.panels;
 
+import graphics.assets.PlayerSprite;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import story.StoryScene;
 
 /*
 Summary:
-The side-view level. Everything here is a placeholder until the sprites are ready.
+The side-view level. Everything except the MC is a placeholder until the sprites are ready.
  */
 public class ExplorationPanel extends StackPane {
     private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
+    private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
+
+    private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
+    private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
 
     private final Pane world = new Pane();
+    private final PlayerSprite player = new PlayerSprite();
+    private Label omnis;
+    private final Label area = new Label();
+    private final Label background = new Label();
+
+    private StoryScene scene;
+    private double playerX; // the MC's left side, as part of the screen's width
+    private String aheadSprite = "";
+    private double aheadX;
 
     public ExplorationPanel() {
         getChildren().add(world);
-        addLabel("HP    Code Blocks    Weapons", Pos.TOP_LEFT, 12);
-        addLabel("AREA NAME", Pos.TOP_RIGHT, 12);
-        addLabel("BACKGROUND", Pos.TOP_CENTER, 50);
-        addLabel("Z: open", Pos.TOP_CENTER, 90);
+        addLabel(new Label("HP    Code Blocks    Weapons"), Pos.TOP_LEFT, 12);
+        addLabel(area, Pos.TOP_RIGHT, 12);
+        addLabel(background, Pos.TOP_CENTER, 50);
 
         // Redraw when the window changes size
         widthProperty().addListener(e -> drawWorld());
         heightProperty().addListener(e -> drawWorld());
     }
 
-    private void addLabel(String text, Pos position, double top) {
-        Label label = new Label(text);
+    public void showScene(StoryScene newScene) {
+        scene = newScene;
+        playerX = scene.startX();
+        player.stand();
+        player.faceRight();
+        area.setText(scene.name());
+        background.setText(scene.background());
+        drawWorld();
+    }
+
+    // A negative distance runs left. Stops at the edges of the screen
+    public void movePlayer(double distance) {
+        playerX = Math.clamp(playerX + distance, 0, 1 - PLAYER_WIDTH);
+        if (distance < 0) {
+            player.faceLeft();
+        } else {
+            player.faceRight();
+        }
+        player.run(playerX);
+        placePlayer();
+    }
+
+    public void stopPlayer() {
+        player.stand();
+    }
+
+    public void getUp(Runnable onFinished) {
+        player.getUp(onFinished);
+    }
+
+    public double getPlayerX() {
+        return playerX;
+    }
+
+    // Shows a monster or chest a little past x, so the MC stops in front of it. "" shows nothing
+    public void showAhead(String sprite, double x) {
+        aheadSprite = sprite;
+        aheadX = x + 0.1;
+        drawWorld();
+    }
+
+    private void addLabel(Label label, Pos position, double top) {
         label.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
         StackPane.setAlignment(label, position);
         StackPane.setMargin(label, new Insets(top, 12, 0, 12));
@@ -38,12 +92,29 @@ public class ExplorationPanel extends StackPane {
     private void drawWorld() {
         world.getChildren().clear();
         addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
-        addSprite("ELOWEN", 0.18, 0.035, 0.13);
-        addSprite("MC", 0.27, 0.035, 0.14);
-        addBox("OMNIS", 0.325, 0.62, 0.035, 0.05); // floats beside the MC
-        addSprite("CHEST", 0.45, 0.045, 0.055);
-        addSprite("MONSTER", 0.62, 0.11, 0.13);
-        addSprite("EXIT", 0.92, 0.045, 0.25);
+        addSprite(scene.exit(), 0.92, 0.045, 0.25);
+        switch (aheadSprite) {
+            case "AIR SLIME" -> addBox(aheadSprite, aheadX, 0.58, 0.06, 0.08); // floats out of reach
+            case "GREAT WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
+            case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
+            case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
+            default -> { }
+        }
+
+        // Added last so they're in front of everything
+        omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
+        omnis.setVisible(scene.hasOmnis());
+        player.setFitHeight(PLAYER_SIZE * getHeight());
+        world.getChildren().add(player);
+        placePlayer();
+    }
+
+    // Moves the MC, and Omnis with them, without redrawing the rest of the world
+    private void placePlayer() {
+        double size = player.getFitHeight();
+        double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
+        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
+        omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
     }
 
     // A box standing on the ground
@@ -52,12 +123,13 @@ public class ExplorationPanel extends StackPane {
     }
 
     // Positions and sizes are parts of the screen, so 0.5 is half of it
-    private void addBox(String name, double x, double y, double width, double height) {
+    private Label addBox(String name, double x, double y, double width, double height) {
         Label box = new Label(name);
         box.setStyle("-fx-background-color: #e4e4e4; -fx-border-color: #404040; -fx-font-size: 11;");
         box.setAlignment(Pos.CENTER);
         box.setPrefSize(width * getWidth(), height * getHeight());
         box.relocate(x * getWidth(), y * getHeight());
         world.getChildren().add(box);
+        return box;
     }
 }
