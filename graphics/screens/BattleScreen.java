@@ -22,4 +22,8 @@ public class BattleScreen extends VBox {
 
         getChildren().addAll(battlePanel, playerControlPanel);
     }
+
+    public void setOnSkip(Runnable action) {
+        battlePanel.setOnSkip(action);
+    }
 }
