@@ -1,12 +1,21 @@
 package entities;
 import abilities.Ability;
+import abilities.TurnStartEffect;
+import abilities.buffs.Endure;
+import abilities.buffs.Restore;
+import abilities.buffs.Revive;
+import abilities.debuffs.HealBlock;
 import abilities.debuffs.ReducedHealth;
+import abilities.debuffs.Shutdown;
 import exceptions.HarmlessEditException;
 import exceptions.InvalidMonsterException;
 import variants.Element;
 import variants.Species;
 import variants.Variant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 public class Monster extends Entity {
     /*
@@ -16,9 +25,14 @@ public class Monster extends Entity {
     Monster is the only way to read or edit a monster's abilities, so it always knows
     when they change. After every edit or variant change, max HP is worked out again
     from the variant's base HP (ReducedHealth lowers it), keeping the same HP percentage.
+
+    All HP loss goes through takeDamage, which checks Endure, Shutdown, Revive and Restore
+    in a fixed order. Each of those three "once per battle" abilities is remembered in usedOnce.
+    A retry builds a new Monster, so usedOnce starts empty again.
      */
     private Variant variant;
     private final AbilitySlots abilities;
+    private final Set<Class<? extends Ability>> usedOnce = new HashSet<>();
 
     // Package-private: create monsters through MonsterFactory.createMonster(...)
     Monster(Variant variant, Ability... startingAbilities) {
@@ -102,6 +116,80 @@ public class Monster extends Entity {
         this.variant = variant;
         recalculateMaxHp();
         this.setAttackPoints(variant.getBaseAttack());
+    }
+
+    /*
+    Loses HP, then checks these in order (battle rules BR-14):
+    1. Endure:   a hit that would reach 0 leaves 1 HP instead (once)
+    2. Shutdown: below 10% of max HP, the monster dies
+    3. Revive:   if it died, a 50% chance to come back with 25% of max HP (once)
+    4. Restore:  if it lives but dropped below 30%, it heals to full (once)
+    HealBlock stops Revive and Restore without using them up.
+     */
+    public void takeDamage(int amount, Random random) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Damage can't be negative");
+        }
+        if (amount == 0 || !isAlive()) {
+            return;
+        }
+        setHealthPoints(getHealthPoints() - amount);
+
+        if (!isAlive() && canUseOnce(Endure.class)) {
+            usedOnce.add(Endure.class);
+            setHealthPoints(1);
+        }
+        if (isAlive() && has(Shutdown.class) && getHealthPoints() < Shutdown.HP_THRESHOLD * getMaxHealthPoints()) {
+            setHealthPoints(0);
+        }
+        if (!isAlive()) {
+            if (canUseOnce(Revive.class) && !has(HealBlock.class)) {
+                usedOnce.add(Revive.class);
+                if (random.nextDouble() < Revive.CHANCE) {
+                    setHealthPoints(Math.max(1, (int) Math.round(Revive.HP_PERCENT * getMaxHealthPoints())));
+                }
+            }
+        } else if (canUseOnce(Restore.class) && !has(HealBlock.class)
+                && getHealthPoints() < Restore.HP_THRESHOLD * getMaxHealthPoints()) {
+            usedOnce.add(Restore.class);
+            setHealthPoints(getMaxHealthPoints());
+        }
+    }
+
+    /*
+    The start of the monster's turn (battle rules BR-7).
+    Healing (Regeneration) and loss (Decay) are added into one HP change.
+    HealBlock cancels the healing part first, so a monster with all three still loses HP.
+    A loss of at least 1 HP goes through takeDamage, so Decay can kill.
+     */
+    public void startTurn(Random random) {
+        int heal = 0;
+        int loss = 0;
+        for (Ability ability : getAbilities()) {
+            if (ability instanceof TurnStartEffect effect) {
+                double percent = effect.getTurnStartHpPercent();
+                int hp = (int) Math.round(Math.abs(percent) * getMaxHealthPoints());
+                if (percent > 0) {
+                    heal += hp;
+                } else {
+                    loss += Math.max(1, hp);
+                }
+            }
+        }
+        if (has(HealBlock.class)) {
+            heal = 0;
+        }
+        int change = heal - loss;
+        if (change > 0) {
+            setHealthPoints(getHealthPoints() + change);
+        } else if (change < 0) {
+            takeDamage(-change, random);
+        }
+    }
+
+    // True if the monster has this once-per-battle ability and hasn't used it yet
+    private boolean canUseOnce(Class<? extends Ability> type) {
+        return has(type) && !usedOnce.contains(type);
     }
 
     // Max HP always comes from the variant's base HP, never from the current max,
