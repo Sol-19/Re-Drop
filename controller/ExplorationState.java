@@ -45,19 +45,19 @@ public class ExplorationState implements GameState {
 
     @Override
     public void handleKey(KeyCode key, GameController game) {
-        if (screen.isFading() || gettingUp) {
+        if (directionOf(key) != 0) {
+            direction = directionOf(key); // remembered even when the MC can't walk yet
+            walkTimer.start();
             return;
         }
-        if (screen.isTalking()) {
-            if (key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER) {
-                skipDialogue(game);
-            }
-            return; // no walking while someone is talking
+        boolean skips = key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER;
+        if (skips && screen.isTalking() && !screen.isFading()) {
+            skipDialogue(game);
         }
-        if (directionOf(key) != 0) {
-            direction = directionOf(key);
-            walkTimer.start();
-        }
+    }
+
+    private boolean canWalk() {
+        return !screen.isTalking() && !screen.isFading() && !gettingUp;
     }
 
     @Override
@@ -77,19 +77,27 @@ public class ExplorationState implements GameState {
     }
 
     private void walk() {
+        // If the player switches to another window, the game never hears the key being let go
+        if (!screen.getScene().getWindow().isFocused()) {
+            stopWalking();
+            return;
+        }
+        if (!canWalk()) {
+            return; // the MC walks again after this if the key is still held
+        }
         screen.movePlayer(direction * STEP);
         checkStory();
-        // If the player switches to another window, the game never hears the key being let go
-        boolean windowLeft = !screen.getScene().getWindow().isFocused();
-        if (screen.isTalking() || screen.isFading() || windowLeft) {
-            stopWalking();
+        if (!canWalk()) {
+            screen.stopPlayer();
         }
     }
 
     private void stopWalking() {
         walkTimer.stop();
         direction = 0;
-        screen.stopPlayer();
+        if (canWalk()) {
+            screen.stopPlayer(); // otherwise she's already standing, or still getting up
+        }
     }
 
     // Shows what's ahead in the story
@@ -139,6 +147,7 @@ public class ExplorationState implements GameState {
         finishStep();
         // Temporary: every fight counts as won, so the next lines are already waiting after it
         if (step.fight() != null) {
+            stopWalking(); // the battle gets the keys now, so this never hears the key being let go
             game.showBattle(step.fight());
         }
     }
