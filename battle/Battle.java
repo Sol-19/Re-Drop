@@ -36,6 +36,8 @@ public class Battle {
 
     Edits: a harmless mistake is refused for free, the first wrong edit only warns,
     and the second one glitches the monster and ends the battle (BR-23 to BR-25).
+    The encounter's special rule (EncounterRule) is checked here too: E1's attack lock
+    and E4's ground shake.
 
     It never prints anything. It tells its BattleListeners what happened (Observer),
     and attacks still return their damage. Every chance roll uses the one Random
@@ -45,6 +47,7 @@ public class Battle {
     private static final double RESIST_MULTIPLIER = 0.5;
     private static final int MIN_DAMAGE = 1;
     private static final int HITS_PER_TURN = 1;
+    private static final String SHAKE_REASON = "A wrong Code Block slipped in";
 
     private final Player player;
     private final Encounter encounter;
@@ -56,6 +59,7 @@ public class Battle {
     private boolean playerTurn = true;
     private boolean restNextTurn = false; // Slow: the monster attacked, so it rests on its next turn
     private boolean warned = false;       // BR-24: the battle's one warning is used up
+    private boolean shaken = false;       // E4's GROUND_SHAKE has happened
 
     public Battle(Player player, Encounter encounter, Random random) {
         if (player == null || encounter == null || random == null) {
@@ -81,6 +85,12 @@ public class Battle {
         return monster;
     }
 
+    // False while E1's monster is still floating (EncounterRule.FLOATING). The menu hides Attack then.
+    public boolean canAttack() {
+        return encounter.getRule() != EncounterRule.FLOATING
+                || !monster.getVariant().getName().equals(encounter.getVariantName());
+    }
+
     public boolean isOver() {
         return result != BattleResult.ONGOING;
     }
@@ -97,6 +107,9 @@ public class Battle {
             throw new IllegalArgumentException("Weapon can't be null");
         }
         checkTurn(true);
+        if (!canAttack()) {
+            throw new IllegalStateException("It's floating out of reach!");
+        }
         int damage = calculatePlayerDamage(weapon);
         monster.takeDamage(damage, random);
         playerTurn = false;
@@ -168,6 +181,7 @@ public class Battle {
         playerTurn = true;
         restNextTurn = false;
         warned = false;
+        shaken = false;
         tellMonsterChanged();
         tellPlayerChanged();
     }
@@ -180,6 +194,11 @@ public class Battle {
         checkTurn(true);
         if (player.getCodeBlocks() == 0) {
             throw new IllegalStateException("No Code Blocks left"); // BR-4
+        }
+        if (encounter.getRule() == EncounterRule.GROUND_SHAKE && !shaken) {
+            shaken = true; // E4: the first edit attempt is cancelled, and the warning is used up
+            tellMessage("The ground shakes!");
+            return wrongEdit(SHAKE_REASON);
         }
         try {
             change.run();
