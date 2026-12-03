@@ -18,5 +18,9 @@ public class ExplorationState implements GameState {
         if (key == KeyCode.B) {
             game.showBattle();
         }
+        // Temporary: T shows or hides the dialogue box until there is dialogue
+        if (key == KeyCode.T) {
+            screen.toggleDialogue();
+        }
     }
 }
