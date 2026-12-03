@@ -3,6 +3,7 @@ package battle;
 import abilities.Ability;
 import abilities.DamageDealtModifier;
 import abilities.DamageTakenModifier;
+import abilities.buffs.Counter;
 import abilities.buffs.DoubleStrike;
 import abilities.buffs.Guard;
 import abilities.buffs.Reflect;
@@ -11,26 +12,34 @@ import abilities.debuffs.LowAccuracy;
 import abilities.debuffs.Recoil;
 import abilities.debuffs.Slow;
 import entities.Monster;
+import entities.MonsterFactory;
 import entities.Player;
+import exceptions.HarmlessEditException;
+import exceptions.InvalidEditException;
+import exceptions.InvalidMonsterException;
 import items.weapons.Weapon;
 import variants.Element;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Battle {
     /*
     Summary:
-    One fight between the player and one monster (battle-rules §1).
-    The player goes first. Each round is one player action, then the monster's turn,
-    and the battle checks for a win or a loss after every hit (BR-5).
+    One fight between the player and one encounter's monster (battle-rules §1).
+    The player goes first. On their turn they attack OR make one edit (1 Code Block),
+    then the monster takes its turn. A win or a loss is checked after every hit (BR-5).
 
-    The abilities that react to attacks and turns live here (battle-rules §4):
-    the damage multipliers, Guard, DoubleStrike, LowAccuracy, Reflect, LifeGift, Recoil and Slow.
-    The ones about losing or gaining HP live in Monster.takeDamage and Monster.startTurn.
-    Counter comes with edits (roadmap B4).
+    The abilities that react to attacks, turns and edits live here (battle-rules §4):
+    the damage multipliers, Guard, DoubleStrike, LowAccuracy, Reflect, LifeGift, Recoil,
+    Slow and Counter. The ones about losing or gaining HP live in Monster.
 
-    It never prints anything: for now it returns the damage, later it tells a
-    BattleListener (roadmap B4). Every chance roll uses the one Random passed in,
-    so the same seed always plays out the same way (BR-6).
+    Edits: a harmless mistake is refused for free, the first wrong edit only warns,
+    and the second one glitches the monster and ends the battle (BR-23 to BR-25).
+
+    It never prints anything. It tells its BattleListeners what happened (Observer),
+    and attacks still return their damage. Every chance roll uses the one Random
+    passed in, so the same seed always plays out the same way (BR-6).
      */
     private static final double WEAKNESS_MULTIPLIER = 2.0;
     private static final double RESIST_MULTIPLIER = 0.5;
@@ -38,55 +47,38 @@ public class Battle {
     private static final int HITS_PER_TURN = 1;
 
     private final Player player;
-    private final Monster monster;
+    private final Encounter encounter;
     private final Random random;
+    private final int startingCodeBlocks; // given back on a retry (BR-30)
+    private final List<BattleListener> listeners = new ArrayList<>();
+    private Monster monster;
     private BattleResult result = BattleResult.ONGOING;
     private boolean playerTurn = true;
     private boolean restNextTurn = false; // Slow: the monster attacked, so it rests on its next turn
+    private boolean warned = false;       // BR-24: the battle's one warning is used up
 
-    public Battle(Player player, Monster monster, Random random) {
-        if (player == null || monster == null || random == null) {
-            throw new IllegalArgumentException("A battle needs a player, a monster and a Random");
+    public Battle(Player player, Encounter encounter, Random random) {
+        if (player == null || encounter == null || random == null) {
+            throw new IllegalArgumentException("A battle needs a player, an encounter and a Random");
         }
         this.player = player;
-        this.monster = monster;
+        this.encounter = encounter;
         this.random = random;
+        this.monster = encounter.createMonster();
+        this.startingCodeBlocks = player.getCodeBlocks();
         player.setHealthPoints(player.getMaxHealthPoints()); // BR-1: the player starts at full HP
     }
 
-    // The player's turn: hit the monster with a weapon. Returns the damage of the hit.
-    public int playerAttack(Weapon weapon) {
-        if (weapon == null) {
-            throw new IllegalArgumentException("Weapon can't be null");
+    public void addListener(BattleListener listener) {
+        if (listener == null) {
+            throw new IllegalArgumentException("Listener can't be null");
         }
-        checkTurn(true);
-        int damage = calculatePlayerDamage(weapon);
-        monster.takeDamage(damage, random);
-        playerTurn = false;
-        checkEnd();
-        if (!isOver()) {
-            reactToPlayerHit(damage);
-        }
-        return damage;
+        listeners.add(listener);
     }
 
-    // The monster's turn: start-of-turn effects (BR-7), then its hits (BR-8).
-    // Returns the total damage dealt to the player. 0 means it rested (Slow),
-    // missed (LowAccuracy), or died to Decay first. B4's listener will tell these apart.
-    public int monsterTurn() {
-        checkTurn(false);
-        playerTurn = true;
-        monster.startTurn(random);
-        checkEnd();
-        if (isOver() || restsThisTurn()) {
-            return 0;
-        }
-        int hits = monster.has(DoubleStrike.class) ? DoubleStrike.HITS : HITS_PER_TURN;
-        int total = 0;
-        for (int hit = 0; hit < hits && !isOver(); hit++) {
-            total += monsterHit();
-        }
-        return total;
+    // The monster can change on a retry, so always ask the battle for it
+    public Monster getMonster() {
+        return monster;
     }
 
     public boolean isOver() {
@@ -97,6 +89,138 @@ public class Battle {
         return result;
     }
 
+    // ---- The player's turn: attack ----
+
+    // Hit the monster with a weapon. Returns the damage of the hit.
+    public int playerAttack(Weapon weapon) {
+        if (weapon == null) {
+            throw new IllegalArgumentException("Weapon can't be null");
+        }
+        checkTurn(true);
+        int damage = calculatePlayerDamage(weapon);
+        monster.takeDamage(damage, random);
+        playerTurn = false;
+        tellMessage("You hit for " + damage);
+        tellMonsterChanged();
+        checkEnd();
+        if (!isOver()) {
+            reactToPlayerHit(damage);
+        }
+        return damage;
+    }
+
+    // ---- The player's turn: edit (BR-20) ----
+
+    public EditResult changeVariant(String name) {
+        return edit(() -> monster.setVariant(MonsterFactory.variantByName(name)));
+    }
+
+    public EditResult addAbility(int slot, String name) {
+        return edit(() -> monster.addAbility(slot, name));
+    }
+
+    public EditResult changeAbility(int slot, String name) {
+        return edit(() -> monster.changeAbility(slot, name));
+    }
+
+    public EditResult removeAbility(int slot) {
+        return edit(() -> monster.removeAbility(slot));
+    }
+
+    // ---- The monster's turn ----
+
+    // Start-of-turn effects (BR-7), then its hits (BR-8).
+    // Returns the total damage dealt to the player. 0 means it rested (Slow),
+    // missed (LowAccuracy), or died to Decay first; the listeners hear which.
+    public int monsterTurn() {
+        checkTurn(false);
+        playerTurn = true;
+        monster.startTurn(random);
+        tellMonsterChanged();
+        checkEnd();
+        if (isOver()) {
+            return 0;
+        }
+        if (restsThisTurn()) {
+            tellMessage("It's resting");
+            return 0;
+        }
+        int hits = monster.has(DoubleStrike.class) ? DoubleStrike.HITS : HITS_PER_TURN;
+        int total = 0;
+        for (int hit = 0; hit < hits && !isOver(); hit++) {
+            total += monsterHit();
+        }
+        return total;
+    }
+
+    // ---- Retry (BR-30, BR-32) ----
+
+    // Starts the same encounter again, at any time (also from the pause menu):
+    // a fresh monster, full HP, the Code Blocks from the battle's start, and a new warning.
+    public void retry() {
+        monster = encounter.createMonster();
+        player.setHealthPoints(player.getMaxHealthPoints());
+        int refund = startingCodeBlocks - player.getCodeBlocks();
+        if (refund > 0) {
+            player.addCodeBlocks(refund);
+        }
+        result = BattleResult.ONGOING;
+        playerTurn = true;
+        restNextTurn = false;
+        warned = false;
+        tellMonsterChanged();
+        tellPlayerChanged();
+    }
+
+    // ---- Edits ----
+
+    // BR-22: one flow for every kind of edit. The change validates and applies itself
+    // through Monster, which also recalculates max HP (BR-27).
+    private EditResult edit(Runnable change) {
+        checkTurn(true);
+        if (player.getCodeBlocks() == 0) {
+            throw new IllegalStateException("No Code Blocks left"); // BR-4
+        }
+        try {
+            change.run();
+        } catch (HarmlessEditException e) {
+            tellMessage(e.getMessage());
+            return EditResult.REFUSED; // BR-23: free, still the player's turn
+        } catch (InvalidEditException | InvalidMonsterException e) {
+            return wrongEdit(e.getMessage());
+        }
+        player.spendCodeBlock();
+        playerTurn = false;
+        tellMonsterChanged();
+        tellPlayerChanged();
+        if (monster.has(Counter.class)) { // checked after the edit: removing Counter stops it
+            tellMessage("It bites back!");
+            monsterHit();
+        }
+        return EditResult.APPLIED;
+    }
+
+    // BR-24: the first wrong edit only warns (free, not applied).
+    // BR-25: the second glitches the monster to 999 HP and ATK, and it strikes once for 999.
+    private EditResult wrongEdit(String reason) {
+        if (!warned) {
+            warned = true;
+            for (BattleListener listener : listeners) {
+                listener.onWarning(reason);
+            }
+            return EditResult.WARNED;
+        }
+        tellMessage(reason);
+        monster.glitch();
+        tellMonsterChanged();
+        player.setHealthPoints(player.getHealthPoints() - monster.getAttackPoints());
+        tellPlayerChanged();
+        endBattle(BattleResult.GLITCHED);
+        return EditResult.GLITCHED;
+    }
+
+    // ---- Damage and reactions ----
+
     // BR-9: weakness or resistance, the DamageTakenModifier abilities, then Guard's roll.
     // Rounded once, at the end.
     private int calculatePlayerDamage(Weapon weapon) {
@@ -105,8 +229,10 @@ public class Battle {
             Element attack = weapon.getElement();
             if (monster.getElement().isWeakTo(attack)) {
                 damage *= WEAKNESS_MULTIPLIER;
+                tellMessage("It's super effective!");
             } else if (monster.getElement().resists(attack)) {
                 damage *= RESIST_MULTIPLIER;
+                tellMessage("It's not very effective...");
             }
         }
         for (Ability ability : monster.getAbilities()) {
@@ -116,6 +242,7 @@ public class Battle {
         }
         if (monster.has(Guard.class) && random.nextDouble() < Guard.CHANCE) {
             damage *= Guard.DAMAGE_MULTIPLIER;
+            tellMessage("Its Guard blocked half the damage");
         }
         return roundDamage(damage);
     }
@@ -143,12 +270,13 @@ public class Battle {
         }
         if (change != 0) {
             player.setHealthPoints(player.getHealthPoints() + change); // clamped to 0..max HP
+            tellPlayerChanged();
             checkEnd();
         }
     }
 
     // Slow: after attacking, the monster rests on its next turn.
-    // Called once per monster turn, right before it attacks.
+    // Called once per monster turn, right before it attacks. Counter doesn't count.
     private boolean restsThisTurn() {
         if (!monster.has(Slow.class)) {
             restNextTurn = false;
@@ -163,20 +291,26 @@ public class Battle {
     }
 
     // One monster hit: the miss roll, the damage, then Recoil (BR-8).
-    // Used for the turn's attacks, and later for Counter (roadmap B4).
+    // Used for the turn's attacks and for Counter.
     private int monsterHit() {
         if (monster.has(LowAccuracy.class) && random.nextDouble() < LowAccuracy.MISS_CHANCE) {
-            return 0; // a miss deals nothing and triggers no Recoil
+            tellMessage("It missed!"); // a miss deals nothing and triggers no Recoil
+            return 0;
         }
         int damage = calculateMonsterDamage();
         player.setHealthPoints(player.getHealthPoints() - damage);
+        tellMessage("It hits for " + damage);
+        tellPlayerChanged();
         checkEnd();
         if (!isOver() && monster.has(Recoil.class)) {
             monster.takeDamage(percentOf(Recoil.DAMAGE_PERCENT, damage), random);
+            tellMonsterChanged();
             checkEnd();
         }
         return damage;
     }
+
+    // ---- Turns and the end ----
 
     // BR-2: the player and the monster take turns, and nothing happens after the end
     private void checkTurn(boolean forPlayer) {
@@ -190,12 +324,44 @@ public class Battle {
 
     // BR-5: checked after every hit
     private void checkEnd() {
+        if (isOver()) {
+            return;
+        }
         if (!monster.isAlive()) {
-            result = BattleResult.VICTORY;
+            endBattle(BattleResult.VICTORY);
         } else if (!player.isAlive()) {
-            result = BattleResult.DEFEAT;
+            endBattle(BattleResult.DEFEAT);
         }
     }
+
+    private void endBattle(BattleResult ending) {
+        result = ending;
+        for (BattleListener listener : listeners) {
+            listener.onBattleEnded(ending);
+        }
+    }
+
+    // ---- Telling the listeners ----
+
+    private void tellMonsterChanged() {
+        for (BattleListener listener : listeners) {
+            listener.onMonsterChanged(monster);
+        }
+    }
+
+    private void tellPlayerChanged() {
+        for (BattleListener listener : listeners) {
+            listener.onPlayerChanged(player);
+        }
+    }
+
+    private void tellMessage(String text) {
+        for (BattleListener listener : listeners) {
+            listener.onMessage(text);
+        }
+    }
+
+    // ---- Small helpers ----
 
     private static int roundDamage(double damage) {
         return Math.max(MIN_DAMAGE, (int) Math.round(damage));
