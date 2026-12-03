@@ -6,6 +6,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import story.Line;
+import story.StoryScene;
 
 /*
 Summary:
@@ -28,12 +30,33 @@ public class ExplorationScreen extends StackPane {
         getChildren().addAll(explorationPanel, dialougePanel);
     }
 
+    public void showScene(StoryScene scene) {
+        explorationPanel.showScene(scene);
+    }
+
     public void movePlayer(double distance) {
         explorationPanel.movePlayer(distance);
     }
 
-    // The box covers the characters, so it should only show while someone is talking
-    public void toggleDialogue() {
-        dialougePanel.setVisible(!dialougePanel.isVisible());
+    public double getPlayerX() {
+        return explorationPanel.getPlayerX();
+    }
+
+    public void showAhead(String sprite, double x) {
+        explorationPanel.showAhead(sprite, x);
+    }
+
+    // The box covers the characters, so it only shows while someone is talking
+    public void showLine(Line line) {
+        dialougePanel.showLine(line);
+        dialougePanel.setVisible(true);
+    }
+
+    public void hideDialogue() {
+        dialougePanel.setVisible(false);
+    }
+
+    public boolean isTalking() {
+        return dialougePanel.isVisible();
     }
 }
