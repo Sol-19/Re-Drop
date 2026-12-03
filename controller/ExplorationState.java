@@ -5,6 +5,8 @@ import javafx.scene.layout.Pane;
 import javafx.scene.input.KeyCode;
 
 public class ExplorationState implements GameState {
+    private static final double STEP = 0.01; // part of the screen's width
+
     private final ExplorationScreen screen = new ExplorationScreen();
 
     @Override
@@ -14,6 +16,12 @@ public class ExplorationState implements GameState {
 
     @Override
     public void handleKey(KeyCode key, GameController game) {
+        if (key == KeyCode.LEFT || key == KeyCode.A) {
+            screen.movePlayer(-STEP);
+        }
+        if (key == KeyCode.RIGHT || key == KeyCode.D) {
+            screen.movePlayer(STEP);
+        }
         // Temporary: B starts a battle until the map can trigger one
         if (key == KeyCode.B) {
             game.showBattle();
