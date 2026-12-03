@@ -30,6 +30,8 @@ public class Monster extends Entity {
     in a fixed order. Each of those three "once per battle" abilities is remembered in usedOnce.
     A retry builds a new Monster, so usedOnce starts empty again.
      */
+    private static final int GLITCHED_STAT = 999; // BR-25: HP and ATK of a glitched monster
+
     private Variant variant;
     private final AbilitySlots abilities;
     private final Set<Class<? extends Ability>> usedOnce = new HashSet<>();
@@ -116,6 +118,17 @@ public class Monster extends Entity {
         this.variant = variant;
         recalculateMaxHp();
         this.setAttackPoints(variant.getBaseAttack());
+    }
+
+    /*
+    The second wrong edit in a battle (BR-25): the monster glitches and becomes overpowered.
+    The one place where stored stats break the "base values only" rule (R4):
+    the battle ends right after, and a retry builds a new monster.
+     */
+    public void glitch() {
+        setMaxHealthPoints(GLITCHED_STAT);
+        setHealthPoints(GLITCHED_STAT);
+        setAttackPoints(GLITCHED_STAT);
     }
 
     /*
