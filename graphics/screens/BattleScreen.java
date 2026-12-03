@@ -1,5 +1,7 @@
 package graphics.screens;
 
+import entities.Monster;
+import entities.Player;
 import graphics.panels.BattlePanel;
 import graphics.panels.PlayerControlPanel;
 import javafx.scene.layout.Priority;
@@ -21,6 +23,10 @@ public class BattleScreen extends VBox {
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
 
         getChildren().addAll(battlePanel, playerControlPanel);
+    }
+
+    public void showFighters(Player player, Monster monster) {
+        battlePanel.showFighters(player, monster);
     }
 
     public void setOnSkip(Runnable action) {

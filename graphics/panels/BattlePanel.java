@@ -2,25 +2,32 @@ package graphics.panels;
 
 import entities.Entity;
 import entities.Monster;
-import entities.MonsterFactory;
 import entities.Player;
+import graphics.assets.Sprites;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import variants.Species;
+import variants.Variant;
 
 /*
 Summary:
-The arena. Shows the player's HP on the left and the monster's name, element and HP on the right.
+The arena. Shows the player and their HP on the left, and the monster with its name, element and HP on the right.
  */
 public class BattlePanel extends BorderPane {
+    private static final double SPRITE_SIZE = 0.55; // the sprites' height, as part of the arena's height
+
     private final Label playerLabel = new Label();
     private final ProgressBar playerHpBar = new ProgressBar();
     private final Label monsterLabel = new Label();
     private final ProgressBar monsterHpBar = new ProgressBar();
+    private final ImageView playerSprite = new ImageView(Sprites.load("mc/idle"));
+    private final ImageView monsterSprite = new ImageView();
     private final Button skipButton = new Button("SKIP BATTLE");
 
     public BattlePanel() {
@@ -33,8 +40,17 @@ public class BattlePanel extends BorderPane {
         BorderPane.setAlignment(skipButton, Pos.TOP_CENTER);
         setCenter(skipButton);
 
-        // Temporary: sample fighters until Battle exists
-        showFighters(new Player(), MonsterFactory.createMonster("GaleWolf"));
+        BorderPane fighters = new BorderPane();
+        fighters.setPadding(new Insets(0, 150, 0, 150)); // keeps the fighters away from the edges
+        fighters.setLeft(playerSprite);
+        fighters.setRight(monsterSprite);
+        setBottom(fighters);
+
+        playerSprite.setScaleX(-1); // the MC's sprite faces left, so this turns her to the monster
+        for (ImageView sprite : new ImageView[] {playerSprite, monsterSprite}) {
+            sprite.setPreserveRatio(true);
+            sprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        }
     }
 
     public void setOnSkip(Runnable action) {
@@ -46,8 +62,13 @@ public class BattlePanel extends BorderPane {
         playerLabel.setText("Player\n" + hpText(player));
         playerHpBar.setProgress(hpPercent(player));
 
-        monsterLabel.setText(monster.getVariant().getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
+        Variant variant = monster.getVariant();
+        monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
         monsterHpBar.setProgress(hpPercent(monster));
+
+        // The sprite folders are named after the variants, like GaleWolf
+        monsterSprite.setImage(Sprites.load("monsters/" + variant.getName() + "/idle2"));
+        monsterSprite.setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
     }
 
     private String hpText(Entity entity) {
