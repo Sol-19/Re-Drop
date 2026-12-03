@@ -3,6 +3,7 @@ package graphics.panels;
 import entities.Entity;
 import entities.Monster;
 import entities.Player;
+import graphics.assets.PlayerSprite;
 import graphics.assets.Sprites;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -26,7 +27,7 @@ public class BattlePanel extends BorderPane {
     private final ProgressBar playerHpBar = new ProgressBar();
     private final Label monsterLabel = new Label();
     private final ProgressBar monsterHpBar = new ProgressBar();
-    private final ImageView playerSprite = new ImageView(Sprites.load("mc/idle"));
+    private final PlayerSprite playerSprite = new PlayerSprite();
     private final ImageView monsterSprite = new ImageView();
     private final Button skipButton = new Button("SKIP BATTLE");
 
@@ -46,11 +47,9 @@ public class BattlePanel extends BorderPane {
         fighters.setRight(monsterSprite);
         setBottom(fighters);
 
-        playerSprite.setScaleX(-1); // the MC's sprite faces left, so this turns her to the monster
-        for (ImageView sprite : new ImageView[] {playerSprite, monsterSprite}) {
-            sprite.setPreserveRatio(true);
-            sprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        }
+        playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        monsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        monsterSprite.setPreserveRatio(true);
     }
 
     public void setOnSkip(Runnable action) {

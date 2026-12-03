@@ -1,16 +1,11 @@
 package graphics.panels;
 
-import graphics.assets.Sprites;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import graphics.assets.PlayerSprite;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.util.Duration;
 import story.StoryScene;
 
 /*
@@ -23,17 +18,9 @@ public class ExplorationPanel extends StackPane {
 
     private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
     private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
-    private static final double STRIDE = 0.04;        // how far the MC runs before the next running sprite
-
-    private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
-
-    private static final Image LYING = Sprites.load("mc/defeat");
-    private static final Image HURT = Sprites.load("mc/hit");
-    private static final Image IDLE = Sprites.load("mc/idle");
-    private static final Image[] RUN = {Sprites.load("mc/run1"), Sprites.load("mc/run2")};
 
     private final Pane world = new Pane();
-    private final ImageView player = new ImageView(IDLE);
+    private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
     private final Label area = new Label();
     private final Label background = new Label();
@@ -44,8 +31,6 @@ public class ExplorationPanel extends StackPane {
     private double aheadX;
 
     public ExplorationPanel() {
-        player.setPreserveRatio(true);
-
         getChildren().add(world);
         addLabel(new Label("HP    Code Blocks    Weapons"), Pos.TOP_LEFT, 12);
         addLabel(area, Pos.TOP_RIGHT, 12);
@@ -59,8 +44,8 @@ public class ExplorationPanel extends StackPane {
     public void showScene(StoryScene newScene) {
         scene = newScene;
         playerX = scene.startX();
-        player.setImage(IDLE);
-        player.setScaleX(-1); // the sprites face left, so this flips the MC to the right
+        player.stand();
+        player.faceRight();
         area.setText(scene.name());
         background.setText(scene.background());
         drawWorld();
@@ -69,31 +54,21 @@ public class ExplorationPanel extends StackPane {
     // A negative distance runs left. Stops at the edges of the screen
     public void movePlayer(double distance) {
         playerX = Math.clamp(playerX + distance, 0, 1 - PLAYER_WIDTH);
-        player.setScaleX(distance < 0 ? 1 : -1);
-        player.setImage(RUN[(int) (playerX / STRIDE) % RUN.length]); // switches sprites as the MC moves
+        if (distance < 0) {
+            player.faceLeft();
+        } else {
+            player.faceRight();
+        }
+        player.run(playerX);
         placePlayer();
     }
 
     public void stopPlayer() {
-        player.setImage(IDLE);
+        player.stand();
     }
 
-    // The MC lies on the ground for a moment, then gets up. Runs onFinished once she's standing
     public void getUp(Runnable onFinished) {
-        player.setImage(LYING);
-        player.setTranslateY(player.getFitHeight() * LYING_DROP);
-
-        Timeline gettingUp = new Timeline(
-            new KeyFrame(Duration.seconds(2), e -> {
-                player.setImage(HURT);
-                player.setTranslateY(0);
-            }),
-            new KeyFrame(Duration.seconds(2.7), e -> {
-                player.setImage(IDLE);
-                onFinished.run();
-            })
-        );
-        gettingUp.play();
+        player.getUp(onFinished);
     }
 
     public double getPlayerX() {
