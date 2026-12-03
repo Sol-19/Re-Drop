@@ -28,6 +28,10 @@ public class ExplorationScreen extends StackPane {
         getChildren().addAll(explorationPanel, dialougePanel);
     }
 
+    public void movePlayer(double distance) {
+        explorationPanel.movePlayer(distance);
+    }
+
     // The box covers the characters, so it should only show while someone is talking
     public void toggleDialogue() {
         dialougePanel.setVisible(!dialougePanel.isVisible());
