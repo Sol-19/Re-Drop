@@ -71,6 +71,10 @@ public class ExplorationScreen extends StackPane {
         explorationPanel.movePlayer(distance);
     }
 
+    public void stopPlayer() {
+        explorationPanel.stopPlayer();
+    }
+
     public double getPlayerX() {
         return explorationPanel.getPlayerX();
     }

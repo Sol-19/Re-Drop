@@ -3,19 +3,30 @@ package graphics.panels;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import story.StoryScene;
 
 /*
 Summary:
-The side-view level. Everything here is a placeholder until the sprites are ready.
+The side-view level. Everything except the MC is a placeholder until the sprites are ready.
  */
 public class ExplorationPanel extends StackPane {
     private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
 
+    private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
+    private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
+    private static final double STRIDE = 0.04;        // how far the MC runs before the next running sprite
+
+    private static final Image IDLE = loadSprite("idle");
+    private static final Image[] RUN = {loadSprite("run1"), loadSprite("run2")};
+
     private final Pane world = new Pane();
+    private final ImageView player = new ImageView(IDLE);
+    private Label omnis;
     private final Label area = new Label();
     private final Label background = new Label();
 
@@ -25,6 +36,8 @@ public class ExplorationPanel extends StackPane {
     private double aheadX;
 
     public ExplorationPanel() {
+        player.setPreserveRatio(true);
+
         getChildren().add(world);
         addLabel(new Label("HP    Code Blocks    Weapons"), Pos.TOP_LEFT, 12);
         addLabel(area, Pos.TOP_RIGHT, 12);
@@ -38,15 +51,23 @@ public class ExplorationPanel extends StackPane {
     public void showScene(StoryScene newScene) {
         scene = newScene;
         playerX = scene.startX();
+        player.setImage(IDLE);
+        player.setScaleX(-1); // the sprites face left, so this flips the MC to the right
         area.setText(scene.name());
         background.setText(scene.background());
         drawWorld();
     }
 
-    // A negative distance moves the MC left. Stops at the edges of the screen
+    // A negative distance runs left. Stops at the edges of the screen
     public void movePlayer(double distance) {
         playerX = Math.clamp(playerX + distance, 0, 1 - PLAYER_WIDTH);
-        drawWorld();
+        player.setScaleX(distance < 0 ? 1 : -1);
+        player.setImage(RUN[(int) (playerX / STRIDE) % RUN.length]); // switches sprites as the MC moves
+        placePlayer();
+    }
+
+    public void stopPlayer() {
+        player.setImage(IDLE);
     }
 
     public double getPlayerX() {
@@ -79,11 +100,25 @@ public class ExplorationPanel extends StackPane {
             default -> { }
         }
 
-        // Drawn last so they walk in front of everything. Omnis follows the MC
-        if (scene.hasOmnis()) {
-            addBox("OMNIS", playerX + 0.055, 0.62, 0.035, 0.05);
-        }
-        addSprite("MC", playerX, PLAYER_WIDTH, 0.14);
+        // Added last so they're in front of everything
+        omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
+        omnis.setVisible(scene.hasOmnis());
+        player.setFitHeight(PLAYER_SIZE * getHeight());
+        world.getChildren().add(player);
+        placePlayer();
+    }
+
+    // Moves the MC, and Omnis with them, without redrawing the rest of the world
+    private void placePlayer() {
+        double size = player.getFitHeight();
+        double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
+        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
+        omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+    }
+
+    // Loads the sprite 8 times bigger without smoothing (the last false), so the pixel art stays sharp
+    private static Image loadSprite(String name) {
+        return new Image("file:graphics/assets/mc/" + name + ".png", 64 * 8, 64 * 8, true, false);
     }
 
     // A box standing on the ground
@@ -92,12 +127,13 @@ public class ExplorationPanel extends StackPane {
     }
 
     // Positions and sizes are parts of the screen, so 0.5 is half of it
-    private void addBox(String name, double x, double y, double width, double height) {
+    private Label addBox(String name, double x, double y, double width, double height) {
         Label box = new Label(name);
         box.setStyle("-fx-background-color: #e4e4e4; -fx-border-color: #404040; -fx-font-size: 11;");
         box.setAlignment(Pos.CENTER);
         box.setPrefSize(width * getWidth(), height * getHeight());
         box.relocate(x * getWidth(), y * getHeight());
         world.getChildren().add(box);
+        return box;
     }
 }
