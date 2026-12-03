@@ -2,9 +2,11 @@ package entities;
 
 import abilities.Ability;
 import exceptions.InvalidMonsterException;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import variants.Species;
 import variants.Variant;
 import variants.slime.*;
 import variants.wolf.*;
@@ -26,9 +28,9 @@ public class MonsterFactory {
     /*
     VARIANTS: every variant in the game, looked up by its name (its class name).
     Variants are immutable (private final fields, no setters), so one shared object per name is safe.
-    To add a new variant, add it to the list below.
+    To add a new variant, add it to the list below. A LinkedHashMap keeps the list's order.
      */
-    private static final Map<String, Variant> VARIANTS = new HashMap<>();
+    private static final Map<String, Variant> VARIANTS = new LinkedHashMap<>();
 
     static {
         List<Variant> all = List.of(
@@ -40,6 +42,17 @@ public class MonsterFactory {
         for (Variant variant : all) {
             VARIANTS.put(variant.getName(), variant);
         }
+    }
+
+    // Every variant of one species, in the list's order (for Omnis's "Of Its Kinds")
+    public static List<Variant> variantsOf(Species species) {
+        List<Variant> kinds = new ArrayList<>();
+        for (Variant variant : VARIANTS.values()) {
+            if (variant.getSpecies() == species) {
+                kinds.add(variant);
+            }
+        }
+        return List.copyOf(kinds);
     }
 
     /*

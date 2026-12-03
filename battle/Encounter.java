@@ -10,21 +10,30 @@ import exceptions.InvalidMonsterException;
 public final class Encounter { // final: the constructor calls createMonster() (see code-review R12)
     /*
     Summary:
-    A scripted fight's monster: its variant and its starting abilities, kept as names
-    (battle-rules §9). createMonster() builds a fresh monster with new ability objects
-    every time, so a retry always starts from a clean slate (BR-30).
+    A scripted fight: its title, its special rule, and its monster's variant and starting
+    abilities, kept as names (battle-rules §9). createMonster() builds a fresh monster with
+    new ability objects every time, so a retry always starts from a clean slate (BR-30).
 
     The constructor builds one monster straight away, so a broken script
     (an unknown name, an ability the species can't have) fails when it's written,
-    not in the middle of a fight. Roadmap B5 adds the weapons and special rules.
+    not in the middle of a fight. The story's fights are in Encounters.
      */
+    private final String title;
+    private final EncounterRule rule;
     private final String variantName;
     private final String[] abilityNames;
 
+    // A plain fight with no special rule, titled by its variant
     public Encounter(String variantName, String... abilityNames) {
-        if (abilityNames == null) {
-            throw new IllegalArgumentException("Bad encounter: the ability list is null");
+        this(variantName, EncounterRule.NONE, variantName, abilityNames);
+    }
+
+    public Encounter(String title, EncounterRule rule, String variantName, String... abilityNames) {
+        if (title == null || rule == null || abilityNames == null) {
+            throw new IllegalArgumentException("Bad encounter: the title, rule and ability list can't be null");
         }
+        this.title = title;
+        this.rule = rule;
         this.variantName = variantName;
         this.abilityNames = abilityNames.clone();
         try {
@@ -40,5 +49,18 @@ public final class Encounter { // final: the constructor calls createMonster() (
             abilities[i] = AbilityFactory.create(abilityNames[i]);
         }
         return MonsterFactory.createMonster(variantName, abilities);
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public EncounterRule getRule() {
+        return rule;
+    }
+
+    // The variant the monster starts as (E1's lock lasts while it still is this one)
+    public String getVariantName() {
+        return variantName;
     }
 }
