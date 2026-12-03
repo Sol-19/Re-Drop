@@ -1,4 +1,4 @@
-package battle;
+package battle.edits;
 
 public enum EditResult {
     /*

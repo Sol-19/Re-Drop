@@ -1,4 +1,4 @@
-package battle;
+package battle.events;
 
 import entities.Monster;
 import entities.Player;

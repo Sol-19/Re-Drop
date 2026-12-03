@@ -1,4 +1,4 @@
-package battle;
+package battle.encounters;
 
 import java.util.List;
 
