@@ -32,10 +32,10 @@ public class MonsterFactory {
 
     static {
         List<Variant> all = List.of(
-            new NormalSlime(), new MagmaSlime(), new BrineSlime(), new MudSlime(), new AirSlime(),
-            new NormalWolf(), new CinderWolf(), new TidalWolf(), new StoneWolf(), new GaleWolf(),
-            new NormalGhoul(), new EmberGhoul(), new DrownedGhoul(), new GraveGhoul(), new WailingGhoul(),
-            new NormalGolem(), new ForgeGolem(), new CoralGolem(), new GraniteGolem(), new StormGolem()
+            new MagmaSlime(), new BrineSlime(), new MudSlime(), new AirSlime(),
+            new CinderWolf(), new TidalWolf(), new StoneWolf(), new GaleWolf(),
+            new EmberGhoul(), new DrownedGhoul(), new GraveGhoul(), new WailingGhoul(),
+            new ForgeGolem(), new CoralGolem(), new GraniteGolem(), new StormGolem()
         );
         for (Variant variant : all) {
             VARIANTS.put(variant.getName(), variant);
@@ -57,8 +57,8 @@ public class MonsterFactory {
     /*
     Creates a new monster from a variant name, with its starting abilities.
     Example: createMonster("TidalWolf", new Empower(), new Guard(), new Counter())
-    Starting abilities follow the same rules as edits (allowed, no duplicates, enough slots). Its species (slot count, allowed abilities)
-    comes from the variant, so no species subclass is needed.
+    Starting abilities follow the same rules as edits (allowed, no duplicates, enough slots).
+    The species (slot count, allowed abilities) comes from the variant.
     */
     public static Monster createMonster(String name, Ability... startingAbilities) {
         return new Monster(variantByName(name), startingAbilities);

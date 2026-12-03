@@ -3,8 +3,9 @@ package exceptions;
 public class InvalidMonsterException extends RuntimeException{
     /*
     Summary:
-    Thrown when you try to create a monster that does not exist, either an unknown
-    monster type in MonsterFactory, changing a the species of another monster, or an unknown element in a monster's constructor.
+    Thrown when a variant edit breaks a rule in Omnis: an unknown variant name,
+    or a variant of another species (a Slime can't become a Wolf).
+    In battle, the first one warns and the second one glitches the monster.
      */
     public InvalidMonsterException(String message){
         super(message);
