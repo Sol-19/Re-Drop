@@ -7,6 +7,9 @@ import exceptions.InvalidEditException;
 public class AbilityFactory {
     // Creates a new ability from its exact class name
     public static Ability create(String name) {
+        if (name == null) {
+            throw new InvalidEditException("cannot find symbol: null");
+        }
         return switch (name) {
             case "Regeneration" -> new Regeneration();
             case "Guard" -> new Guard();
