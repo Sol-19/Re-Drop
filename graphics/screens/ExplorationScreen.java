@@ -75,6 +75,10 @@ public class ExplorationScreen extends StackPane {
         explorationPanel.stopPlayer();
     }
 
+    public void getUp(Runnable onFinished) {
+        explorationPanel.getUp(onFinished);
+    }
+
     public double getPlayerX() {
         return explorationPanel.getPlayerX();
     }
@@ -91,6 +95,14 @@ public class ExplorationScreen extends StackPane {
 
     public void hideDialogue() {
         dialougePanel.setVisible(false);
+    }
+
+    public boolean isTyping() {
+        return dialougePanel.isTyping();
+    }
+
+    public void finishTyping() {
+        dialougePanel.finishTyping();
     }
 
     public boolean isTalking() {

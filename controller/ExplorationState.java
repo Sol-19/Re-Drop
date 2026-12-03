@@ -12,7 +12,7 @@ import story.StoryStep;
 
 /*
 Summary:
-Walking through the story. Holding Left/Right or A/D walks, and Z goes to the next line of dialogue.
+Walking through the story. Holding Left/Right or A/D walks, and Z, Space or Enter skips to the next line of dialogue.
  */
 public class ExplorationState implements GameState {
     private static final double STEP = 0.004; // how far the MC walks each frame, as part of the screen's width
@@ -22,6 +22,7 @@ public class ExplorationState implements GameState {
     private int sceneIndex = 0;
     private int stepIndex = 0; // the story step the MC is heading to, or is in
     private int lineIndex = 0;
+    private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
 
     // While it's running, JavaFX calls handle() about 60 times a second
@@ -44,12 +45,12 @@ public class ExplorationState implements GameState {
 
     @Override
     public void handleKey(KeyCode key, GameController game) {
-        if (screen.isFading()) {
+        if (screen.isFading() || gettingUp) {
             return;
         }
         if (screen.isTalking()) {
-            if (key == KeyCode.Z) {
-                nextLine(game);
+            if (key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER) {
+                skipDialogue(game);
             }
             return; // no walking while someone is talking
         }
@@ -118,6 +119,15 @@ public class ExplorationState implements GameState {
         }
     }
 
+    // The first press shows the whole line, the second one goes to the next line
+    private void skipDialogue(GameController game) {
+        if (screen.isTyping()) {
+            screen.finishTyping();
+        } else {
+            nextLine(game);
+        }
+    }
+
     private void nextLine(GameController game) {
         StoryStep step = SCENES.get(sceneIndex).steps().get(stepIndex);
         lineIndex++;
@@ -128,8 +138,8 @@ public class ExplorationState implements GameState {
         screen.hideDialogue();
         finishStep();
         // Temporary: every fight counts as won, so the next lines are already waiting after it
-        if (step.endsInFight()) {
-            game.showBattle();
+        if (step.fight() != null) {
+            game.showBattle(step.fight());
         }
     }
 
@@ -147,7 +157,16 @@ public class ExplorationState implements GameState {
     private void startNextScene() {
         sceneIndex++;
         stepIndex = 0;
-        screen.showScene(SCENES.get(sceneIndex));
-        startStep();
+        StoryScene scene = SCENES.get(sceneIndex);
+        screen.showScene(scene);
+        if (scene.startsLyingDown()) {
+            gettingUp = true;
+            screen.getUp(() -> {
+                gettingUp = false;
+                startStep();
+            });
+        } else {
+            startStep();
+        }
     }
 }

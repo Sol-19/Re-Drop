@@ -1,5 +1,7 @@
 package graphics.panels;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -7,6 +9,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 import story.StoryScene;
 
 /*
@@ -21,6 +24,10 @@ public class ExplorationPanel extends StackPane {
     private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
     private static final double STRIDE = 0.04;        // how far the MC runs before the next running sprite
 
+    private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
+
+    private static final Image LYING = loadSprite("defeat");
+    private static final Image HURT = loadSprite("hit");
     private static final Image IDLE = loadSprite("idle");
     private static final Image[] RUN = {loadSprite("run1"), loadSprite("run2")};
 
@@ -68,6 +75,24 @@ public class ExplorationPanel extends StackPane {
 
     public void stopPlayer() {
         player.setImage(IDLE);
+    }
+
+    // The MC lies on the ground for a moment, then gets up. Runs onFinished once she's standing
+    public void getUp(Runnable onFinished) {
+        player.setImage(LYING);
+        player.setTranslateY(player.getFitHeight() * LYING_DROP);
+
+        Timeline gettingUp = new Timeline(
+            new KeyFrame(Duration.seconds(2), e -> {
+                player.setImage(HURT);
+                player.setTranslateY(0);
+            }),
+            new KeyFrame(Duration.seconds(2.7), e -> {
+                player.setImage(IDLE);
+                onFinished.run();
+            })
+        );
+        gettingUp.play();
     }
 
     public double getPlayerX() {
