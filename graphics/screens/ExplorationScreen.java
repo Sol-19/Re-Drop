@@ -1,7 +1,10 @@
 package graphics.screens;
 
+import entities.Player;
 import graphics.panels.DialoguePanel;
 import graphics.panels.ExplorationPanel;
+import items.weapons.Weapon;
+import java.util.function.Consumer;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -61,6 +64,14 @@ public class ExplorationScreen extends StackPane {
 
     public boolean isFading() {
         return black.isVisible();
+    }
+
+    public void showPlayer(Player player) {
+        explorationPanel.showPlayer(player);
+    }
+
+    public void setOnWeaponChosen(Consumer<Weapon> action) {
+        explorationPanel.setOnWeaponChosen(action);
     }
 
     public void showScene(StoryScene scene) {
