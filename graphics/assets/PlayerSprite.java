@@ -10,7 +10,7 @@ import javafx.util.Duration;
 
 /*
 Summary:
-The MC's picture and her animations. She starts standing and facing right.
+The player's picture and her animations. She starts standing and facing right.
 The panel showing her decides where she is and how big.
  */
 public class PlayerSprite extends ImageView {
@@ -18,10 +18,10 @@ public class PlayerSprite extends ImageView {
     private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
     private static final double ATTACK_STEP = 0.2;      // seconds before the next attack sprite
 
-    private static final Image LYING = Sprites.load("mc/defeat");
-    private static final Image HURT = Sprites.load("mc/hit");
-    private static final Image IDLE = Sprites.load("mc/idle");
-    private static final Image[] RUN = {Sprites.load("mc/run1"), Sprites.load("mc/run2")};
+    private static final Image LYING = Sprites.load("player/defeat");
+    private static final Image HURT = Sprites.load("player/hit");
+    private static final Image IDLE = Sprites.load("player/idle");
+    private static final Image[] RUN = {Sprites.load("player/run1"), Sprites.load("player/run2")};
 
     public PlayerSprite() {
         setPreserveRatio(true);
@@ -73,7 +73,7 @@ public class PlayerSprite extends ImageView {
         double scale = sprite.startsWith("hammer-attack") ? 84.0 / 64 : 1;
         setScaleX(Math.copySign(scale, getScaleX())); // keeps the side she's facing
         setScaleY(scale);
-        setImage(Sprites.load("mc/" + sprite));
+        setImage(Sprites.load("player/" + sprite));
     }
 
     // Switches between the running sprites as x (a part of the screen's width) changes

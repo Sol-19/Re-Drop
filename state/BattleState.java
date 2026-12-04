@@ -32,7 +32,7 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnVariantTyped(this::changeVariant);
     }
 
-    // Starts a fight with the monster the MC met
+    // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
         // Temporary: the same fight, but the monster has no abilities
         Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());

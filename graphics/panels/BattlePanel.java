@@ -99,7 +99,7 @@ public class BattlePanel extends BorderPane {
         monsterSprite.show(variant);
     }
 
-    // The MC attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
+    // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
     public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
         double gap = monsterSprite.getFrontX() - playerSprite.getBoundsInParent().getMaxX();
         double distance = gap + playerSprite.getFitHeight() * OVERLAP;

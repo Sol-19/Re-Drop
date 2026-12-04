@@ -88,7 +88,7 @@ public class Quiz {
                 List.of("An object's blueprint", "A single number", "A file name"), 0)),
         new Reward(new EarthHammer(), 3)),
     List.of(
-        new Line("MC", "YESS! Napatay ko s'ya!")
+        new Line("Player", "YESS! Napatay ko s'ya!")
         // ...your other lines
     )), smth like this usage create new chest with a list of questions and a reward, then the player can answer the questions and get the reward if they pass auto comments bruh
 */

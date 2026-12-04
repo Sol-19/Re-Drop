@@ -12,7 +12,7 @@ import variants.Variant;
 
 /*
 Summary:
-A monster's picture, with its idle and hit animations. It always faces left, toward the MC.
+A monster's picture, with its idle and hit animations. It always faces left, toward the player.
  */
 public class MonsterSprite extends ImageView {
     private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
@@ -47,7 +47,7 @@ public class MonsterSprite extends ImageView {
         idle.play();
     }
 
-    // Where the monster's body starts, so the MC knows how far to go
+    // Where the monster's body starts, so the player knows how far to go
     public double getFrontX() {
         return getBoundsInParent().getMinX() + getFitHeight() * gap;
     }

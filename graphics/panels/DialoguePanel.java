@@ -29,11 +29,11 @@ public class DialoguePanel extends BorderPane {
     private static final int TEXT_SIZE = 18;
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller streams faster
 
-    // The MC's head, cut out of her standing sprite
+    // The player's head, cut out of her standing sprite
     private static final Rectangle2D HEAD = new Rectangle2D(22 * 8, 3 * 8, 30 * 8, 22 * 8); // Sprites makes every pixel 8 times bigger
 
     private final Label portrait = new Label();
-    private final ImageView face = new ImageView(Sprites.load("mc/idle"));
+    private final ImageView face = new ImageView(Sprites.load("player/idle"));
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -72,9 +72,9 @@ public class DialoguePanel extends BorderPane {
 
     public void showLine(Line line) {
         speaker.setText(line.speaker());
-        boolean isMc = line.speaker().equals("MC");
-        portrait.setGraphic(isMc ? face : null);
-        portrait.setText(isMc ? "" : "PORTRAIT"); // the others don't have art yet
+        boolean isPlayer = line.speaker().equals("Player");
+        portrait.setGraphic(isPlayer ? face : null);
+        portrait.setText(isPlayer ? "" : "PORTRAIT"); // the others don't have art yet
         streamedText.setText("");
         hiddenText.setText(line.text());
         streaming.playFromStart();
