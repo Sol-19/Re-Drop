@@ -22,7 +22,7 @@ public class BattleState implements GameState, BattleListener {
     private final GameController game;
     private final Player player = Player.getInstance();
     private Battle battle;
-    private String messages = ""; // everything that happened since the player's last move
+    private String messages = ""; // everything that happened in the latest move
     private String warningReason;  // what's wrong with the edit the player tried
 
     public BattleState(GameController game) {
@@ -82,8 +82,13 @@ public class BattleState implements GameState, BattleListener {
         if (battle.isOver()) {
             checkResult();
         } else {
-            screen.playMonsterAttack(player, battle::monsterTurn, this::checkResult);
+            screen.playMonsterAttack(player, this::monsterHit, this::checkResult);
         }
+    }
+
+    private void monsterHit() {
+        clearMessages(); // so the player's hit and the monster's hit show one at a time
+        battle.monsterTurn();
     }
 
     private void checkResult() {

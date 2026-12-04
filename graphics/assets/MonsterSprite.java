@@ -73,17 +73,17 @@ public class MonsterSprite extends ImageView {
     // Waits a moment, lunges at the player, then goes back. Runs onHit when it lands and onFinished once it's back
     public void attack(double distance, Runnable onHit, Runnable onFinished) {
         Timeline attack = new Timeline(
-            new KeyFrame(Duration.seconds(0.8), new KeyValue(translateXProperty(), 0)),
-            new KeyFrame(Duration.seconds(1.1), e -> {
+            new KeyFrame(Duration.seconds(1.2), new KeyValue(translateXProperty(), 0)),
+            new KeyFrame(Duration.seconds(1.5), e -> {
                 onHit.run();
                 idle.stop();
                 setImage(attacking);
             }, new KeyValue(translateXProperty(), -distance)),
-            new KeyFrame(Duration.seconds(1.5), e -> {
+            new KeyFrame(Duration.seconds(1.9), e -> {
                 nextFrame();
                 idle.play();
             }, new KeyValue(translateXProperty(), -distance)),
-            new KeyFrame(Duration.seconds(1.9), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
+            new KeyFrame(Duration.seconds(2.3), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
         );
         attack.play();
     }
