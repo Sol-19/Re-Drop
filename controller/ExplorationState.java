@@ -1,6 +1,8 @@
 package controller;
 
+import entities.Player;
 import graphics.screens.ExplorationScreen;
+import items.weapons.Weapon;
 import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
@@ -34,8 +36,19 @@ public class ExplorationState implements GameState {
     };
 
     public ExplorationState() {
+        screen.setOnWeaponChosen(this::equip);
         screen.showScene(SCENES.get(sceneIndex));
         startStep();
+    }
+
+    // Call this again whenever the player's HP, Code Blocks or weapons change
+    public void showPlayer() {
+        screen.showPlayer(Player.getInstance());
+    }
+
+    private void equip(Weapon weapon) {
+        Player.getInstance().equip(weapon);
+        showPlayer();
     }
 
     @Override
