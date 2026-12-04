@@ -1,13 +1,14 @@
 package abilities.debuffs;
-import abilities.DamageTakenModifier;
+import abilities.Debuff;
+import abilities.effects.DamageTakenModifier;
 
-public class Vulnerable extends Debuff implements DamageTakenModifier {
-    private static final double MULTIPLIER = 1.5;
+public final class Vulnerable extends Debuff implements DamageTakenModifier {
+    private static final double DAMAGE_TAKEN_MULTIPLIER = 1.50;
 
     public Vulnerable() {
-        super("Takes 1.5x damage");
+        super("Takes 50% more damage");
     }
 
     @Override
-    public double getDamageTakenMultiplier() { return MULTIPLIER; }
+    public double getDamageTakenMultiplier() { return DAMAGE_TAKEN_MULTIPLIER; }
 }

@@ -1,9 +1,8 @@
 package battle.combat;
 
 import abilities.Ability;
-import abilities.DamageDealtModifier;
-import abilities.DamageTakenModifier;
-import abilities.buffs.Guard;
+import abilities.effects.DamageDealtModifier;
+import abilities.effects.DamageTakenModifier;
 import entities.Monster;
 import entities.Player;
 import items.weapons.Weapon;
@@ -12,9 +11,12 @@ import variants.Effectiveness;
 public final class DamageCalculator {
     /*
     Summary:
-    Turns stats into damage numbers (BR-9, BR-10). Only math: it never rolls a chance
-    and never tells anyone anything. Battle and AbilityReactions decide when a number
-    is needed, roll any chances, and report what happened.
+    Turns stats into damage numbers (BR-9, BR-10). Only math: it never tells anyone anything.
+    Battle decides when a number is needed and reports what happened.
+
+    Abilities only count here through two interfaces: every DamageTakenModifier and every
+    DamageDealtModifier the monster has is multiplied in. It never asks for an ability by name,
+    so a new ability (or a combo that implements both) needs no change here.
 
     Every number is rounded once, at the end, and is never below MIN_DAMAGE.
     It has no state, so every method is static, like Math.
@@ -37,19 +39,15 @@ public final class DamageCalculator {
         return monster.getElement().effectivenessAgainst(weapon.getElement());
     }
 
-    // BR-9: (player ATK + weapon power) × effectiveness × every DamageTakenModifier,
-    // then halved if Guard blocked (the roll happens in AbilityReactions)
+    // BR-9: (player ATK + weapon power) × effectiveness × every DamageTakenModifier
     public static int playerDamage(Player player, Weapon weapon, Monster monster,
-                                   Effectiveness effectiveness, boolean guarded) {
+                                   Effectiveness effectiveness) {
         double damage = player.getAttackPoints() + weapon.getPower();
         damage *= effectiveness.getMultiplier();
         for (Ability ability : monster.getAbilities()) {
             if (ability instanceof DamageTakenModifier modifier) {
                 damage *= modifier.getDamageTakenMultiplier();
             }
-        }
-        if (guarded) {
-            damage *= Guard.DAMAGE_MULTIPLIER;
         }
         return round(damage);
     }
@@ -63,11 +61,6 @@ public final class DamageCalculator {
             }
         }
         return round(damage);
-    }
-
-    // A share of a hit, for Reflect, LifeGift and Recoil, e.g. shareOf(0.25, 40) is 10
-    public static int shareOf(double percent, int damage) {
-        return round(percent * damage);
     }
 
     private static int round(double damage) {

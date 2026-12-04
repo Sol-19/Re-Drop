@@ -1,5 +1,4 @@
 import console.ConsoleGame;
-import java.util.Random;
 import java.util.Scanner;
 
 public class Check {
@@ -9,6 +8,6 @@ public class Check {
     The JavaFX game starts from Main.
      */
     public static void main(String[] args) {
-        new ConsoleGame(new Scanner(System.in), new Random()).play();
+        new ConsoleGame(new Scanner(System.in)).play();
     }
 }

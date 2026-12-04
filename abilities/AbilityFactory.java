@@ -1,7 +1,20 @@
 package abilities;
 
-import abilities.buffs.*;
-import abilities.debuffs.*;
+import abilities.buffs.Berserk;
+import abilities.buffs.Crystallize;
+import abilities.buffs.Empower;
+import abilities.buffs.Fortify;
+import abilities.buffs.Frenzy;
+import abilities.buffs.Hibernate;
+import abilities.buffs.Ravenous;
+import abilities.buffs.Regeneration;
+import abilities.buffs.Stoneform;
+import abilities.debuffs.Bloated;
+import abilities.debuffs.Decay;
+import abilities.debuffs.Glass;
+import abilities.debuffs.LowPower;
+import abilities.debuffs.Overheat;
+import abilities.debuffs.Vulnerable;
 import exceptions.InvalidEditException;
 
 public class AbilityFactory {
@@ -11,26 +24,23 @@ public class AbilityFactory {
             throw new InvalidEditException("cannot find symbol: null");
         }
         return switch (name) {
-            case "Regeneration" -> new Regeneration();
-            case "Guard" -> new Guard();
+            // buffs
             case "Empower" -> new Empower();
-            case "Weaken" -> new Weaken();
-            case "Reflect" -> new Reflect();
-            case "Revive" -> new Revive();
-            case "Counter" -> new Counter();
-            case "DoubleStrike" -> new DoubleStrike();
-            case "Restore" -> new Restore();
-            case "Endure" -> new Endure();
+            case "Fortify" -> new Fortify();
+            case "Regeneration" -> new Regeneration();
+            case "Berserk" -> new Berserk();
+            case "Stoneform" -> new Stoneform();
+            case "Frenzy" -> new Frenzy();
+            case "Hibernate" -> new Hibernate();
+            case "Crystallize" -> new Crystallize();
+            case "Ravenous" -> new Ravenous();
+            // debuffs
             case "LowPower" -> new LowPower();
             case "Vulnerable" -> new Vulnerable();
-            case "ReducedHealth" -> new ReducedHealth();
             case "Decay" -> new Decay();
-            case "LowAccuracy" -> new LowAccuracy();
-            case "Slow" -> new Slow();
-            case "LifeGift" -> new LifeGift();
-            case "HealBlock" -> new HealBlock();
-            case "Shutdown" -> new Shutdown();
-            case "Recoil" -> new Recoil();
+            case "Glass" -> new Glass();
+            case "Overheat" -> new Overheat();
+            case "Bloated" -> new Bloated();
             default -> throw new InvalidEditException("cannot find symbol: " + name);
         };
     }

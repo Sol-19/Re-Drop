@@ -1,6 +1,5 @@
 package battle;
 
-import battle.combat.AbilityReactions;
 import battle.combat.DamageCalculator;
 import battle.edits.EditResult;
 import battle.edits.EditRules;
@@ -13,7 +12,6 @@ import entities.MonsterFactory;
 import entities.Player;
 import items.weapons.Weapon;
 import variants.Effectiveness;
-import java.util.Random;
 
 public class Battle {
     /*
@@ -26,7 +24,6 @@ public class Battle {
 
     The details are asked of the classes that own them, one folder per job:
     - combat/     DamageCalculator: how much damage a hit does (BR-9, BR-10)
-                  AbilityReactions: what the monster's abilities do in a fight (battle-rules §4)
     - edits/      EditRules: whether an edit is applied, refused, warned or glitched (BR-20 to BR-25)
     - encounters/ Encounter: the scripted fight and its special rule (E1's attack lock)
     - events/     BattleEvents: telling the listeners what happened (Observer)
@@ -38,28 +35,27 @@ public class Battle {
     fight, retries included (BR-12): no switching weapons mid-fight.
 
     It never prints anything: the listeners hear what happened, and attacks still return
-    their damage. Every chance roll uses the one Random passed in, so the same seed always
-    plays out the same way (BR-6).
+    their damage. Nothing is random (BR-6): the same choices always play out the same way.
+
+    Abilities never appear here by name. The monster's abilities only change numbers,
+    which DamageCalculator and Monster.startTurn read through the three interfaces.
      */
     private final Player player;
     private final Encounter encounter;
-    private final Random random;
     private final Weapon weapon;          // locked for the whole fight (BR-12)
     private final int startingCodeBlocks; // given back on a retry (BR-30)
     private final BattleEvents events = new BattleEvents();
-    private Monster monster;              // these three are made again for each attempt
-    private AbilityReactions reactions;
+    private Monster monster;              // these two are made again for each attempt
     private EditRules editRules;
     private BattleResult result = BattleResult.ONGOING;
     private boolean playerTurn = true;
 
-    public Battle(Player player, Encounter encounter, Random random) {
-        if (player == null || encounter == null || random == null) {
-            throw new IllegalArgumentException("A battle needs a player, an encounter and a Random");
+    public Battle(Player player, Encounter encounter) {
+        if (player == null || encounter == null) {
+            throw new IllegalArgumentException("A battle needs a player and an encounter");
         }
         this.player = player;
         this.encounter = encounter;
-        this.random = random;
         this.weapon = player.getEquippedWeapon();
         this.startingCodeBlocks = player.getCodeBlocks();
         startAttempt();
@@ -102,20 +98,13 @@ public class Battle {
             throw new IllegalStateException("It's floating out of reach!");
         }
         Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, monster);
-        boolean guarded = reactions.guardBlocks();
-        int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness, guarded);
+        int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness);
         tellEffectiveness(effectiveness);
-        if (guarded) {
-            events.message("Its Guard blocked half the damage");
-        }
-        monster.takeDamage(damage, random);
+        monster.takeDamage(damage);
         playerTurn = false;
         events.message("You hit for " + damage);
         events.monsterChanged(monster);
         checkEnd();
-        if (!isOver()) {
-            afterPlayerHit(damage);
-        }
         return damage;
     }
 
@@ -139,28 +128,18 @@ public class Battle {
 
     // ---- The monster's turn ----
 
-    // Start-of-turn effects (BR-7), then its hits (BR-8).
-    // Returns the total damage dealt to the player. 0 means it rested (Slow),
-    // missed (LowAccuracy), or died to Decay first; the listeners hear which.
+    // Start-of-turn effects (BR-7), then one hit (BR-8).
+    // Returns the damage dealt to the player, or 0 if a start-of-turn loss defeated it first.
     public int monsterTurn() {
         checkTurn(false);
         playerTurn = true;
-        monster.startTurn(random);
+        monster.startTurn();
         events.monsterChanged(monster);
         checkEnd();
         if (isOver()) {
             return 0;
         }
-        if (reactions.restsThisTurn()) {
-            events.message("It's resting");
-            return 0;
-        }
-        int hits = reactions.hitsThisTurn();
-        int total = 0;
-        for (int hit = 0; hit < hits && !isOver(); hit++) {
-            total += monsterHit();
-        }
-        return total;
+        return monsterHit();
     }
 
     // ---- Retry (BR-30, BR-32) ----
@@ -181,11 +160,10 @@ public class Battle {
         events.playerChanged(player);
     }
 
-    // A fresh monster, with fresh reactions (Slow's memory) and edit rules
-    // (the warning, the shake) to go with it. Used at the start and on every retry.
+    // A fresh monster, with fresh edit rules (the warning, the shake) to go with it.
+    // Used at the start and on every retry.
     private void startAttempt() {
         monster = encounter.createMonster();
-        reactions = new AbilityReactions(monster, random);
         editRules = new EditRules(player, encounter.getRule(), events);
     }
 
@@ -204,15 +182,11 @@ public class Battle {
         return outcome;
     }
 
-    // An applied edit uses the player's turn, and Counter bites back right away
+    // An applied edit uses the player's turn
     private void afterEdit() {
         playerTurn = false;
         events.monsterChanged(monster);
         events.playerChanged(player);
-        if (reactions.countersEdit()) {
-            events.message("It bites back!");
-            monsterHit();
-        }
     }
 
     // BR-25: the monster glitches to 999 HP and ATK, strikes once for 999, and the battle is lost
@@ -226,34 +200,13 @@ public class Battle {
 
     // ---- Hits ----
 
-    // Reflect and LifeGift, after a player hit that didn't kill the monster (BR-5)
-    private void afterPlayerHit(int damage) {
-        int change = reactions.playerHpChangeAfterHit(damage);
-        if (change != 0) {
-            player.setHealthPoints(player.getHealthPoints() + change); // clamped to 0..max HP
-            events.playerChanged(player);
-            checkEnd();
-        }
-    }
-
-    // One monster hit: the miss roll, the damage, then Recoil (BR-8).
-    // Used for the turn's attacks and for Counter.
+    // The monster's one hit on its turn (BR-8)
     private int monsterHit() {
-        if (reactions.missesHit()) {
-            events.message("It missed!"); // a miss deals nothing and triggers no Recoil
-            return 0;
-        }
         int damage = DamageCalculator.monsterDamage(monster);
         player.setHealthPoints(player.getHealthPoints() - damage);
         events.message("It hits for " + damage);
         events.playerChanged(player);
         checkEnd();
-        int recoil = reactions.recoilDamage(damage); // 0 without Recoil
-        if (recoil > 0 && !isOver()) {
-            monster.takeDamage(recoil, random);
-            events.monsterChanged(monster);
-            checkEnd();
-        }
         return damage;
     }
 

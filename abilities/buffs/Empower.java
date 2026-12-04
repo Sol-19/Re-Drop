@@ -1,13 +1,14 @@
 package abilities.buffs;
-import abilities.DamageDealtModifier;
+import abilities.Buff;
+import abilities.effects.DamageDealtModifier;
 
-public class Empower extends Buff implements DamageDealtModifier {
-    private static final double MULTIPLIER = 1.3;
+public final class Empower extends Buff implements DamageDealtModifier {
+    private static final double DAMAGE_MULTIPLIER = 1.30;
 
     public Empower() {
-        super("Increases its damage");
+        super("Deals 30% more damage");
     }
 
     @Override
-    public double getDamageMultiplier() { return MULTIPLIER; }
+    public double getDamageMultiplier() { return DAMAGE_MULTIPLIER; }
 }

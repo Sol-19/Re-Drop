@@ -2,6 +2,7 @@ package console;
 
 import abilities.Ability;
 import abilities.AbilityFactory;
+import abilities.Buff;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
@@ -20,7 +21,6 @@ import variants.Variant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.Scanner;
 
 public class ConsoleGame {
@@ -44,15 +44,13 @@ public class ConsoleGame {
     };
 
     private final Scanner input;
-    private final Random random;
     private final Player player = new Player();
 
-    public ConsoleGame(Scanner input, Random random) {
-        if (input == null || random == null) {
-            throw new IllegalArgumentException("The console game needs a Scanner and a Random");
+    public ConsoleGame(Scanner input) {
+        if (input == null) {
+            throw new IllegalArgumentException("The console game needs a Scanner");
         }
         this.input = input;
-        this.random = random;
     }
 
     public void play() {
@@ -82,7 +80,7 @@ public class ConsoleGame {
 
     // Plays one encounter until it's won. Returns false if the player quits.
     private boolean fight(Encounter encounter) {
-        Battle battle = new Battle(player, encounter, random);
+        Battle battle = new Battle(player, encounter);
         battle.addListener(new ConsoleListener());
         System.out.println("\n=== " + encounter.getTitle() + " ===");
         while (true) {
@@ -186,11 +184,22 @@ public class ConsoleGame {
             kinds.add(variant.getName() + " (" + variant.getElement() + ")");
         }
         System.out.println("Of its kinds: " + String.join(", ", kinds));
-        System.out.println("Of its gifts:");
+        // Gifts are the Buffs it may have, flaws the Debuffs (each species lists 4 of each)
+        List<String> gifts = new ArrayList<>();
+        List<String> flaws = new ArrayList<>();
         for (Class<? extends Ability> type : monster.getAllowedAbilities()) {
             Ability ability = AbilityFactory.create(type.getSimpleName());
-            System.out.println("  " + ability.getName() + ": " + ability.getDescription());
+            String line = "  " + ability.getName() + ": " + ability.getDescription();
+            if (ability instanceof Buff) {
+                gifts.add(line);
+            } else {
+                flaws.add(line);
+            }
         }
+        System.out.println("Of its gifts:");
+        gifts.forEach(System.out::println);
+        System.out.println("Of its flaws:");
+        flaws.forEach(System.out::println);
         for (Element element : Element.values()) {
             if (monster.getElement().isWeakTo(element)) {
                 System.out.println("This one is " + monster.getElement() + ": weak to " + element);
