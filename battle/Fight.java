@@ -13,36 +13,36 @@ Chimera's ChimeraBattle the same way. See Battle for how a fight is driven.
 In a ChimeraBattle, getMonster() is the part the player has selected, and the
 attack and the edits go to that part.
  */
-public interface Fight {
-    void addListener(BattleListener listener);
+public abstract class Fight {
+    public abstract void addListener(BattleListener listener);
 
-    Weapon getWeapon();
+    public abstract Weapon getWeapon();
 
-    Monster getMonster();
+    public abstract Monster getMonster();
 
-    boolean canAttack();
+    public abstract boolean canAttack();
 
-    boolean isStuck();
+    public abstract boolean isStuck();
 
-    boolean isPlayerTurn();
+    public abstract boolean isPlayerTurn();
 
-    boolean isOver();
+    public abstract boolean isOver();
 
-    BattleResult getResult();
+    public abstract BattleResult getResult();
 
-    int playerAttack();
+    public abstract int playerAttack();
 
-    EditResult changeVariant(String name);
+    public abstract EditResult changeVariant(String name);
 
-    EditResult addAbility(int slot, String name);
+    public abstract EditResult addAbility(int slot, String name);
 
-    EditResult changeAbility(int slot, String name);
+    public abstract EditResult changeAbility(int slot, String name);
 
-    EditResult removeAbility(int slot);
+    public abstract EditResult removeAbility(int slot);
 
-    void resetWarning();
+    public abstract void resetWarning();
 
-    int monsterTurn();
+    public abstract int monsterTurn();
 
-    void retry();
+    public abstract void retry();
 }

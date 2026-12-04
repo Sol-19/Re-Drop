@@ -14,7 +14,7 @@ import entities.Player;
 import items.weapons.Weapon;
 import variants.Effectiveness;
 
-public class Battle implements Fight {
+public class Battle extends Fight {
     /*
     Summary:
     One fight between the player and one encounter's monster (battle-rules §1).

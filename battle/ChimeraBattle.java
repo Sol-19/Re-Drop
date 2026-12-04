@@ -17,7 +17,7 @@ import entities.Player;
 import items.weapons.Weapon;
 import variants.Effectiveness;
 
-public class ChimeraBattle implements Fight {
+public class ChimeraBattle extends Fight {
     /*
     Summary:
     The final fight: the player against the Chimera's three parts. It follows the same
