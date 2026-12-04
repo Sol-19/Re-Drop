@@ -12,7 +12,7 @@ public final class DamageCalculator {
     /*
     Summary:
     Turns stats into damage numbers (BR-9, BR-10). Only math: it never tells anyone anything.
-    Battle decides when a number is needed and reports what happened.
+    The fight decides when a number is needed and reports what happened.
 
     Abilities only count here through two interfaces: every DamageTakenModifier and every
     DamageDealtModifier the monster has is multiplied in. It never asks for an ability by name,
@@ -21,8 +21,8 @@ public final class DamageCalculator {
     Every number is rounded once, at the end, and is never below MIN_DAMAGE.
     It has no state, so every method is static, like Math.
 
-    Only Battle and ChimeraBattle use this class. It's public only because Battle sits in the parent package
-    (Java has no "parent package only" access). Everything outside battle/ goes through Battle.
+    Only the fights (Fight, Battle, ChimeraBattle) use this class. It's public only because they sit in the
+    parent package (Java has no "parent package only" access). Everything outside battle/ goes through a Fight.
      */
     private static final int MIN_DAMAGE = 1;
     private static final double FULL_DAMAGE = 1.0; // no scaling: a normal monster's hit

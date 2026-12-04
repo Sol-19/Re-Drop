@@ -1,23 +1,14 @@
 package battle;
 
 import battle.combat.DamageCalculator;
-import battle.edits.EditResult;
-import battle.edits.EditRules;
 import battle.encounters.Encounter;
-import battle.encounters.EncounterRule;
-import battle.events.BattleEvents;
-import battle.events.BattleListener;
-import battle.events.BattleResult;
 import entities.Chimera;
 import entities.ChimeraPart;
 import entities.GlitchDecorator;
 import entities.Monster;
-import entities.MonsterFactory;
 import entities.Player;
-import items.weapons.Weapon;
-import variants.Effectiveness;
 
-public class ChimeraBattle implements Fight {
+public final class ChimeraBattle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
     Summary:
     The final fight: the player against the Chimera's three parts. It follows the same
@@ -33,8 +24,8 @@ public class ChimeraBattle implements Fight {
     - Its hits do HIT_SCALE of the part's damage (see the tuning note below).
     - A glitch (a second wrong edit) corrupts the selected part. It attacks next, and that hit loses the fight.
 
-    Damage, edit rules and events are the same classes Battle uses.
-    Edits cost 1 Code Block and not the turn; only attacking ends the player's turn.
+    Fight runs the turns, the edits, the glitch and retry the same way it does for Battle;
+    ChimeraBattle only fills in the parts above.
      */
     /*
     Tuning knob: how much of its damage each Chimera hit does. A simulation (the player has 100 HP
@@ -44,38 +35,21 @@ public class ChimeraBattle implements Fight {
      */
     public static final double HIT_SCALE = 0.5;
 
-    private final Player player;
-    private final Encounter encounter;
-    private final Weapon weapon;          // locked for the whole fight (BR-12)
-    private final int startingCodeBlocks; // given back on a retry (BR-30)
-    private final BattleEvents events = new BattleEvents();
-    private Chimera chimera;              // these are made again for each attempt
-    private EditRules editRules;
+    private Chimera chimera;          // these are made again for each attempt
     private ChimeraPart selected;
-    private ChimeraPart glitchedPart;     // null unless a wrong edit corrupted a part (BR-25)
-    private BattleResult result = BattleResult.ONGOING;
-    private boolean playerTurn = true;
+    private ChimeraPart glitchedPart; // null unless a wrong edit corrupted a part (BR-25)
 
     public ChimeraBattle(Player player, Encounter encounter) {
-        if (player == null || encounter == null || !encounter.isChimera()) {
-            throw new IllegalArgumentException("A Chimera battle needs a player and a Chimera encounter");
-        }
-        this.player = player;
-        this.encounter = encounter;
-        this.weapon = player.getEquippedWeapon();
-        this.startingCodeBlocks = player.getCodeBlocks();
+        super(player, requireChimera(encounter));
         startAttempt();
-        player.setHealthPoints(player.getMaxHealthPoints()); // BR-1
     }
 
-    @Override
-    public void addListener(BattleListener listener) {
-        events.add(listener);
-    }
-
-    @Override
-    public Weapon getWeapon() {
-        return weapon;
+    // Checked before Fight's constructor runs, so a wrong encounter changes nothing
+    private static Encounter requireChimera(Encounter encounter) {
+        if (encounter != null && !encounter.isChimera()) {
+            throw new IllegalArgumentException("A Chimera battle needs a Chimera encounter");
+        }
+        return encounter;
     }
 
     public Chimera getChimera() {
@@ -104,7 +78,7 @@ public class ChimeraBattle implements Fight {
             throw new IllegalStateException("The " + part.getLabel() + " is already destroyed");
         }
         selected = part;
-        events.monsterChanged(getMonster());
+        getEvents().monsterChanged(getMonster());
     }
 
     @Override
@@ -132,182 +106,84 @@ public class ChimeraBattle implements Fight {
         return false; // out of Code Blocks, the player can still attack
     }
 
+    // A fresh Chimera for each attempt, with the Head selected
     @Override
-    public boolean isPlayerTurn() {
-        return playerTurn;
-    }
-
-    @Override
-    public boolean isOver() {
-        return result != BattleResult.ONGOING;
-    }
-
-    @Override
-    public BattleResult getResult() {
-        return result;
-    }
-
-    // ---- The player's turn: attack ----
-
-    // Hit the selected part with the fight's weapon. Returns the damage of the hit.
-    @Override
-    public int playerAttack() {
-        checkTurn(true);
-        ChimeraPart target = selected;
-        Monster part = getMonster();
-        Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, part);
-        int damage = DamageCalculator.playerDamage(player, weapon, part, effectiveness);
-        part.takeDamage(damage);
-        playerTurn = false;
-        events.message("You strike the Chimera's " + target.getLabel() + " (" + part.getSpecies() + ") for " + damage + " damage!");
-        tellEffectiveness(effectiveness);
-        announceIfDestroyed(target);
-        partChanged(target);
-        selectLivingPart();
-        checkEnd();
-        return damage;
-    }
-
-    // ---- The player's turn: edit the selected part ----
-
-    @Override
-    public EditResult changeVariant(String name) {
-        return edit(part -> part.setVariant(MonsterFactory.variantByName(name)));
-    }
-
-    @Override
-    public EditResult addAbility(int slot, String name) {
-        return edit(part -> part.addAbility(slot, name));
-    }
-
-    @Override
-    public EditResult changeAbility(int slot, String name) {
-        return edit(part -> part.changeAbility(slot, name));
-    }
-
-    @Override
-    public EditResult removeAbility(int slot) {
-        return edit(part -> part.removeAbility(slot));
-    }
-
-    @Override
-    public void resetWarning() {
-        editRules.resetWarning();
-    }
-
-    // ---- The Chimera's turn ----
-
-    // Start-of-turn effects of every living part, then one hit from the next part in the rotation.
-    // Returns the damage dealt to the player, or 0 if the Chimera fell to its own start-of-turn losses.
-    @Override
-    public int monsterTurn() {
-        checkTurn(false);
-        playerTurn = true;
-        for (ChimeraPart part : chimera.aliveParts()) {
-            chimera.getPart(part).startTurn();
-            announceIfDestroyed(part); // a start-of-turn loss (like Decay) can destroy it too
-            partChanged(part);
-        }
-        selectLivingPart();
-        checkEnd();
-        if (isOver()) {
-            return 0;
-        }
-        return partHit(getNextAttacker());
-    }
-
-    // ---- Retry (BR-30, BR-32) ----
-
-    @Override
-    public void retry() {
-        if (result == BattleResult.VICTORY) {
-            throw new IllegalStateException("The battle is already won");
-        }
-        startAttempt();
-        player.setHealthPoints(player.getMaxHealthPoints());
-        int refund = startingCodeBlocks - player.getCodeBlocks();
-        if (refund > 0) {
-            player.addCodeBlocks(refund);
-        }
-        result = BattleResult.ONGOING;
-        playerTurn = true;
-        for (ChimeraPart part : ChimeraPart.values()) {
-            partChanged(part);
-        }
-        events.playerChanged(player);
-    }
-
-    private void startAttempt() {
-        chimera = encounter.createChimera();
-        editRules = new EditRules(player, EncounterRule.NONE, events);
+    protected void createEnemies() {
+        chimera = getEncounter().createChimera();
         glitchedPart = null;
         selected = chimera.firstAlive();
     }
 
-    // ---- Edits ----
-
-    private interface PartEdit {
-        void apply(Monster part);
+    @Override
+    protected boolean isEnemyDefeated() {
+        return chimera.isDefeated();
     }
 
-    private EditResult edit(PartEdit change) {
-        checkTurn(true);
-        ChimeraPart target = selected;
-        Monster part = getMonster();
-        EditResult outcome = editRules.attempt(() -> change.apply(part));
-        switch (outcome) {
-            case APPLIED -> {
-                partChanged(target);
-                events.playerChanged(player);
-            }
-            case GLITCHED -> glitchPart(target);
-            case REFUSED, WARNED -> { } // free: still the player's turn
+    // Every living part, in order. A start-of-turn loss (like Decay) can destroy one.
+    @Override
+    protected void startOfTurnEffects() {
+        for (ChimeraPart part : chimera.aliveParts()) {
+            chimera.getPart(part).startTurn();
+            announceIfDestroyed(part);
+            partChanged(part);
         }
-        return outcome;
+        selectLivingPart();
     }
 
-    // BR-25: the part becomes overpowered, and it attacks next
-    private void glitchPart(ChimeraPart target) {
-        glitchedPart = target;
-        chimera.replacePart(target, new GlitchDecorator(chimera.getPart(target)));
-        playerTurn = false;
-        partChanged(target);
-        events.playerChanged(player);
-    }
-
-    // ---- Hits and the end ----
-
-    private int partHit(ChimeraPart attacker) {
-        Monster part = chimera.getPart(attacker);
-        int damage = DamageCalculator.monsterDamage(part, HIT_SCALE);
-        player.takeDamage(damage);
+    // One hit from the next part in the rotation (or the glitched part), at HIT_SCALE of its damage
+    @Override
+    protected int enemyHit() {
+        ChimeraPart attacker = getNextAttacker();
+        int damage = hitPlayer(partName(attacker), DamageCalculator.monsterDamage(chimera.getPart(attacker), HIT_SCALE));
         chimera.recordAttack(attacker);
-        events.message("The Chimera's " + attacker.getLabel() + " (" + part.getSpecies() + ") strikes you for " + damage + " damage!");
-        events.playerChanged(player);
-        checkEnd();
         return damage;
     }
 
-    private void tellEffectiveness(Effectiveness effectiveness) {
-        switch (effectiveness) {
-            case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
-            case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
-            case NEUTRAL -> { }
+    @Override
+    protected String targetName() {
+        return partName(selected);
+    }
+
+    // The selected part was hit or edited. A hit can destroy it: then the next living part is selected.
+    // (An edit can't: a variant swap leaves a living part at least 1 HP.)
+    @Override
+    protected void enemyChanged() {
+        announceIfDestroyed(selected);
+        partChanged(selected);
+        selectLivingPart();
+    }
+
+    @Override
+    protected void allEnemiesChanged() {
+        for (ChimeraPart part : ChimeraPart.values()) {
+            partChanged(part);
         }
+    }
+
+    // BR-25: the selected part becomes overpowered, and it attacks next
+    @Override
+    protected void glitchEnemy() {
+        glitchedPart = selected;
+        chimera.replacePart(selected, new GlitchDecorator(getMonster()));
+    }
+
+    // How the messages name a part, after "the": "Chimera's Head (Ghoul)"
+    private String partName(ChimeraPart part) {
+        return "Chimera's " + part.getLabel() + " (" + chimera.getPart(part).getSpecies() + ")";
     }
 
     // Only call it for a part that was alive before the hit or the loss, so it's said once
     private void announceIfDestroyed(ChimeraPart part) {
         if (!chimera.isAlive(part)) {
-            events.message("The Chimera's " + part.getLabel() + " is destroyed!");
+            getEvents().message("The Chimera's " + part.getLabel() + " is destroyed!");
         }
     }
 
     // Tells the listeners about a part, and about getMonster() too if it is the selected one
     private void partChanged(ChimeraPart part) {
-        events.partChanged(part, chimera.getPart(part));
+        getEvents().partChanged(part, chimera.getPart(part));
         if (part == selected) {
-            events.monsterChanged(chimera.getPart(part));
+            getEvents().monsterChanged(chimera.getPart(part));
         }
     }
 
@@ -315,33 +191,7 @@ public class ChimeraBattle implements Fight {
     private void selectLivingPart() {
         if (!chimera.isAlive(selected) && !chimera.isDefeated()) {
             selected = chimera.firstAlive();
-            events.monsterChanged(getMonster());
+            getEvents().monsterChanged(getMonster());
         }
-    }
-
-    private void checkTurn(boolean forPlayer) {
-        if (isOver()) {
-            throw new IllegalStateException("The battle is over");
-        }
-        if (playerTurn != forPlayer) {
-            throw new IllegalStateException(forPlayer ? "It's the Chimera's turn" : "It's the player's turn");
-        }
-    }
-
-    // BR-5: checked after every hit
-    private void checkEnd() {
-        if (isOver()) {
-            return;
-        }
-        if (chimera.isDefeated()) {
-            endBattle(BattleResult.VICTORY);
-        } else if (!player.isAlive()) {
-            endBattle(glitchedPart != null ? BattleResult.GLITCHED : BattleResult.DEFEAT);
-        }
-    }
-
-    private void endBattle(BattleResult ending) {
-        result = ending;
-        events.battleEnded(ending);
     }
 }
