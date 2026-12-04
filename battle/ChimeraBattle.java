@@ -274,7 +274,7 @@ public class ChimeraBattle implements Fight {
 
     private int partHit(ChimeraPart attacker) {
         Monster part = chimera.getPart(attacker);
-        int damage = Math.max(1, (int) Math.round(DamageCalculator.monsterDamage(part) * HIT_SCALE));
+        int damage = DamageCalculator.monsterDamage(part, HIT_SCALE);
         player.takeDamage(damage);
         chimera.recordAttack(attacker);
         events.message("The Chimera's " + attacker.getLabel() + " (" + part.getSpecies() + ") strikes you for " + damage + " damage!");

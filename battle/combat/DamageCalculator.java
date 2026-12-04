@@ -21,10 +21,11 @@ public final class DamageCalculator {
     Every number is rounded once, at the end, and is never below MIN_DAMAGE.
     It has no state, so every method is static, like Math.
 
-    Only Battle uses this class. It's public only because Battle sits in the parent package
+    Only Battle and ChimeraBattle use this class. It's public only because Battle sits in the parent package
     (Java has no "parent package only" access). Everything outside battle/ goes through Battle.
      */
     private static final int MIN_DAMAGE = 1;
+    private static final double FULL_DAMAGE = 1.0; // no scaling: a normal monster's hit
 
     private DamageCalculator() {
         // only static methods, never created
@@ -54,7 +55,12 @@ public final class DamageCalculator {
 
     // BR-10: the monster's ATK × every DamageDealtModifier
     public static int monsterDamage(Monster monster) {
-        double damage = monster.getAttackPoints();
+        return monsterDamage(monster, FULL_DAMAGE);
+    }
+
+    // BR-10 with a scale, for a boss tuned to hit softer (ChimeraBattle.HIT_SCALE)
+    public static int monsterDamage(Monster monster, double scale) {
+        double damage = monster.getAttackPoints() * scale;
         for (Ability ability : monster.getAbilities()) {
             if (ability instanceof DamageDealtModifier modifier) {
                 damage *= modifier.getDamageMultiplier();
