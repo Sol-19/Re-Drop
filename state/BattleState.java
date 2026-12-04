@@ -2,6 +2,8 @@ package state;
 
 import abilities.Ability;
 import battle.Battle;
+import battle.ChimeraBattle;
+import battle.Fight;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import battle.events.BattleListener;
@@ -16,14 +18,15 @@ import javafx.scene.layout.Pane;
 
 /*
 Summary:
-Connects the battle screen to the Battle. The screen says what the player did, the Battle
-decides what happens, and the screen shows the result.
+Connects the battle screen to the fight: a Battle, or a ChimeraBattle for the Chimera.
+The screen says what the player did, the fight decides what happens,
+and the screen shows the result.
  */
 public class BattleState implements GameState, BattleListener {
     private final BattleScreen screen = new BattleScreen();
     private final GameController game;
     private final Player player = Player.getInstance();
-    private Battle battle;
+    private Fight battle;
     private String messages = ""; // everything that happened in the latest move
     private String warningReason;  // what's wrong with the edit the player tried
 
@@ -40,7 +43,7 @@ public class BattleState implements GameState, BattleListener {
 
     // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
-        battle = new Battle(player, encounter);
+        battle = encounter.isChimera() ? new ChimeraBattle(player, encounter) : new Battle(player, encounter);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
         clearMessages();

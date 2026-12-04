@@ -94,6 +94,12 @@ public class ChimeraBattle implements Fight {
 
     // The part the attack and the edits go to. A destroyed part can't be selected.
     public void selectPart(ChimeraPart part) {
+        if (part == null) {
+            throw new IllegalArgumentException("Select a part of the Chimera");
+        }
+        if (isOver()) {
+            throw new IllegalStateException("The battle is over");
+        }
         if (!chimera.isAlive(part)) {
             throw new IllegalStateException("The " + part.getLabel() + " is already destroyed");
         }
@@ -155,9 +161,7 @@ public class ChimeraBattle implements Fight {
         playerTurn = false;
         events.message("You strike the Chimera's " + target.getLabel() + " (" + part.getSpecies() + ") for " + damage + " damage!");
         tellEffectiveness(effectiveness);
-        if (!part.isAlive()) {
-            events.message("The Chimera's " + target.getLabel() + " is destroyed!");
-        }
+        announceIfDestroyed(target);
         partChanged(target);
         selectLivingPart();
         checkEnd();
@@ -201,6 +205,7 @@ public class ChimeraBattle implements Fight {
         playerTurn = true;
         for (ChimeraPart part : chimera.aliveParts()) {
             chimera.getPart(part).startTurn();
+            announceIfDestroyed(part); // a start-of-turn loss (like Decay) can destroy it too
             partChanged(part);
         }
         selectLivingPart();
@@ -274,7 +279,7 @@ public class ChimeraBattle implements Fight {
 
     private int partHit(ChimeraPart attacker) {
         Monster part = chimera.getPart(attacker);
-        int damage = Math.max(1, (int) Math.round(DamageCalculator.monsterDamage(part) * HIT_SCALE));
+        int damage = DamageCalculator.monsterDamage(part, HIT_SCALE);
         player.takeDamage(damage);
         chimera.recordAttack(attacker);
         events.message("The Chimera's " + attacker.getLabel() + " (" + part.getSpecies() + ") strikes you for " + damage + " damage!");
@@ -288,6 +293,13 @@ public class ChimeraBattle implements Fight {
             case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
             case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
             case NEUTRAL -> { }
+        }
+    }
+
+    // Only call it for a part that was alive before the hit or the loss, so it's said once
+    private void announceIfDestroyed(ChimeraPart part) {
+        if (!chimera.isAlive(part)) {
+            events.message("The Chimera's " + part.getLabel() + " is destroyed!");
         }
     }
 

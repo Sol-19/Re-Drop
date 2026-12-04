@@ -14,7 +14,7 @@ import entities.Player;
 import items.weapons.Weapon;
 import variants.Effectiveness;
 
-public class Battle {
+public class Battle implements Fight {
     /*
     Summary:
     One fight between the player and one encounter's monster (battle-rules §1).
@@ -69,39 +69,47 @@ public class Battle {
         player.setHealthPoints(player.getMaxHealthPoints()); // BR-1: the player starts at full HP
     }
 
+    @Override
     public void addListener(BattleListener listener) {
         events.add(listener);
     }
 
     // The weapon this fight uses: the one equipped when it started
+    @Override
     public Weapon getWeapon() {
         return weapon;
     }
 
     // The monster can change on a retry, so always ask the battle for it
+    @Override
     public Monster getMonster() {
         return monster;
     }
 
     // False while E1's monster is still floating (EncounterRule.FLOATING). The menu hides Attack then.
+    @Override
     public boolean canAttack() {
         return !encounter.isAttackLocked(monster);
     }
 
     // True when the monster is out of reach and there are no Code Blocks left to change it
+    @Override
     public boolean isStuck() {
         return !canAttack() && player.getCodeBlocks() == 0;
     }
 
     // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
+    @Override
     public boolean isPlayerTurn() {
         return playerTurn;
     }
 
+    @Override
     public boolean isOver() {
         return result != BattleResult.ONGOING;
     }
 
+    @Override
     public BattleResult getResult() {
         return result;
     }
@@ -109,6 +117,7 @@ public class Battle {
     // ---- The player's turn: attack ----
 
     // Hit the monster with the fight's weapon. Returns the damage of the hit.
+    @Override
     public int playerAttack() {
         checkTurn(true);
         if (!canAttack()) {
@@ -127,23 +136,28 @@ public class Battle {
 
     // ---- The player's turn: edit (BR-20) ----
 
+    @Override
     public EditResult changeVariant(String name) {
         return edit(() -> monster.setVariant(MonsterFactory.variantByName(name)));
     }
 
+    @Override
     public EditResult addAbility(int slot, String name) {
         return edit(() -> monster.addAbility(slot, name));
     }
 
+    @Override
     public EditResult changeAbility(int slot, String name) {
         return edit(() -> monster.changeAbility(slot, name));
     }
 
+    @Override
     public EditResult removeAbility(int slot) {
         return edit(() -> monster.removeAbility(slot));
     }
 
     // For when the player backs out of a wrong edit: the next one warns again instead of glitching
+    @Override
     public void resetWarning() {
         editRules.resetWarning();
     }
@@ -152,6 +166,7 @@ public class Battle {
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
     // Returns the damage dealt to the player, or 0 if a start-of-turn loss defeated it first.
+    @Override
     public int monsterTurn() {
         checkTurn(false);
         playerTurn = true;
@@ -170,6 +185,7 @@ public class Battle {
     // a fresh monster, full HP, the Code Blocks from the battle's start, and a new warning.
     // The weapon stays: after a loss you know the enemy, so no counter-picking (BR-12).
     // A won fight can't be retried: that would give back the Code Blocks spent winning it.
+    @Override
     public void retry() {
         if (result == BattleResult.VICTORY) {
             throw new IllegalStateException("The battle is already won");

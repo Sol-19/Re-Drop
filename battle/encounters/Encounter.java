@@ -2,11 +2,11 @@ package battle.encounters;
 
 import abilities.Ability;
 import abilities.AbilityFactory;
+import entities.Chimera;
 import entities.Monster;
 import entities.MonsterFactory;
 import exceptions.InvalidEditException;
 import exceptions.InvalidMonsterException;
-import entities.Chimera;
 
 public final class Encounter { // final: the constructor calls createMonster() (see code-review R12)
     /*

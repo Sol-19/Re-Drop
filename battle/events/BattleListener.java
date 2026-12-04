@@ -1,8 +1,8 @@
 package battle.events;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
-import entities.ChimeraPart;
 
 public interface BattleListener {
     /*
