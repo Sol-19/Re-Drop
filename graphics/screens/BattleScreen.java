@@ -35,6 +35,10 @@ public class BattleScreen extends VBox {
         playerControlPanel.showMessage(text);
     }
 
+    public void setOnAttack(Runnable action) {
+        playerControlPanel.setOnAttack(action);
+    }
+
     public void setOnVariantTyped(Consumer<String> action) {
         playerControlPanel.setOnVariantTyped(action);
     }
