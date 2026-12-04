@@ -24,10 +24,6 @@ public class PlayerControlPanel extends HBox{
         terminalPanel.showMonster(monster);
     }
 
-    public void showMessage(String text) {
-        terminalPanel.showMessage(text);
-    }
-
     public void setOnAttack(Runnable action) {
         decisionsPanel.setOnAttack(action);
     }
