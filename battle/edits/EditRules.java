@@ -18,7 +18,7 @@ public final class EditRules {
     - otherwise:                applied, for 1 Code Block (BR-20)
 
     It answers with an EditResult. Battle then does what that means for the fight:
-    the monster's turn after APPLIED, an overpowered monster's turn after GLITCHED.
+    still the player's turn after APPLIED, an overpowered monster's turn after GLITCHED.
     The edit itself validates and applies itself through Monster (BR-22).
 
     One is made for each attempt at a fight, so the warning and the shake

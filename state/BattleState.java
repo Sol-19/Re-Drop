@@ -95,7 +95,7 @@ public class BattleState implements GameState, BattleListener {
         switch (change.get()) {
             case APPLIED -> {
                 onMessage(message);
-                finishTurn();
+                checkResult(); // still the player's turn, unless she's stuck now
             }
             case WARNED -> screen.askToGlitch(warningReason, () -> tryEdit(change, message)); // trying it again glitches the monster
             case GLITCHED -> {
