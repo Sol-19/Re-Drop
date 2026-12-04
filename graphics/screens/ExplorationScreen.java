@@ -110,10 +110,12 @@ public class ExplorationScreen extends StackPane {
     public void showLine(Line line) {
         dialoguePanel.showLine(line);
         dialoguePanel.setVisible(true);
+        explorationPanel.setInventoryEnabled(false);
     }
 
     public void hideDialogue() {
         dialoguePanel.setVisible(false);
+        explorationPanel.setInventoryEnabled(true);
     }
 
     public boolean isTyping() {
