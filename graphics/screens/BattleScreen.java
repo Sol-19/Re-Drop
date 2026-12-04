@@ -2,11 +2,11 @@ package graphics.screens;
 
 import entities.Monster;
 import entities.Player;
-import graphics.panels.BattleFailedPanel;
-import graphics.panels.BattlePanel;
-import graphics.panels.GlitchWarningPanel;
-import graphics.panels.OmnisPagePanel;
-import graphics.panels.PlayerControlPanel;
+import graphics.panels.battle.BattleFailedPanel;
+import graphics.panels.battle.BattlePanel;
+import graphics.panels.battle.GlitchWarningPanel;
+import graphics.panels.battle.OmnisPagePanel;
+import graphics.panels.battle.PlayerControlPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.scene.layout.Priority;

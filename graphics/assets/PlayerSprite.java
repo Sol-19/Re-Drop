@@ -37,32 +37,21 @@ public class PlayerSprite extends ImageView {
     // Stands with the weapon in her hands
     public void hold(Weapon weapon) {
         setTranslateY(0); // back up, if she was lying down
-        show(switch (weapon.getName()) {
-            case "EarthHammer" -> "hammer-idle";
-            case "WaterBow" -> "bow-idle";
-            case "WindGauntlet" -> "gauntlet-idle";
-            default -> "idle"; // there's no Dagger sprite yet
-        });
+        show(WeaponSprites.of(weapon).idle());
     }
 
     // She dashes forward, hits, then goes back. Runs onHit when the weapon lands and onFinished once she's back
     public void attack(Weapon weapon, double distance, Runnable onHit, Runnable onFinished) {
-        // The last sprite is the hit
-        String[] sprites = switch (weapon.getName()) {
-            case "EarthHammer" -> new String[] {"hammer-idle", "hammer-idle", "hammer-attack1", "hammer-attack2"};
-            case "WaterBow" -> new String[] {"bow-attack", "bow-attack", "bow-attack", "bow-attack"};
-            case "WindGauntlet" -> new String[] {"gauntlet-idle", "gauntlet-idle", "gauntlet-idle", "gauntlet-attack"};
-            default -> new String[] {"run1", "run2", "run1", "run2"}; // there's no Dagger sprite yet, so she tackles
-        };
-        double reach = weapon.getName().equals("WaterBow") ? 0 : distance; // she shoots from where she is
+        WeaponSprites sprites = WeaponSprites.of(weapon);
+        double reach = sprites.ranged() ? 0 : distance;
 
         Timeline attack = new Timeline(
-            new KeyFrame(Duration.ZERO, e -> show(sprites[0])),
-            new KeyFrame(Duration.seconds(ATTACK_STEP), e -> show(sprites[1])),
-            new KeyFrame(Duration.seconds(ATTACK_STEP * 2), e -> show(sprites[2])),
+            new KeyFrame(Duration.ZERO, e -> show(sprites.attack().get(0))),
+            new KeyFrame(Duration.seconds(ATTACK_STEP), e -> show(sprites.attack().get(1))),
+            new KeyFrame(Duration.seconds(ATTACK_STEP * 2), e -> show(sprites.attack().get(2))),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 3), e -> {
                 onHit.run();
-                show(sprites[3]);
+                show(sprites.attack().get(3));
             }, new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 5), e -> hold(weapon), new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 7), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))

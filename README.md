@@ -17,11 +17,11 @@
 ## Key Features
 
 - **Isekai Storyline**: four acts: CAS, Dungeon, Forest, and City
-- **Turn-based Combat**: edit the monster, then attack in the same turn
+- **Turn-based Combat**: attack or edit the monster, then it attacks back
 - **Encyclopedia**: contains the Book of Monsters and the Book of Items
 - **Code Editing**: change a monster’s variant and abilities
 - **Glitched Entities**: invalid edits make the monster overpowered
-- **Mana System**: edits cost mana
+- **Code Blocks**: each edit costs one
 - **Linear Maps and Cutscenes**
 - **2D Pixel Art**
 
@@ -29,60 +29,49 @@
 
 | Class | Role |
 | --- | --- |
-| `Entity` | base class for all characters |
+| `Entity` | base class for the player and the monsters |
 | `Player` | the main character |
-| `Monster` | an enemy made of a variant, abilities, and an attack |
-| `NPC` | non-combat characters |
-| `Variant` | a monster type’s element, stats, and sprite |
-| `Ability` | interface for monster abilities |
-| `AttackStrategy` | defines how a monster attacks |
-| `Item` | base class for items |
-| `Encyclopedia` | holds both books and checks edits |
-| `MonsterEntry` | a monster’s entry in the Book of Monsters |
-| `ItemEntry` | an item’s entry in the Book of Items |
-| `CodeParser` | reads and checks the player’s code |
+| `Monster` | an enemy made of a variant and abilities |
+| `Variant` | a monster type's element and stats |
+| `Ability` | a monster's buff or debuff |
+| `Weapon` | base class for the player's weapons |
 | `GlitchDecorator` | turns a monster into its glitched form |
-| `MonsterFactory` | creates monsters by type |
-| `Battle` | handles turns, mana, and restarts |
-| `GameMap` | handles explorable areas |
-| `GameState` | tracks the current screen |
-| `GameManager` | runs the main game loop |
+| `MonsterFactory` | creates monsters |
+| `AbilityFactory` | creates abilities by name |
+| `Battle` | handles turns, edits and retries |
+| `Quiz` | the questions that lock a chest |
+| `StoryProgress` | tracks how far the player is in the story |
+| `GameState` | what the game is doing: title, exploring or battle |
+| `GameController` | switches between the game states |
 
-## Planned Design Patterns
+## Design Patterns
 
 ### 1. Factory
 
 The Factory method is a creational design pattern that provides an interface for creating objects in a superclass, while also allowing subclasses to alter the type of objects created. Thus, also allowing object creation to be done in one place.
 
-In this case, the Factory method is ideal for generating the enemies in order for creation to be centralized. The game requests an enemy type and receives a fully configured object without the client knowing how the enemy’s stats and traits are assigned. With this type of design pattern, new enemies can also be added without having to modify the client’s existing code.
+`MonsterFactory` creates every monster and `AbilityFactory` creates every ability, so the rest of the game doesn't need to know how they're made.
 
-### 2. Strategy
+### 2. Observer
 
-The Strategy design pattern is a behavioral design pattern that defines a group of similar algorithms, separates them in different classes with a common interface, and allows interchangeability of those classes at runtime.
+The Observer design pattern lets an object tell other objects when something happens to it.
 
-In this case, the Strategy pattern is ideal for executing enemy actions wherein each enemy can have different attack behavior. Each attack is encapsulated in its own class, and so enemies can be assigned different attacks at run time without modifying the enemy class itself.
+`Battle` reports hits, edits and results to its listeners. The game screen and the console version both listen to the same battle.
 
 ### 3. Singleton
 
 The Singleton design pattern is a creational design pattern that ensures a class has only one instance and provides a global point of access to it.
 
-In this case, the Singleton design pattern is applied to the game manager and encyclopedia feature to ensure the whole game shares and has access to the same game state and information.
+There is only one `Player`, so every part of the game sees the same HP, Code Blocks and weapons.
 
 ### 4. Decorator
 
 The Decorator design pattern is a structural design pattern that lets you attach new behavior or state to an object by wrapping it in another object that shares the same interface, without altering the original class.
 
-In this case, the Decorator pattern is applied to the trait editing feature. Each trait is wrapped around an enemy as a decorator, allowing the player to add or change the opponent’s state and abilities without modifying the base class.
+`GlitchDecorator` wraps a monster when the player makes a wrong edit. The glitched monster has its own HP and attack, and the monster inside handles the rest.
 
 ### 5. State
 
 The State design pattern is a behavioral design pattern that lets an object change its behavior when its internal state changes, appearing as if it changed its class.
 
-In this case, the State pattern is applied to the game flow. Each condition, such as alive or dead, online or offline, active or inactive, and which battle window is open, is represented as its own state object. The game switches between these states at runtime, and each state defines what actions are allowed and how the game responds.
-
-
-ADDING THIS HERE FOR RECALL LANG
-CREATE 4 TYPES OF WEAPON 1 FOR EACH ELEMENT
-SET A WEAK TO THIS,STRONG TO THIS,AVERAGE TO THIS FOR ELEMENTS OR SMTH LIKE THAT
-ANG SKILL CAN BE CHANGE TO DEBUFFS
-EACH SPECIES WOULD HAVE 4 SKILLS AND EACH ENEMY ENCOUNTER THE SAID ENEMY WOULD HAVE 2 SKILLS
+The title, exploration and battle are each a `GameState`. Each one has its own screen and decides what the keys do.

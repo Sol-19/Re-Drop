@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.battle;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

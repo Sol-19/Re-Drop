@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.battle;
 
 import graphics.assets.CodeBlock;
 import javafx.geometry.Insets;

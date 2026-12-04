@@ -63,13 +63,25 @@ public class Player extends Entity{
         if (weapon == null) {
             throw new IllegalArgumentException("Weapon can't be null");
         }
-        // Each new EarthHammer() is a different object, so compare the classes
-        for (Weapon owned : weapons) {
-            if (owned.getClass() == weapon.getClass()) {
-                throw new IllegalArgumentException("The player already has the " + weapon);
-            }
+        if (owns(weapon)) {
+            throw new IllegalArgumentException("The player already has the " + weapon);
         }
         weapons.add(weapon);
+    }
+
+    public boolean owns(Weapon weapon) {
+        return findOwned(weapon) != null;
+    }
+
+    // The player's own copy of a weapon, or null if they don't have it.
+    // Each new EarthHammer() is a different object, so this compares the classes
+    private Weapon findOwned(Weapon weapon) {
+        for (Weapon owned : weapons) {
+            if (owned.getClass() == weapon.getClass()) {
+                return owned;
+            }
+        }
+        return null;
     }
 
     public Weapon getEquippedWeapon() {
@@ -81,13 +93,10 @@ public class Player extends Entity{
         if (weapon == null) {
             throw new IllegalArgumentException("Weapon can't be null");
         }
-        for (Weapon owned : weapons) {
-            if (owned.getClass() == weapon.getClass()) {
-                equippedWeapon = owned;
-                return;
-            }
+        if (!owns(weapon)) {
+            throw new IllegalArgumentException("The player doesn't have the " + weapon);
         }
-        throw new IllegalArgumentException("The player doesn't have the " + weapon);
+        equippedWeapon = findOwned(weapon);
     }
 
     @Override

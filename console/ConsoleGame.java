@@ -16,6 +16,7 @@ import items.weapons.EarthHammer;
 import items.weapons.WaterBow;
 import items.weapons.Weapon;
 import items.weapons.WindGauntlet;
+import rewards.Reward;
 import variants.Element;
 import variants.Variant;
 import java.util.ArrayList;
@@ -36,11 +37,11 @@ public class ConsoleGame {
      */
     private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before E1
     private static final List<Encounter> FIGHTS = Encounters.ACTS_1_AND_2;
-    private static final Chest[] CHESTS = {         // opened after each fight (battle-rules §9)
-        new Chest(new EarthHammer(), 3),
-        new Chest(new WaterBow(), 2),
-        new Chest(new WindGauntlet(), 3),
-        new Chest(null, 3)                          // E4's chest: Code Blocks only ("MALAS!")
+    private static final Reward[] REWARDS = {       // given after each fight (battle-rules §9)
+        new Reward(new EarthHammer(), 3),
+        new Reward(new WaterBow(), 2),
+        new Reward(new WindGauntlet(), 3),
+        new Reward(null, 3)                         // E4's chest: Code Blocks only ("MALAS!")
     };
 
     private final Scanner input;
@@ -60,7 +61,7 @@ public class ConsoleGame {
             int start = askNumber("Start at which fight? (1-" + FIGHTS.size() + ")", 1, FIGHTS.size());
             player.addCodeBlocks(OMNIS_CODE_BLOCKS);
             for (int i = 0; i < start - 1; i++) {
-                openChest(CHESTS[i]); // skipping ahead still gives the earlier rewards
+                openChest(REWARDS[i]); // skipping ahead still gives the earlier rewards
             }
             for (int i = start - 1; i < FIGHTS.size(); i++) {
                 chooseWeapon();
@@ -68,7 +69,7 @@ public class ConsoleGame {
                     System.out.println("You quit. Thanks for playing!");
                     return;
                 }
-                openChest(CHESTS[i]);
+                openChest(REWARDS[i]);
             }
             System.out.println("To be continued... (Act 3)");
         } catch (NoSuchElementException e) {
@@ -242,20 +243,15 @@ public class ConsoleGame {
                             + " starts weak to the " + weapon + " (breaks BR-11's design rule)");
                 }
             }
-            if (CHESTS[i].weapon != null) {
-                owned.add(CHESTS[i].weapon);
+            if (REWARDS[i].weapon() != null) {
+                owned.add(REWARDS[i].weapon());
             }
         }
     }
 
-    private void openChest(Chest chest) {
-        StringBuilder found = new StringBuilder("You open a chest:");
-        if (chest.weapon != null) {
-            player.addWeapon(chest.weapon);
-            found.append(" ").append(chest.weapon).append(" +");
-        }
-        player.addCodeBlocks(chest.codeBlocks);
-        System.out.println(found.append(" ").append(chest.codeBlocks).append(" Code Blocks"));
+    // The console version has no quizzes, so the chest gives its reward right away
+    private void openChest(Reward reward) {
+        System.out.println("You open a chest: " + reward.giveTo(player));
     }
 
     // ---- Reading input (asks again until the answer makes sense) ----
@@ -294,14 +290,4 @@ public class ConsoleGame {
         }
     }
 
-    // A chest's reward: a weapon (or none) and some Code Blocks
-    private static final class Chest {
-        private final Weapon weapon;
-        private final int codeBlocks;
-
-        private Chest(Weapon weapon, int codeBlocks) {
-            this.weapon = weapon;
-            this.codeBlocks = codeBlocks;
-        }
-    }
 }

@@ -4,13 +4,10 @@ import controller.GameController;
 import entities.Player;
 import graphics.screens.ExplorationScreen;
 import items.weapons.Weapon;
-import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
-import story.Act0;
-import story.Act1;
-import story.StoryScene;
+import story.StoryProgress;
 import story.StoryStep;
 
 /*
@@ -21,12 +18,9 @@ I opens and closes the inventory, and Esc closes it.
 public class ExplorationState implements GameState {
     private static final double STEP = 0.004; // how far the player walks each frame, as part of the screen's width
     private static final double FARTHEST_X = 0.965; // the player can't walk past this, so she stays on the screen
-    private static final List<StoryScene> SCENES = List.of(Act0.CAS, Act0.DUNGEON, Act1.SLIME_ROOM, Act1.WOLF_ROOM);
 
     private final ExplorationScreen screen = new ExplorationScreen();
-    private int sceneIndex = 0;
-    private int stepIndex = 0; // the story step the player is heading to, or is in
-    private int lineIndex = 0;
+    private final StoryProgress story = new StoryProgress();
     private double playerX; // the player's left side, as part of the screen's width
     private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
@@ -41,7 +35,7 @@ public class ExplorationState implements GameState {
 
     public ExplorationState() {
         screen.setOnWeaponChosen(this::equip);
-        showScene(SCENES.get(sceneIndex));
+        showScene();
         startStep();
     }
 
@@ -125,35 +119,32 @@ public class ExplorationState implements GameState {
         }
     }
 
-    private void showScene(StoryScene scene) {
-        playerX = scene.startX();
-        screen.showScene(scene);
+    private void showScene() {
+        playerX = story.getScene().startX();
+        screen.showScene(story.getScene());
     }
 
     // Shows what's ahead in the story
     private void startStep() {
-        List<StoryStep> steps = SCENES.get(sceneIndex).steps();
-        if (stepIndex == steps.size()) {
+        StoryStep step = story.getStep();
+        if (step == null) {
             screen.showAhead("", 0);
             return;
         }
-        StoryStep step = steps.get(stepIndex);
         screen.showAhead(step.sprite(), step.x());
         checkStory();
     }
 
     // Starts the dialogue once the player reaches the next step
     private void checkStory() {
-        List<StoryStep> steps = SCENES.get(sceneIndex).steps();
-        if (stepIndex == steps.size() || playerX < steps.get(stepIndex).x()) {
+        StoryStep step = story.getStep();
+        if (step == null || playerX < step.x()) {
             return; // nothing left, or not there yet
         }
-        StoryStep step = steps.get(stepIndex);
         if (step.lines().isEmpty()) {
             finishStep();
         } else {
-            lineIndex = 0;
-            screen.showLine(step.lines().get(lineIndex));
+            screen.showLine(story.getLine());
         }
     }
 
@@ -167,10 +158,10 @@ public class ExplorationState implements GameState {
     }
 
     private void nextLine(GameController game) {
-        StoryStep step = SCENES.get(sceneIndex).steps().get(stepIndex);
-        lineIndex++;
-        if (lineIndex < step.lines().size()) {
-            screen.showLine(step.lines().get(lineIndex));
+        StoryStep step = story.getStep();
+        story.nextLine();
+        if (story.getLine() != null) {
+            screen.showLine(story.getLine());
             return;
         }
         screen.hideDialogue();
@@ -184,9 +175,8 @@ public class ExplorationState implements GameState {
 
     // Goes to the next step, or fades to the next scene after the last step
     private void finishStep() {
-        stepIndex++;
-        boolean sceneDone = stepIndex == SCENES.get(sceneIndex).steps().size();
-        if (sceneDone && sceneIndex < SCENES.size() - 1) {
+        story.nextStep();
+        if (story.getStep() == null && story.hasNextScene()) {
             screen.fade(this::startNextScene);
         } else {
             startStep();
@@ -194,11 +184,9 @@ public class ExplorationState implements GameState {
     }
 
     private void startNextScene() {
-        sceneIndex++;
-        stepIndex = 0;
-        StoryScene scene = SCENES.get(sceneIndex);
-        showScene(scene);
-        if (scene.startsLyingDown()) {
+        story.nextScene();
+        showScene();
+        if (story.getScene().startsLyingDown()) {
             gettingUp = true;
             screen.getUp(() -> {
                 gettingUp = false;

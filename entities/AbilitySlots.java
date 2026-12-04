@@ -76,17 +76,6 @@ class AbilitySlots {
         abilities[filledIndex(slot)] = null;
     }
 
-    // Lists every slot, e.g. "1. Fortify" or "2. [Empty]"
-    @Override
-    public String toString() {
-        StringBuilder text = new StringBuilder("Slots:");
-        for (int i = 0; i < abilities.length; i++) {
-            String name = abilities[i] == null ? "[Empty]" : abilities[i].getName();
-            text.append("\n  ").append(i + 1).append(". ").append(name);
-        }
-        return text.toString();
-    }
-
     // Turns a slot number into an array index
     private int toIndex(int slot) {
         if (slot < 1 || slot > abilities.length) {

@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.battle;
 
 import abilities.Ability;
 import entities.Monster;

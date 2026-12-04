@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.exploration;
 
 import entities.Player;
 import graphics.assets.PlayerSprite;
@@ -136,11 +136,12 @@ public class ExplorationPanel extends StackPane {
         addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
         addSprite(scene.exit(), 0.92, 0.045, 0.25);
         switch (aheadSprite) {
+            case "" -> { } // nothing ahead
             case "AIR SLIME" -> addBox(aheadSprite, aheadX, 0.58, 0.06, 0.08); // floats out of reach
             case "GREAT WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
             case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
-            default -> { }
+            default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
 
         // Added last so they're in front of everything
