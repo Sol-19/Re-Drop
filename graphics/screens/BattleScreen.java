@@ -4,6 +4,7 @@ import entities.Monster;
 import entities.Player;
 import graphics.panels.BattlePanel;
 import graphics.panels.PlayerControlPanel;
+import java.util.function.Consumer;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -27,7 +28,15 @@ public class BattleScreen extends VBox {
 
     public void showFighters(Player player, Monster monster) {
         battlePanel.showFighters(player, monster);
-        playerControlPanel.showMonster(monster);
+        playerControlPanel.showFighters(player, monster);
+    }
+
+    public void showMessage(String text) {
+        playerControlPanel.showMessage(text);
+    }
+
+    public void setOnVariantTyped(Consumer<String> action) {
+        playerControlPanel.setOnVariantTyped(action);
     }
 
     public void setOnSkip(Runnable action) {

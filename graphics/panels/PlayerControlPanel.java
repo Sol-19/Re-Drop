@@ -1,6 +1,8 @@
 package graphics.panels;
 
 import entities.Monster;
+import entities.Player;
+import java.util.function.Consumer;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
@@ -16,7 +18,16 @@ public class PlayerControlPanel extends HBox{
         getChildren().addAll(decisionsPanel,terminalPanel,omnisPanel);
     }
 
-    public void showMonster(Monster monster) {
+    public void showFighters(Player player, Monster monster) {
+        decisionsPanel.showCodeBlocks(player.getCodeBlocks());
         terminalPanel.showMonster(monster);
+    }
+
+    public void showMessage(String text) {
+        terminalPanel.showMessage(text);
+    }
+
+    public void setOnVariantTyped(Consumer<String> action) {
+        terminalPanel.setOnVariantTyped(action);
     }
 }
