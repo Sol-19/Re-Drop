@@ -6,8 +6,8 @@ import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -29,11 +29,10 @@ public class ExplorationPanel extends StackPane {
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
     private final Label stats = new Label();
-    private final HBox weapons = new HBox(5);
+    private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
     private final Label background = new Label();
 
-    private Consumer<Weapon> onWeaponChosen;
     private StoryScene scene;
     private double playerX; // the MC's left side, as part of the screen's width
     private String aheadSprite = "";
@@ -41,34 +40,41 @@ public class ExplorationPanel extends StackPane {
 
     public ExplorationPanel() {
         getChildren().add(world);
-        HBox inventory = new HBox(15, stats, weapons);
-        inventory.setAlignment(Pos.CENTER_LEFT);
-        addBorderedBox(inventory, Pos.TOP_LEFT, 12);
+        Button inventoryButton = new Button("Inventory (I)");
+        inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
+        inventoryButton.setOnAction(e -> toggleInventory());
+        HBox playerBox = new HBox(15, stats, inventoryButton);
+        playerBox.setAlignment(Pos.CENTER_LEFT);
+        addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
         addBorderedBox(background, Pos.TOP_CENTER, 50);
+
+        inventory.setVisible(false);
+        getChildren().add(inventory); // added last so it's in front of everything
 
         // Redraw when the window changes size
         widthProperty().addListener(e -> drawWorld());
         heightProperty().addListener(e -> drawWorld());
     }
 
-    // The action gets the weapon the player clicked
     public void setOnWeaponChosen(Consumer<Weapon> action) {
-        onWeaponChosen = action;
+        inventory.setOnWeaponChosen(action);
     }
 
-    // Shows the player's HP, Code Blocks and weapons. The equipped weapon is highlighted
+    // Opens the inventory, or closes it if it's open
+    public void toggleInventory() {
+        inventory.setVisible(!inventory.isVisible());
+    }
+
+    public boolean isInventoryOpen() {
+        return inventory.isVisible();
+    }
+
+    // Shows the player's HP, Code Blocks and weapons
     public void showPlayer(Player player) {
         stats.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints()
                 + "    Code Blocks: " + player.getCodeBlocks());
-        weapons.getChildren().clear();
-        for (Weapon weapon : player.getWeapons()) {
-            ToggleButton button = new ToggleButton(weapon.toString());
-            button.setSelected(weapon == player.getEquippedWeapon());
-            button.setFocusTraversable(false); // the keyboard is for walking and dialogue
-            button.setOnAction(e -> onWeaponChosen.accept(weapon));
-            weapons.getChildren().add(button);
-        }
+        inventory.showWeapons(player);
     }
 
     public void showScene(StoryScene newScene) {
