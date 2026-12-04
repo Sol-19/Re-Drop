@@ -19,7 +19,6 @@ A glitched monster flickers in black and purple.
 public class MonsterSprite extends ImageView {
     private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
     private static final double SLIME_GAP = 0.4; // the empty space in front of a slime, as part of its sprite's height
-    private static final int GLITCH_SPEED = 3; // how many times faster a glitched monster moves
     private static final int SHAKES = 8; // even, so it ends where it started
 
     private Image[] frames;
@@ -50,7 +49,6 @@ public class MonsterSprite extends ImageView {
         }
         gap = variant.getSpecies() == Species.SLIME ? SLIME_GAP : 0;
         setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
-        idle.setRate(glitched ? GLITCH_SPEED : 1);
         nextFrame();
         idle.play();
     }
