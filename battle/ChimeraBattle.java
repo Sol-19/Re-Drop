@@ -155,9 +155,7 @@ public class ChimeraBattle implements Fight {
         playerTurn = false;
         events.message("You strike the Chimera's " + target.getLabel() + " (" + part.getSpecies() + ") for " + damage + " damage!");
         tellEffectiveness(effectiveness);
-        if (!part.isAlive()) {
-            events.message("The Chimera's " + target.getLabel() + " is destroyed!");
-        }
+        announceIfDestroyed(target);
         partChanged(target);
         selectLivingPart();
         checkEnd();
@@ -201,6 +199,7 @@ public class ChimeraBattle implements Fight {
         playerTurn = true;
         for (ChimeraPart part : chimera.aliveParts()) {
             chimera.getPart(part).startTurn();
+            announceIfDestroyed(part); // a start-of-turn loss (like Decay) can destroy it too
             partChanged(part);
         }
         selectLivingPart();
@@ -288,6 +287,13 @@ public class ChimeraBattle implements Fight {
             case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
             case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
             case NEUTRAL -> { }
+        }
+    }
+
+    // Only call it for a part that was alive before the hit or the loss, so it's said once
+    private void announceIfDestroyed(ChimeraPart part) {
+        if (!chimera.isAlive(part)) {
+            events.message("The Chimera's " + part.getLabel() + " is destroyed!");
         }
     }
 
