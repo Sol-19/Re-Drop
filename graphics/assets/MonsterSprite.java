@@ -14,16 +14,19 @@ import variants.Variant;
 /*
 Summary:
 A monster's picture, with its idle, hit and attack animations. It always faces left, toward the player.
+A glitched monster flickers in black and purple.
  */
 public class MonsterSprite extends ImageView {
     private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
     private static final double SLIME_GAP = 0.4; // the empty space in front of a slime, as part of its sprite's height
+    private static final int GLITCH_SPEED = 3; // how many times faster a glitched monster moves
     private static final int SHAKES = 8; // even, so it ends where it started
 
     private Image[] frames;
     private Image hurt;
     private Image attacking;
     private double gap; // the empty space in front of this monster
+    private boolean glitched;
     private int current = 0;
     private final Timeline idle = new Timeline(new KeyFrame(FRAME_TIME, e -> nextFrame()));
 
@@ -32,7 +35,8 @@ public class MonsterSprite extends ImageView {
         idle.setCycleCount(Animation.INDEFINITE);
     }
 
-    public void show(Variant variant) {
+    public void show(Variant variant, boolean glitched) {
+        this.glitched = glitched;
         // The sprite folders are named after the species and variant, like Wolf/GaleWolf
         String folder = "monsters/" + variant.getSpecies() + "/" + variant.getName();
         hurt = Sprites.load(folder + "/hit");
@@ -46,6 +50,7 @@ public class MonsterSprite extends ImageView {
         }
         gap = variant.getSpecies() == Species.SLIME ? SLIME_GAP : 0;
         setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
+        idle.setRate(glitched ? GLITCH_SPEED : 1);
         nextFrame();
         idle.play();
     }
@@ -77,7 +82,7 @@ public class MonsterSprite extends ImageView {
             new KeyFrame(Duration.seconds(1.5), e -> {
                 onHit.run();
                 idle.stop();
-                setImage(attacking);
+                showFrame(attacking);
             }, new KeyValue(translateXProperty(), -distance)),
             new KeyFrame(Duration.seconds(1.9), e -> {
                 nextFrame();
@@ -90,6 +95,10 @@ public class MonsterSprite extends ImageView {
 
     private void nextFrame() {
         current = (current + 1) % frames.length;
-        setImage(frames[current]);
+        showFrame(frames[current]);
+    }
+
+    private void showFrame(Image frame) {
+        setImage(glitched ? GlitchEffect.apply(frame) : frame);
     }
 }
