@@ -47,6 +47,7 @@ public class ExplorationPanel extends StackPane {
 
     public ExplorationPanel() {
         getChildren().add(world);
+        world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         inventoryButton.setOnAction(e -> toggleInventory());
         playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar), codeBlocksLabel, inventoryButton);
