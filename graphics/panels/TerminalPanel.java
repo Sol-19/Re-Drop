@@ -7,7 +7,6 @@ import javafx.geometry.Insets;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -19,9 +18,8 @@ The underlined parts are the ones the player can edit. Dropping a Code Block on 
 turns it into a text box for the new name.
  */
 public class TerminalPanel extends TextFlow {
-    private static final Font CODE_FONT = Font.font("Monospaced", 16);
+    private static final Font CODE_FONT = Font.font("Monospaced", 22);
 
-    private final Text message = new Text(); // what just happened, below the code
     private Consumer<String> onVariantTyped;
 
     public TerminalPanel() {
@@ -30,18 +28,11 @@ public class TerminalPanel extends TextFlow {
         // The row decides its size, so long code never squeezes the other panels
         setMinHeight(0);
         setPrefSize(0, 0);
-
-        message.setFont(CODE_FONT);
-        message.setFill(Color.FIREBRICK);
     }
 
     // The action gets the name the player typed
     public void setOnVariantTyped(Consumer<String> action) {
         onVariantTyped = action;
-    }
-
-    public void showMessage(String text) {
-        message.setText("\n\n" + text);
     }
 
     // Call this again whenever the monster's variant or abilities change
@@ -56,7 +47,6 @@ public class TerminalPanel extends TextFlow {
             addAbilities(monster);
         }
         addCode(" {\n\n    // inherited from " + variant + ":\n    // element = " + monster.getElement() + "\n}");
-        getChildren().add(message);
     }
 
     private void acceptCodeBlock(Text variant) {

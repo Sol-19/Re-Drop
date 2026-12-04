@@ -1,5 +1,6 @@
-package controller;
+package state;
 
+import controller.GameController;
 import entities.Player;
 import graphics.screens.ExplorationScreen;
 import items.weapons.Weapon;
@@ -18,12 +19,12 @@ Walking through the story. Holding Left/Right or A/D walks, and Z, Space or Ente
 I opens and closes the inventory, and Esc closes it.
  */
 public class ExplorationState implements GameState {
-    private static final double STEP = 0.004; // how far the MC walks each frame, as part of the screen's width
+    private static final double STEP = 0.004; // how far the player walks each frame, as part of the screen's width
     private static final List<StoryScene> SCENES = List.of(Act0.CAS, Act0.DUNGEON, Act1.SLIME_ROOM, Act1.WOLF_ROOM);
 
     private final ExplorationScreen screen = new ExplorationScreen();
     private int sceneIndex = 0;
-    private int stepIndex = 0; // the story step the MC is heading to, or is in
+    private int stepIndex = 0; // the story step the player is heading to, or is in
     private int lineIndex = 0;
     private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
@@ -60,7 +61,7 @@ public class ExplorationState implements GameState {
     @Override
     public void handleKey(KeyCode key, GameController game) {
         if (directionOf(key) != 0) {
-            direction = directionOf(key); // remembered even when the MC can't walk yet
+            direction = directionOf(key); // remembered even when the player can't walk yet
             walkTimer.start();
             return;
         }
@@ -81,7 +82,7 @@ public class ExplorationState implements GameState {
 
     @Override
     public void handleKeyRelease(KeyCode key) {
-        // Letting go of the other direction's key shouldn't stop the MC
+        // Letting go of the other direction's key shouldn't stop the player
         if (direction != 0 && directionOf(key) == direction) {
             stopWalking();
         }
@@ -103,7 +104,7 @@ public class ExplorationState implements GameState {
         }
         if (!canWalk()) {
             stand();
-            return; // the MC walks again after this if the key is still held
+            return; // the player walks again after this if the key is still held
         }
         screen.movePlayer(direction * STEP);
         checkStory();
@@ -133,7 +134,7 @@ public class ExplorationState implements GameState {
         checkStory();
     }
 
-    // Starts the dialogue once the MC reaches the next step
+    // Starts the dialogue once the player reaches the next step
     private void checkStory() {
         List<StoryStep> steps = SCENES.get(sceneIndex).steps();
         if (stepIndex == steps.size() || screen.getPlayerX() < steps.get(stepIndex).x()) {
@@ -150,8 +151,8 @@ public class ExplorationState implements GameState {
 
     // The first press shows the whole line, the second one goes to the next line
     private void skipDialogue(GameController game) {
-        if (screen.isTyping()) {
-            screen.finishTyping();
+        if (screen.isStreaming()) {
+            screen.finishStreaming();
         } else {
             nextLine(game);
         }

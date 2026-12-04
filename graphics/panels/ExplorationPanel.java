@@ -19,7 +19,7 @@ import story.StoryScene;
 
 /*
 Summary:
-The side-view level. Everything except the MC is a placeholder until the sprites are ready.
+The side-view level. Everything except the player is a placeholder until the sprites are ready.
  */
 public class ExplorationPanel extends StackPane {
     private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
@@ -41,7 +41,7 @@ public class ExplorationPanel extends StackPane {
     private final Label background = new Label();
 
     private StoryScene scene;
-    private double playerX; // the MC's left side, as part of the screen's width
+    private double playerX; // the player's left side, as part of the screen's width
     private String aheadSprite = "";
     private double aheadX;
 
@@ -68,7 +68,7 @@ public class ExplorationPanel extends StackPane {
         inventory.setOnWeaponChosen(action);
     }
 
-    // Opens the inventory, or closes it if it's open. Does nothing if it's turned off or the MC doesn't have one yet
+    // Opens the inventory, or closes it if it's open. Does nothing if it's turned off or the player doesn't have one yet
     public void toggleInventory() {
         if (playerBox.isVisible() && !inventoryButton.isDisabled()) {
             inventory.setVisible(!inventory.isVisible());
@@ -134,7 +134,7 @@ public class ExplorationPanel extends StackPane {
         return playerX;
     }
 
-    // Shows a monster or chest a little past x, so the MC stops in front of it. "" shows nothing
+    // Shows a monster or chest a little past x, so the player stops in front of it. "" shows nothing
     public void showAhead(String sprite, double x) {
         aheadSprite = sprite;
         aheadX = x + 0.1;
@@ -169,7 +169,7 @@ public class ExplorationPanel extends StackPane {
         placePlayer();
     }
 
-    // Moves the MC, and Omnis with them, without redrawing the rest of the world
+    // Moves the player, and Omnis with them, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();

@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
 
 /*
 Summary:
-The player's weapons, each shown as the MC holding it. Clicking one equips it for the next battle.
+The player's weapons, each shown as the player holding it. Clicking one equips it for the next battle.
  */
 public class InventoryPanel extends VBox {
     private static final int PICTURE_HEIGHT = 120;

@@ -20,8 +20,6 @@ public class Monster extends Entity {
     Abilities never appear here by name. The only ability rule Monster runs itself is
     startTurn: it adds up every TurnStartEffect (BR-7).
      */
-    private static final int GLITCHED_STAT = 999; // BR-25: HP and ATK of a glitched monster
-
     private Variant variant;
     private final AbilitySlots abilities;
 
@@ -98,17 +96,6 @@ public class Monster extends Entity {
         this.variant = variant;
         setMaxHealthPoints(variant.getBaseHp()); // keeps the HP percentage (BR-26)
         this.setAttackPoints(variant.getBaseAttack());
-    }
-
-    /*
-    The second wrong edit in a battle (BR-25): the monster glitches and becomes overpowered.
-    The one place where stored stats break the "base values only" rule (R4):
-    the battle ends right after, and a retry builds a new monster.
-     */
-    public void glitch() {
-        setMaxHealthPoints(GLITCHED_STAT);
-        setHealthPoints(GLITCHED_STAT);
-        setAttackPoints(GLITCHED_STAT);
     }
 
     /*
