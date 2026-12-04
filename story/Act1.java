@@ -33,7 +33,7 @@ public class Act1 {
             new Line("Omnis", "Figure it out... this is what you get for being so disrespectful"),
             new Line("Player", "What? Hey!!!"))),
 
-        new StoryStep(SLIME, "CHEST", null, List.of(
+        new StoryStep(SLIME, "CHEST", null, Chests.SLIME, List.of(
             new Line("Player", "YESS! Napatay ko s'ya! Kita mo ba 'yon, you old book!"),
             new Line("Omnis", "Seems like you haven't learned your lesson yet. Whatever, take a look at the chest that the slime dropped, it should help you with your journey."),
             new Line("Player", "Whatever... What?! A quiz... Ugh, I hate this..."),
@@ -55,7 +55,7 @@ public class Act1 {
             new Line("Omnis", "Turning it into a tidal wolf would make it weak to earth elements..."),
             new Line("Player", "Making the earth hammer I got, perfect for this match!"))),
 
-        new StoryStep(WOLF, "CHEST", null, List.of(
+        new StoryStep(WOLF, "CHEST", null, Chests.WOLF, List.of(
             new Line("Player", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
             new Line("Player", "Great... another quiz... a water bow and some codeblocks..."),
             new Line("Omnis", "If you're done let's get out of here.")))
