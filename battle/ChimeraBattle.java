@@ -1,14 +1,12 @@
 package battle;
 
 import battle.combat.DamageCalculator;
-import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import battle.events.BattleResult;
 import entities.Chimera;
 import entities.ChimeraPart;
 import entities.GlitchDecorator;
 import entities.Monster;
-import entities.MonsterFactory;
 import entities.Player;
 import variants.Effectiveness;
 
@@ -131,28 +129,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return damage;
     }
 
-    // ---- The player's turn: edit the selected part ----
-
-    @Override
-    public EditResult changeVariant(String name) {
-        return edit(part -> part.setVariant(MonsterFactory.variantByName(name)));
-    }
-
-    @Override
-    public EditResult addAbility(int slot, String name) {
-        return edit(part -> part.addAbility(slot, name));
-    }
-
-    @Override
-    public EditResult changeAbility(int slot, String name) {
-        return edit(part -> part.changeAbility(slot, name));
-    }
-
-    @Override
-    public EditResult removeAbility(int slot) {
-        return edit(part -> part.removeAbility(slot));
-    }
-
     // ---- The Chimera's turn ----
 
     // Start-of-turn effects of every living part, then one hit from the next part in the rotation.
@@ -207,36 +183,20 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return chimera.isDefeated();
     }
 
-    // ---- Edits ----
-
-    private interface PartEdit {
-        void apply(Monster part);
+    // The selected part was hit or edited. A hit can destroy it: then the next living part is selected.
+    // (An edit can't: a variant swap leaves a living part at least 1 HP.)
+    @Override
+    protected void enemyChanged() {
+        announceIfDestroyed(selected);
+        partChanged(selected);
+        selectLivingPart();
     }
 
-    private EditResult edit(PartEdit change) {
-        checkTurn(true);
-        ChimeraPart target = selected;
-        Monster part = getMonster();
-        EditResult outcome = getEditRules().attempt(() -> change.apply(part));
-        switch (outcome) {
-            case APPLIED -> {
-                partChanged(target);
-                getEvents().playerChanged(getPlayer());
-            }
-            case GLITCHED -> glitchPart(target);
-            case REFUSED, WARNED -> { } // free: still the player's turn
-        }
-        return outcome;
-    }
-
-    // BR-25: the part becomes overpowered, and it attacks next
-    private void glitchPart(ChimeraPart target) {
-        setGlitched(true);
-        glitchedPart = target;
-        chimera.replacePart(target, new GlitchDecorator(chimera.getPart(target)));
-        setPlayerTurn(false);
-        partChanged(target);
-        getEvents().playerChanged(getPlayer());
+    // BR-25: the selected part becomes overpowered, and it attacks next
+    @Override
+    protected void glitchEnemy() {
+        glitchedPart = selected;
+        chimera.replacePart(selected, new GlitchDecorator(getMonster()));
     }
 
     // ---- Hits ----

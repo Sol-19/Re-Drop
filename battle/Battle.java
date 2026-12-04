@@ -6,7 +6,6 @@ import battle.encounters.Encounter;
 import battle.events.BattleResult;
 import entities.GlitchDecorator;
 import entities.Monster;
-import entities.MonsterFactory;
 import entities.Player;
 import variants.Effectiveness;
 
@@ -87,28 +86,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return damage;
     }
 
-    // ---- The player's turn: edit (BR-20) ----
-
-    @Override
-    public EditResult changeVariant(String name) {
-        return edit(() -> monster.setVariant(MonsterFactory.variantByName(name)));
-    }
-
-    @Override
-    public EditResult addAbility(int slot, String name) {
-        return edit(() -> monster.addAbility(slot, name));
-    }
-
-    @Override
-    public EditResult changeAbility(int slot, String name) {
-        return edit(() -> monster.changeAbility(slot, name));
-    }
-
-    @Override
-    public EditResult removeAbility(int slot) {
-        return edit(() -> monster.removeAbility(slot));
-    }
-
     // ---- The monster's turn ----
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
@@ -159,33 +136,15 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return !monster.isAlive();
     }
 
-    // ---- What an edit means for the fight ----
-
-    // BR-22: one flow for every kind of edit. EditRules judges and applies it,
-    // then the fight carries on from its answer.
-    private EditResult edit(Runnable change) {
-        checkTurn(true);
-        EditResult outcome = getEditRules().attempt(change);
-        switch (outcome) {
-            case APPLIED -> afterEdit();
-            case GLITCHED -> glitchMonster();
-            case REFUSED, WARNED -> { } // free: still the player's turn
-        }
-        return outcome;
-    }
-
-    // Tells the listeners what the edit changed. Only a glitch ends the player's turn
-    private void afterEdit() {
+    @Override
+    protected void enemyChanged() {
         getEvents().monsterChanged(monster);
-        getEvents().playerChanged(getPlayer());
     }
 
-    // BR-25: the monster becomes overpowered, so its hit on the next monsterTurn() loses the battle
-    private void glitchMonster() {
-        setGlitched(true);
+    // BR-25: its next hit loses the battle
+    @Override
+    protected void glitchEnemy() {
         monster = new GlitchDecorator(monster);
-        setPlayerTurn(false);
-        afterEdit();
     }
 
     // ---- Hits ----

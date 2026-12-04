@@ -7,8 +7,10 @@ import battle.events.BattleEvents;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
 import entities.Monster;
+import entities.MonsterFactory;
 import entities.Player;
 import items.weapons.Weapon;
+import java.util.function.Consumer;
 import variants.Effectiveness;
 
 /*
@@ -70,13 +72,23 @@ public abstract class Fight {
 
     public abstract int playerAttack();
 
-    public abstract EditResult changeVariant(String name);
+    // ---- The player's turn: edit getMonster() (BR-20) ----
 
-    public abstract EditResult addAbility(int slot, String name);
+    public final EditResult changeVariant(String name) {
+        return edit(monster -> monster.setVariant(MonsterFactory.variantByName(name)));
+    }
 
-    public abstract EditResult changeAbility(int slot, String name);
+    public final EditResult addAbility(int slot, String name) {
+        return edit(monster -> monster.addAbility(slot, name));
+    }
 
-    public abstract EditResult removeAbility(int slot);
+    public final EditResult changeAbility(int slot, String name) {
+        return edit(monster -> monster.changeAbility(slot, name));
+    }
+
+    public final EditResult removeAbility(int slot) {
+        return edit(monster -> monster.removeAbility(slot));
+    }
 
     // For when the player backs out of a wrong edit: the next one warns again instead of glitching
     public void resetWarning() {
@@ -101,10 +113,6 @@ public abstract class Fight {
         return events;
     }
 
-    protected EditRules getEditRules() {
-        return editRules;
-    }
-
     protected int getStartingCodeBlocks() {
         return startingCodeBlocks;
     }
@@ -115,10 +123,6 @@ public abstract class Fight {
 
     protected void setResult(BattleResult result) {
         this.result = result;
-    }
-
-    protected void setGlitched(boolean glitched) {
-        this.glitched = glitched;
     }
 
     // A fresh attempt: new enemies, new edit rules (the warning, the shake) and a full-HP player (BR-1, BR-31).
@@ -136,6 +140,42 @@ public abstract class Fight {
 
     // True when every enemy is at 0 HP
     protected abstract boolean isEnemyDefeated();
+
+    // Tells the listeners that the enemy the player just hit or edited changed
+    protected abstract void enemyChanged();
+
+    // BR-25: makes the enemy the player was editing overpowered (a GlitchDecorator)
+    protected abstract void glitchEnemy();
+
+    // ---- What an edit means for the fight ----
+
+    // BR-22: one flow for every kind of edit. EditRules judges and applies it to getMonster()
+    // (the selected part in a ChimeraBattle), then the fight carries on from its answer.
+    private EditResult edit(Consumer<Monster> change) {
+        checkTurn(true);
+        Monster target = getMonster();
+        EditResult outcome = editRules.attempt(() -> change.accept(target));
+        switch (outcome) {
+            case APPLIED -> afterEdit();
+            case GLITCHED -> glitch();
+            case REFUSED, WARNED -> { } // free: still the player's turn
+        }
+        return outcome;
+    }
+
+    // Tells the listeners what the edit changed. Only a glitch ends the player's turn
+    private void afterEdit() {
+        enemyChanged();
+        events.playerChanged(player);
+    }
+
+    // BR-25: the enemy becomes overpowered, so its hit on the next monsterTurn() loses the battle
+    private void glitch() {
+        glitched = true;
+        glitchEnemy();
+        playerTurn = false;
+        afterEdit();
+    }
 
     // ---- Turns and the end ----
 
