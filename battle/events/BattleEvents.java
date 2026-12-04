@@ -1,10 +1,10 @@
 package battle.events;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import java.util.ArrayList;
 import java.util.List;
-import entities.ChimeraPart;
 
 public final class BattleEvents {
     /*
@@ -31,7 +31,7 @@ public final class BattleEvents {
         }
     }
 
-        public void partChanged(ChimeraPart part, Monster monster) {
+    public void partChanged(ChimeraPart part, Monster monster) {
         for (BattleListener listener : listeners) {
             listener.onPartChanged(part, monster);
         }
