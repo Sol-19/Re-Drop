@@ -27,6 +27,7 @@ public class BattleScreen extends VBox {
 
     public void showFighters(Player player, Monster monster) {
         battlePanel.showFighters(player, monster);
+        playerControlPanel.showMonster(monster);
     }
 
     public void setOnSkip(Runnable action) {

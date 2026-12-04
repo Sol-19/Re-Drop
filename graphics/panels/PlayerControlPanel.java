@@ -1,5 +1,6 @@
 package graphics.panels;
 
+import entities.Monster;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
@@ -13,5 +14,9 @@ public class PlayerControlPanel extends HBox{
         setHgrow(terminalPanel, Priority.ALWAYS);
         setSpacing(10);
         getChildren().addAll(decisionsPanel,terminalPanel,omnisPanel);
+    }
+
+    public void showMonster(Monster monster) {
+        terminalPanel.showMonster(monster);
     }
 }
