@@ -20,12 +20,14 @@ I opens and closes the inventory, and Esc closes it.
  */
 public class ExplorationState implements GameState {
     private static final double STEP = 0.004; // how far the player walks each frame, as part of the screen's width
+    private static final double FARTHEST_X = 0.965; // the player can't walk past this, so she stays on the screen
     private static final List<StoryScene> SCENES = List.of(Act0.CAS, Act0.DUNGEON, Act1.SLIME_ROOM, Act1.WOLF_ROOM);
 
     private final ExplorationScreen screen = new ExplorationScreen();
     private int sceneIndex = 0;
     private int stepIndex = 0; // the story step the player is heading to, or is in
     private int lineIndex = 0;
+    private double playerX; // the player's left side, as part of the screen's width
     private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
 
@@ -39,7 +41,7 @@ public class ExplorationState implements GameState {
 
     public ExplorationState() {
         screen.setOnWeaponChosen(this::equip);
-        screen.showScene(SCENES.get(sceneIndex));
+        showScene(SCENES.get(sceneIndex));
         startStep();
     }
 
@@ -106,7 +108,8 @@ public class ExplorationState implements GameState {
             stand();
             return; // the player walks again after this if the key is still held
         }
-        screen.movePlayer(direction * STEP);
+        playerX = Math.clamp(playerX + direction * STEP, 0, FARTHEST_X);
+        screen.movePlayer(playerX, direction);
         checkStory();
     }
 
@@ -120,6 +123,11 @@ public class ExplorationState implements GameState {
         if (!gettingUp) { // otherwise she'd stand up too early
             screen.stopPlayer();
         }
+    }
+
+    private void showScene(StoryScene scene) {
+        playerX = scene.startX();
+        screen.showScene(scene);
     }
 
     // Shows what's ahead in the story
@@ -137,7 +145,7 @@ public class ExplorationState implements GameState {
     // Starts the dialogue once the player reaches the next step
     private void checkStory() {
         List<StoryStep> steps = SCENES.get(sceneIndex).steps();
-        if (stepIndex == steps.size() || screen.getPlayerX() < steps.get(stepIndex).x()) {
+        if (stepIndex == steps.size() || playerX < steps.get(stepIndex).x()) {
             return; // nothing left, or not there yet
         }
         StoryStep step = steps.get(stepIndex);
@@ -189,7 +197,7 @@ public class ExplorationState implements GameState {
         sceneIndex++;
         stepIndex = 0;
         StoryScene scene = SCENES.get(sceneIndex);
-        screen.showScene(scene);
+        showScene(scene);
         if (scene.startsLyingDown()) {
             gettingUp = true;
             screen.getUp(() -> {

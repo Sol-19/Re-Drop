@@ -86,8 +86,8 @@ public class ExplorationScreen extends StackPane {
         explorationPanel.showScene(scene);
     }
 
-    public void movePlayer(double distance) {
-        explorationPanel.movePlayer(distance);
+    public void movePlayer(double x, int direction) {
+        explorationPanel.movePlayer(x, direction);
     }
 
     public void stopPlayer() {
@@ -96,10 +96,6 @@ public class ExplorationScreen extends StackPane {
 
     public void getUp(Runnable onFinished) {
         explorationPanel.getUp(onFinished);
-    }
-
-    public double getPlayerX() {
-        return explorationPanel.getPlayerX();
     }
 
     public void showAhead(String sprite, double x) {
