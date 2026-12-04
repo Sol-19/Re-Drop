@@ -12,6 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import story.Act0;
 import story.StoryScene;
 
 /*
@@ -29,6 +30,7 @@ public class ExplorationPanel extends StackPane {
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
     private final Label stats = new Label();
+    private final HBox playerBox = new HBox(15);
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
     private final Label background = new Label();
@@ -43,7 +45,7 @@ public class ExplorationPanel extends StackPane {
         Button inventoryButton = new Button("Inventory (I)");
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         inventoryButton.setOnAction(e -> toggleInventory());
-        HBox playerBox = new HBox(15, stats, inventoryButton);
+        playerBox.getChildren().addAll(stats, inventoryButton);
         playerBox.setAlignment(Pos.CENTER_LEFT);
         addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
@@ -61,9 +63,11 @@ public class ExplorationPanel extends StackPane {
         inventory.setOnWeaponChosen(action);
     }
 
-    // Opens the inventory, or closes it if it's open
+    // Opens the inventory, or closes it if it's open. Does nothing while the MC doesn't have one yet
     public void toggleInventory() {
-        inventory.setVisible(!inventory.isVisible());
+        if (playerBox.isVisible()) {
+            inventory.setVisible(!inventory.isVisible());
+        }
     }
 
     public boolean isInventoryOpen() {
@@ -82,6 +86,7 @@ public class ExplorationPanel extends StackPane {
         playerX = scene.startX();
         player.stand();
         player.faceRight();
+        playerBox.setVisible(scene != Act0.CAS); // she's a normal student until she wakes up in the dungeon
         area.setText(scene.name());
         background.setText(scene.background());
         drawWorld();
