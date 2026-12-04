@@ -52,6 +52,18 @@ public abstract class Entity {
         this.healthPoints = Math.max(0, Math.min(health, this.maxHealthPoints));
     }
 
+    // Loses HP, never below 0 (BR-13). The player and monsters both take hits through this.
+    // A loss of 0 or a hit on a defeated entity does nothing.
+    public void takeDamage(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Damage can't be negative");
+        }
+        if (amount == 0 || !isAlive()) {
+            return;
+        }
+        setHealthPoints(getHealthPoints() - amount);
+    }
+
     public void setAttackPoints(int attackPoints) {
         if (attackPoints < 0) {
             throw new IllegalArgumentException("Attack can't be negative");

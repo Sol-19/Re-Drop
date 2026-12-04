@@ -111,17 +111,6 @@ public class Monster extends Entity {
         setAttackPoints(GLITCHED_STAT);
     }
 
-    // Loses HP, never below 0 (BR-13). A loss of 0 or a hit on a defeated monster does nothing.
-    public void takeDamage(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Damage can't be negative");
-        }
-        if (amount == 0 || !isAlive()) {
-            return;
-        }
-        setHealthPoints(getHealthPoints() - amount);
-    }
-
     /*
     The start of the monster's turn (battle rules BR-7).
     Every TurnStartEffect adds up into one HP change, so their order never matters.
@@ -135,7 +124,11 @@ public class Monster extends Entity {
             if (ability instanceof TurnStartEffect effect) {
                 double percent = effect.getTurnStartHpPercent();
                 int hp = (int) Math.round(Math.abs(percent) * getMaxHealthPoints());
-                change += percent > 0 ? hp : -Math.max(1, hp);
+                if (percent > 0) {
+                    change += hp;
+                } else if (percent < 0) {
+                    change -= Math.max(1, hp); // a loss is at least 1 HP; a 0% effect does nothing
+                }
             }
         }
         if (change > 0) {
