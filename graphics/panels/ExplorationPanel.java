@@ -1,6 +1,7 @@
 package graphics.panels;
 
 import entities.Player;
+import graphics.assets.HealthBar;
 import graphics.assets.PlayerSprite;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
@@ -8,12 +9,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import story.Act0;
 import story.StoryScene;
 
@@ -31,8 +30,7 @@ public class ExplorationPanel extends StackPane {
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
-    private final Label hpLabel = new Label();
-    private final ProgressBar hpBar = new ProgressBar();
+    private final HealthBar health = new HealthBar();
     private final Label codeBlocksLabel = new Label();
     private final Button inventoryButton = new Button("Inventory (I)");
     private final HBox playerBox = new HBox(20);
@@ -50,7 +48,7 @@ public class ExplorationPanel extends StackPane {
         world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         inventoryButton.setOnAction(e -> toggleInventory());
-        playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar), codeBlocksLabel, inventoryButton);
+        playerBox.getChildren().addAll(health, codeBlocksLabel, inventoryButton);
         playerBox.setAlignment(Pos.CENTER_LEFT);
         addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
@@ -89,8 +87,7 @@ public class ExplorationPanel extends StackPane {
 
     // Shows the player's HP, Code Blocks and weapons
     public void showPlayer(Player player) {
-        hpLabel.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints());
-        hpBar.setProgress((double) player.getHealthPoints() / player.getMaxHealthPoints());
+        health.show(player);
         codeBlocksLabel.setText("Code Blocks: " + player.getCodeBlocks());
         inventory.showWeapons(player);
     }
