@@ -3,11 +3,14 @@ package controller;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
+import battle.encounters.Encounters;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
+import items.weapons.EarthHammer;
+import items.weapons.Weapon;
 import java.util.Random;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
@@ -21,35 +24,75 @@ public class BattleState implements GameState, BattleListener {
     private static final int SAMPLE_CODE_BLOCKS = 3;
 
     private final BattleScreen screen = new BattleScreen();
+    private final GameController game;
     private Player player;
     private Battle battle;
+    private String messages = ""; // everything that happened since the player's last move
 
     public BattleState(GameController game) {
-        // Temporary: skipping counts as a win, until attacking is connected
+        this.game = game;
+        // Temporary: skips the fight and counts as a win, for testing
         screen.setOnSkip(game::showExploration);
+        screen.setOnAttack(this::attack);
         screen.setOnVariantTyped(this::changeVariant);
     }
 
     // Starts a fight with the monster the MC met
     public void startFight(Encounter encounter) {
-        // Temporary: a new player every fight, until chests give Code Blocks
+        // Temporary: a new player every fight, until chests give Code Blocks and weapons
         player = new Player();
         player.addCodeBlocks(SAMPLE_CODE_BLOCKS);
-        battle = new Battle(player, encounter, new Random());
+        if (encounter == Encounters.E2) {
+            Weapon hammer = new EarthHammer(); // from the slime's chest
+            player.addWeapon(hammer);
+            player.equip(hammer);
+        }
+
+        // Temporary: the same fight, but the monster has no abilities
+        Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
+        battle = new Battle(player, noAbilities, new Random());
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
-        screen.showMessage("");
+        clearMessages();
+    }
+
+    // ---- The player's turn: attack, or change the variant ----
+
+    private void attack() {
+        clearMessages();
+        if (!battle.canAttack()) {
+            onMessage("It's floating out of reach! Change its variant first.");
+            return;
+        }
+        battle.playerAttack();
+        finishTurn();
     }
 
     private void changeVariant(String name) {
-        if (battle.isOver()) {
-            return;
-        }
+        clearMessages();
         EditResult result = battle.changeVariant(name);
-        // An applied edit uses the player's turn
-        if (result == EditResult.APPLIED && !battle.isOver()) {
+        // A refused edit or a warning is free, so it's still the player's turn
+        if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
+            finishTurn();
+        }
+    }
+
+    // The monster's turn, then what happens if someone won
+    private void finishTurn() {
+        if (!battle.isOver()) {
             battle.monsterTurn();
         }
+        if (battle.getResult() == BattleResult.VICTORY) {
+            game.showExploration();
+        } else if (battle.isOver()) {
+            battle.retry();
+            onMessage("You lost! The fight starts over.");
+        }
+    }
+
+    private void clearMessages() {
+        messages = "";
+        screen.showMessage(messages);
     }
 
     // ---- What the Battle reports ----
@@ -66,17 +109,13 @@ public class BattleState implements GameState, BattleListener {
 
     @Override
     public void onMessage(String text) {
-        screen.showMessage(text);
+        messages += text + "\n";
+        screen.showMessage(messages);
     }
 
     @Override
     public void onWarning(String reason) {
-        screen.showMessage("Warning: " + reason + ". One more mistake and the monster glitches!");
-    }
-
-    @Override
-    public void onBattleEnded(BattleResult result) {
-        screen.showMessage("Battle over: " + result);
+        onMessage("Warning: " + reason + ". One more mistake and the monster glitches!");
     }
 
     // ---- GameState ----
