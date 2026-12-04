@@ -1,5 +1,4 @@
-package abilities.buffs;
-import abilities.Ability;
+package abilities;
 
 public abstract class Buff extends Ability {
     /*

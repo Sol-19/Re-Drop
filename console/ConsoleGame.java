@@ -20,7 +20,6 @@ import variants.Variant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.Scanner;
 
 public class ConsoleGame {
@@ -44,15 +43,13 @@ public class ConsoleGame {
     };
 
     private final Scanner input;
-    private final Random random;
     private final Player player = new Player();
 
-    public ConsoleGame(Scanner input, Random random) {
-        if (input == null || random == null) {
-            throw new IllegalArgumentException("The console game needs a Scanner and a Random");
+    public ConsoleGame(Scanner input) {
+        if (input == null) {
+            throw new IllegalArgumentException("The console game needs a Scanner");
         }
         this.input = input;
-        this.random = random;
     }
 
     public void play() {
@@ -82,7 +79,7 @@ public class ConsoleGame {
 
     // Plays one encounter until it's won. Returns false if the player quits.
     private boolean fight(Encounter encounter) {
-        Battle battle = new Battle(player, encounter, random);
+        Battle battle = new Battle(player, encounter);
         battle.addListener(new ConsoleListener());
         System.out.println("\n=== " + encounter.getTitle() + " ===");
         while (true) {

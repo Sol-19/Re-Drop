@@ -19,7 +19,7 @@ public class MonsterFactory {
     This is the class you use to create monsters. Pass in a variant's exact class name.
 
     Example:
-    Monster slime01 = MonsterFactory.createMonster("MagmaSlime", new Reflect());
+    Monster slime01 = MonsterFactory.createMonster("MagmaSlime", new Fortify());
 
     Names are case-sensitive, so "magmaslime" is not found.
     Throws InvalidMonsterException if no variant has that name.
@@ -69,7 +69,7 @@ public class MonsterFactory {
 
     /*
     Creates a new monster from a variant name, with its starting abilities.
-    Example: createMonster("TidalWolf", new Empower(), new Guard(), new Counter())
+    Example: createMonster("TidalWolf", new Empower(), new Berserk(), new Glass())
     Starting abilities follow the same rules as edits (allowed, no duplicates, enough slots).
     The species (slot count, allowed abilities) comes from the variant.
     */

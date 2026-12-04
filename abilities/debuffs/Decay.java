@@ -1,11 +1,12 @@
 package abilities.debuffs;
-import abilities.TurnStartEffect;
+import abilities.Debuff;
+import abilities.effects.TurnStartEffect;
 
-public class Decay extends Debuff implements TurnStartEffect {
+public final class Decay extends Debuff implements TurnStartEffect {
     private static final double LOSS_PERCENT = 0.05;
 
     public Decay() {
-        super("Loses HP every turn");
+        super("Loses 5% of its max HP every turn");
     }
 
     @Override

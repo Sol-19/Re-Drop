@@ -45,16 +45,6 @@ class AbilitySlots {
         return abilities[toIndex(slot)];
     }
 
-    // True if any slot holds an ability of this type, e.g. has(Guard.class)
-    boolean has(Class<? extends Ability> type) {
-        for (Ability ability : abilities) {
-            if (type.isInstance(ability)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     // The filled slots in order, as a read-only list
     List<Ability> filled() {
         List<Ability> list = new ArrayList<>();
@@ -86,7 +76,7 @@ class AbilitySlots {
         abilities[filledIndex(slot)] = null;
     }
 
-    // Lists every slot, e.g. "1. Reflect" or "2. [Empty]"
+    // Lists every slot, e.g. "1. Fortify" or "2. [Empty]"
     @Override
     public String toString() {
         StringBuilder text = new StringBuilder("Slots:");
