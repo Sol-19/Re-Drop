@@ -7,6 +7,7 @@ import battle.encounters.Encounter;
 import battle.events.BattleEvents;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
+import entities.GlitchDecorator;
 import entities.Monster;
 import entities.MonsterFactory;
 import entities.Player;
@@ -213,7 +214,7 @@ public class Battle {
     // BR-25: the monster becomes overpowered, so its hit on the next monsterTurn() loses the battle
     private void glitchMonster() {
         glitched = true;
-        monster.glitch();
+        monster = new GlitchDecorator(monster);
         afterEdit();
     }
 
