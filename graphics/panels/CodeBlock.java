@@ -5,7 +5,7 @@ import javafx.scene.control.Label;
 
 /*
 Summary:
-One Code Block, drawn as a { } box. Shared, so it looks the same in exploration and in battle.
+One Code Block, drawn as a { } box.
  */
 public class CodeBlock extends Label {
     private static final int SIZE = 30;
