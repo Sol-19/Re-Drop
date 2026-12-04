@@ -30,6 +30,7 @@ public class ExplorationPanel extends StackPane {
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
     private final Label stats = new Label();
+    private final Button inventoryButton = new Button("Inventory (I)");
     private final HBox playerBox = new HBox(15);
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
@@ -42,7 +43,6 @@ public class ExplorationPanel extends StackPane {
 
     public ExplorationPanel() {
         getChildren().add(world);
-        Button inventoryButton = new Button("Inventory (I)");
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         inventoryButton.setOnAction(e -> toggleInventory());
         playerBox.getChildren().addAll(stats, inventoryButton);
@@ -63,10 +63,18 @@ public class ExplorationPanel extends StackPane {
         inventory.setOnWeaponChosen(action);
     }
 
-    // Opens the inventory, or closes it if it's open. Does nothing while the MC doesn't have one yet
+    // Opens the inventory, or closes it if it's open. Does nothing if it's turned off or the MC doesn't have one yet
     public void toggleInventory() {
-        if (playerBox.isVisible()) {
+        if (playerBox.isVisible() && !inventoryButton.isDisabled()) {
             inventory.setVisible(!inventory.isVisible());
+        }
+    }
+
+    // Turning it off also closes it
+    public void setInventoryEnabled(boolean enabled) {
+        inventoryButton.setDisable(!enabled);
+        if (!enabled) {
+            inventory.setVisible(false);
         }
     }
 
