@@ -2,6 +2,7 @@ package battle.events;
 
 import entities.Monster;
 import entities.Player;
+import entities.ChimeraPart;
 
 public interface BattleListener {
     /*
@@ -11,6 +12,8 @@ public interface BattleListener {
     Every method does nothing by default, so a listener only overrides what it needs.
      */
     default void onMonsterChanged(Monster monster) {}     // HP, variant or abilities changed
+
+    default void onPartChanged(ChimeraPart part, Monster monster) {}  // Chimera fight only: one of its three parts changed (HP, variant or abilities)
 
     default void onPlayerChanged(Player player) {}        // HP or Code Blocks changed
 

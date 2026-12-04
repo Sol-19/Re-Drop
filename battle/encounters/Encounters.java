@@ -18,6 +18,17 @@ public final class Encounters {
     public static final Encounter E4 = new Encounter("E4: Golem", EncounterRule.GROUND_SHAKE,
             "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
+    /*
+    E5: the Chimera, in Act 3. Three parts fought as one boss (see ChimeraBattle).
+    Every weapon the player owns is strong against one part, weak against another
+    and neutral against the third. The Wolf is Wind: nothing the player owns hits Wind hard,
+    so it has to be edited.
+     */
+    public static final Encounter E5 = Encounter.chimera("E5: Chimera",
+            new Encounter("EmberGhoul", "Regeneration", "Ravenous"),
+            new Encounter("GraniteGolem", "Stoneform", "Fortify"),
+            new Encounter("GaleWolf", "Berserk"));
+
     public static final List<Encounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
 
     private Encounters() {

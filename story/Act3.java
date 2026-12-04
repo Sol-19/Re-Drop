@@ -1,5 +1,6 @@
 package story;
 
+import battle.encounters.Encounters;
 import java.util.List;
 
 /*
@@ -8,8 +9,7 @@ Act 3 (Valtoria), in order: arriving at the city, then the Chimera.
 The lines are from the team's script. Lines the MC says during the fight
 aren't here, since they belong to the battle screen.
 
-The Chimera has no Encounter yet, so its step has no fight (null). When the
-Chimera encounter exists, replace that null with it, like the other acts do.
+The Chimera's fight is Encounters.E5: three parts fought as one boss (see ChimeraBattle).
  */
 public class Act3 {
     private static final double START = 0.1;
@@ -24,7 +24,7 @@ public class Act3 {
             new Line("Elowen", "Let's follow them!"),
             new Line("MC", "Okay..."))),
 
-        new StoryStep(CHIMERA, "CHIMERA", null, List.of( // TODO: put the Chimera encounter here
+        new StoryStep(CHIMERA, "CHIMERA", Encounters.E5, List.of(
             new Line("Elowen", "Is that a..."),
             new Line("Omnis", "Chimera, no weaknesses, extremely powerful, and on par with some of the strongest armies in strength."),
             new Line("Elowen", "Why is it here..."),
