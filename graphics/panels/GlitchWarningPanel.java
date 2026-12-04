@@ -14,11 +14,11 @@ Summary:
 Asks the player before an edit that would glitch the monster. It covers the whole screen,
 so nothing else can be clicked. X, Esc or clicking outside the box cancels the edit.
  */
-public class GlitchWarning extends StackPane {
+public class GlitchWarningPanel extends StackPane {
     private final Label reason = new Label();
     private final Button proceedButton = new Button("Proceed");
 
-    public GlitchWarning() {
+    public GlitchWarningPanel() {
         Button closeButton = new Button("X");
         closeButton.setOnAction(e -> setVisible(false));
         StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);

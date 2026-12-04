@@ -9,10 +9,10 @@ import javafx.scene.layout.VBox;
 Summary:
 Covers the battle when the player loses, until they try again.
  */
-public class BattleFailed extends VBox {
+public class BattleFailedPanel extends VBox {
     private final Button tryAgainButton = new Button("Try again");
 
-    public BattleFailed() {
+    public BattleFailedPanel() {
         super(24);
         Label title = new Label("BATTLE FAILED");
         title.setStyle("-fx-text-fill: white; -fx-font-size: 48; -fx-font-weight: bold;");
