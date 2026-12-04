@@ -30,6 +30,7 @@ public class BattleState implements GameState, BattleListener {
         // Temporary: skips the fight and counts as a win, for testing
         screen.setOnSkip(game::showExploration);
         screen.setOnAttack(this::attack);
+        screen.setOnTryAgain(this::tryAgain);
         screen.setOnVariantTyped(name -> {
             battle.resetWarning(); // every wrong name asks first
             changeVariant(name);
@@ -67,23 +68,35 @@ public class BattleState implements GameState, BattleListener {
         if (result == EditResult.WARNED) {
             screen.askToGlitch(warningReason, () -> changeVariant(name)); // trying it again glitches the monster
         }
+        if (result == EditResult.GLITCHED) {
+            onMessage("The monster glitched!");
+        }
         // A refused edit or a warning is free, so it's still the player's turn
         if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
             finishTurn();
         }
     }
 
-    // The monster's turn, then what happens if someone won
+    // The monster's turn, unless the player just won
     private void finishTurn() {
-        if (!battle.isOver()) {
-            battle.monsterTurn();
+        if (battle.isOver()) {
+            checkResult();
+        } else {
+            screen.playMonsterAttack(player, battle::monsterTurn, this::checkResult);
         }
+    }
+
+    private void checkResult() {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
         } else if (battle.isOver()) {
-            battle.retry();
-            onMessage("You have fallen! The fight begins anew.");
+            screen.showBattleFailed();
         }
+    }
+
+    private void tryAgain() {
+        clearMessages();
+        battle.retry();
     }
 
     private void clearMessages() {

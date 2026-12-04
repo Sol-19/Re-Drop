@@ -1,8 +1,10 @@
 package graphics.assets;
 
+import entities.Player;
 import items.weapons.Weapon;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -35,6 +37,7 @@ public class PlayerSprite extends ImageView {
 
     // Stands with the weapon in her hands
     public void hold(Weapon weapon) {
+        setTranslateY(0); // back up, if she was lying down
         show(switch (weapon.getName()) {
             case "EarthHammer" -> "hammer-idle";
             case "WaterBow" -> "bow-idle";
@@ -68,6 +71,25 @@ public class PlayerSprite extends ImageView {
         attack.play();
     }
 
+    // Shows that she's hurt for a moment. Then she stands again, or falls if she has no HP left
+    public void hit(Player player) {
+        show("hit");
+        PauseTransition hurt = new PauseTransition(Duration.seconds(0.4));
+        hurt.setOnFinished(e -> {
+            if (player.isAlive()) {
+                hold(player.getEquippedWeapon());
+            } else {
+                lieDown();
+            }
+        });
+        hurt.play();
+    }
+
+    private void lieDown() {
+        setImage(LYING);
+        setTranslateY(getFitHeight() * LYING_DROP);
+    }
+
     // The hammer's attack sprites are 84 pixels tall instead of 64, so they're shown bigger to keep her the same size
     private void show(String sprite) {
         double scale = sprite.startsWith("hammer-attack") ? 84.0 / 64 : 1;
@@ -91,8 +113,7 @@ public class PlayerSprite extends ImageView {
 
     // She lies on the ground for a moment, then gets up. Runs onFinished once she's standing
     public void getUp(Runnable onFinished) {
-        setImage(LYING);
-        setTranslateY(getFitHeight() * LYING_DROP);
+        lieDown();
 
         Timeline gettingUp = new Timeline(
             new KeyFrame(Duration.seconds(2), e -> {

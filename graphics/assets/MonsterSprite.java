@@ -2,6 +2,7 @@ package graphics.assets;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
@@ -12,7 +13,7 @@ import variants.Variant;
 
 /*
 Summary:
-A monster's picture, with its idle and hit animations. It always faces left, toward the player.
+A monster's picture, with its idle, hit and attack animations. It always faces left, toward the player.
  */
 public class MonsterSprite extends ImageView {
     private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
@@ -21,6 +22,7 @@ public class MonsterSprite extends ImageView {
 
     private Image[] frames;
     private Image hurt;
+    private Image attacking;
     private double gap; // the empty space in front of this monster
     private int current = 0;
     private final Timeline idle = new Timeline(new KeyFrame(FRAME_TIME, e -> nextFrame()));
@@ -34,6 +36,7 @@ public class MonsterSprite extends ImageView {
         // The sprite folders are named after the species and variant, like Wolf/GaleWolf
         String folder = "monsters/" + variant.getSpecies() + "/" + variant.getName();
         hurt = Sprites.load(folder + "/hit");
+        attacking = Sprites.load(folder + "/attack");
         Image idle1 = Sprites.load(folder + "/idle1");
         Image idle2 = Sprites.load(folder + "/idle2");
         if (variant.getSpecies() == Species.SLIME) {
@@ -65,6 +68,24 @@ public class MonsterSprite extends ImageView {
             idle.play();
         });
         shake.play();
+    }
+
+    // Waits a moment, lunges at the player, then goes back. Runs onHit when it lands and onFinished once it's back
+    public void attack(double distance, Runnable onHit, Runnable onFinished) {
+        Timeline attack = new Timeline(
+            new KeyFrame(Duration.seconds(0.8), new KeyValue(translateXProperty(), 0)),
+            new KeyFrame(Duration.seconds(1.1), e -> {
+                onHit.run();
+                idle.stop();
+                setImage(attacking);
+            }, new KeyValue(translateXProperty(), -distance)),
+            new KeyFrame(Duration.seconds(1.5), e -> {
+                nextFrame();
+                idle.play();
+            }, new KeyValue(translateXProperty(), -distance)),
+            new KeyFrame(Duration.seconds(1.9), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
+        );
+        attack.play();
     }
 
     private void nextFrame() {

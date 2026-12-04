@@ -2,6 +2,7 @@ package graphics.screens;
 
 import entities.Monster;
 import entities.Player;
+import graphics.panels.BattleFailed;
 import graphics.panels.BattlePanel;
 import graphics.panels.GlitchWarning;
 import graphics.panels.PlayerControlPanel;
@@ -14,12 +15,14 @@ import javafx.scene.layout.VBox;
 /*
 Summary:
 The battle screen. The arena takes the top half, and the bottom row
-holds Decisions, Terminal and Omnis side by side. The glitch warning shows on top of everything.
+holds Decisions, Terminal and Omnis side by side. The glitch warning and
+the battle failed screen show on top of everything.
  */
 public class BattleScreen extends StackPane {
     private final BattlePanel battlePanel = new BattlePanel();
     private final PlayerControlPanel playerControlPanel = new PlayerControlPanel();
     private final GlitchWarning glitchWarning = new GlitchWarning();
+    private final BattleFailed battleFailed = new BattleFailed();
 
     public BattleScreen() {
         setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
@@ -27,7 +30,7 @@ public class BattleScreen extends StackPane {
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
 
-        getChildren().addAll(new VBox(battlePanel, playerControlPanel), glitchWarning);
+        getChildren().addAll(new VBox(battlePanel, playerControlPanel), glitchWarning, battleFailed);
     }
 
     public void showFighters(Player player, Monster monster) {
@@ -35,14 +38,33 @@ public class BattleScreen extends StackPane {
         playerControlPanel.showFighters(player, monster);
     }
 
-    // The player can't do anything until the attack is finished
+    // The player can't do anything until an attack is finished
     public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
+        lock();
+        battlePanel.playAttack(weapon, onHit, () -> unlock(onFinished));
+    }
+
+    public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
+        lock();
+        battlePanel.playMonsterAttack(player, onHit, () -> unlock(onFinished));
+    }
+
+    private void lock() {
         setMouseTransparent(true); // ignores clicks and drags
         requestFocus();            // so Enter can't send a name that's still being typed
-        battlePanel.playAttack(weapon, onHit, () -> {
-            setMouseTransparent(false);
-            onFinished.run();
-        });
+    }
+
+    private void unlock(Runnable next) {
+        setMouseTransparent(false);
+        next.run();
+    }
+
+    public void showBattleFailed() {
+        battleFailed.setVisible(true);
+    }
+
+    public void setOnTryAgain(Runnable action) {
+        battleFailed.setOnTryAgain(action);
     }
 
     public void showMessage(String text) {

@@ -138,9 +138,9 @@ public class ConsoleGame {
         };
         if (result == EditResult.APPLIED) {
             System.out.println("  Edit applied (-1 Code Block)");
-            if (!battle.isOver()) {
-                battle.monsterTurn();
-            }
+        }
+        if (!battle.isPlayerTurn()) { // the edit was applied or glitched the monster
+            battle.monsterTurn();
         }
     }
 

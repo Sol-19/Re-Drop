@@ -25,7 +25,7 @@ Messages pop up at the top and fade away.
  */
 public class BattlePanel extends BorderPane {
     private static final double SPRITE_SIZE = 0.55; // the sprites' height, as part of the arena's height
-    private static final double OVERLAP = 0.35;     // how far she goes into the monster when she attacks, as part of her height
+    private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the sprites' height
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
 
     private final Label playerLabel = new Label();
@@ -94,12 +94,24 @@ public class BattlePanel extends BorderPane {
 
     // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
     public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
-        double gap = monsterSprite.getFrontX() - playerSprite.getBoundsInParent().getMaxX();
-        double distance = gap + playerSprite.getFitHeight() * OVERLAP;
-        playerSprite.attack(weapon, distance, () -> {
+        playerSprite.attack(weapon, attackDistance(), () -> {
             onHit.run();
             monsterSprite.hit();
         }, onFinished);
+    }
+
+    // The monster attacks the player. Runs onHit when it lands and onFinished once the monster is back
+    public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
+        monsterSprite.attack(attackDistance(), () -> {
+            onHit.run();
+            playerSprite.hit(player);
+        }, onFinished);
+    }
+
+    // How far a fighter moves to reach the other one
+    private double attackDistance() {
+        double gap = monsterSprite.getFrontX() - playerSprite.getBoundsInParent().getMaxX();
+        return gap + playerSprite.getFitHeight() * OVERLAP;
     }
 
     private String hpText(Entity entity) {
