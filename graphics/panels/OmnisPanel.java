@@ -1,6 +1,5 @@
 package graphics.panels;
 
-import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
