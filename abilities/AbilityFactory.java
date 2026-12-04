@@ -1,20 +1,20 @@
 package abilities;
 
-import abilities.buffs.Berserk;
-import abilities.buffs.Crystallize;
-import abilities.buffs.Empower;
-import abilities.buffs.Fortify;
-import abilities.buffs.Frenzy;
-import abilities.buffs.Hibernate;
-import abilities.buffs.Ravenous;
-import abilities.buffs.Regeneration;
-import abilities.buffs.Stoneform;
-import abilities.debuffs.Bloated;
-import abilities.debuffs.Decay;
-import abilities.debuffs.Glass;
-import abilities.debuffs.LowPower;
-import abilities.debuffs.Overheat;
-import abilities.debuffs.Vulnerable;
+import abilities.buffs.combos.Berserk;
+import abilities.buffs.combos.Crystallize;
+import abilities.buffs.combos.Frenzy;
+import abilities.buffs.combos.Hibernate;
+import abilities.buffs.combos.Ravenous;
+import abilities.buffs.combos.Stoneform;
+import abilities.buffs.plain.Empower;
+import abilities.buffs.plain.Fortify;
+import abilities.buffs.plain.Regeneration;
+import abilities.debuffs.combos.Bloated;
+import abilities.debuffs.combos.Glass;
+import abilities.debuffs.combos.Overheat;
+import abilities.debuffs.plain.Decay;
+import abilities.debuffs.plain.LowPower;
+import abilities.debuffs.plain.Vulnerable;
 import exceptions.InvalidEditException;
 
 public class AbilityFactory {

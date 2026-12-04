@@ -1,4 +1,4 @@
-package abilities.buffs;
+package abilities.buffs.plain;
 import abilities.Buff;
 import abilities.effects.DamageDealtModifier;
 

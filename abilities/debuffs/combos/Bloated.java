@@ -1,4 +1,4 @@
-package abilities.debuffs;
+package abilities.debuffs.combos;
 import abilities.Debuff;
 import abilities.effects.DamageTakenModifier;
 import abilities.effects.TurnStartEffect;
