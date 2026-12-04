@@ -34,7 +34,6 @@ public class ExplorationPanel extends StackPane {
     private final Label hpLabel = new Label();
     private final ProgressBar hpBar = new ProgressBar();
     private final Label codeBlocksLabel = new Label();
-    private final HBox codeBlocks = new HBox(5);
     private final Button inventoryButton = new Button("Inventory (I)");
     private final HBox playerBox = new HBox(20);
     private final InventoryPanel inventory = new InventoryPanel();
@@ -50,8 +49,7 @@ public class ExplorationPanel extends StackPane {
         getChildren().add(world);
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         inventoryButton.setOnAction(e -> toggleInventory());
-        playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar),
-                new VBox(5, codeBlocksLabel, codeBlocks), inventoryButton);
+        playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar), codeBlocksLabel, inventoryButton);
         playerBox.setAlignment(Pos.CENTER_LEFT);
         addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
@@ -92,13 +90,7 @@ public class ExplorationPanel extends StackPane {
     public void showPlayer(Player player) {
         hpLabel.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints());
         hpBar.setProgress((double) player.getHealthPoints() / player.getMaxHealthPoints());
-
         codeBlocksLabel.setText("Code Blocks: " + player.getCodeBlocks());
-        codeBlocks.getChildren().clear();
-        for (int i = 0; i < player.getCodeBlocks(); i++) {
-            codeBlocks.getChildren().add(new CodeBlock());
-        }
-
         inventory.showWeapons(player);
     }
 
