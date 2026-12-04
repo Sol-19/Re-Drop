@@ -20,6 +20,7 @@ public class BattleScreen extends VBox {
 
 
     public BattleScreen() {
+        setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
         battlePanel.prefHeightProperty().bind(heightProperty().divide(2));
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
@@ -43,7 +44,11 @@ public class BattleScreen extends VBox {
     }
 
     public void showMessage(String text) {
-        playerControlPanel.showMessage(text);
+        battlePanel.showMessage(text);
+    }
+
+    public void showWarning(String text) {
+        battlePanel.showWarning(text);
     }
 
     public void setOnAttack(Runnable action) {
