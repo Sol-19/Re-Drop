@@ -51,8 +51,10 @@ public class TerminalPanel extends TextFlow {
         getChildren().clear();
         addCode("class " + monster.getSpecies() + "_01 extends ");
         acceptCodeBlock(addEditable(variant));
-        addCode("\n        implements");
-        addAbilities(monster);
+        if (!monster.getAbilities().isEmpty()) {
+            addCode("\n        implements");
+            addAbilities(monster);
+        }
         addCode(" {\n\n    // inherited from " + variant + ":\n    // element = " + monster.getElement() + "\n}");
         getChildren().add(message);
     }
