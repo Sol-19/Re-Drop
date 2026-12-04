@@ -1,10 +1,16 @@
 package graphics.panels;
 
+import entities.Player;
 import graphics.assets.PlayerSprite;
+import items.weapons.Weapon;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import story.StoryScene;
 
@@ -22,9 +28,12 @@ public class ExplorationPanel extends StackPane {
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
+    private final Label stats = new Label();
+    private final HBox weapons = new HBox(5);
     private final Label area = new Label();
     private final Label background = new Label();
 
+    private Consumer<Weapon> onWeaponChosen;
     private StoryScene scene;
     private double playerX; // the MC's left side, as part of the screen's width
     private String aheadSprite = "";
@@ -32,13 +41,34 @@ public class ExplorationPanel extends StackPane {
 
     public ExplorationPanel() {
         getChildren().add(world);
-        addLabel(new Label("HP    Code Blocks    Weapons"), Pos.TOP_LEFT, 12);
-        addLabel(area, Pos.TOP_RIGHT, 12);
-        addLabel(background, Pos.TOP_CENTER, 50);
+        HBox inventory = new HBox(15, stats, weapons);
+        inventory.setAlignment(Pos.CENTER_LEFT);
+        addBorderedBox(inventory, Pos.TOP_LEFT, 12);
+        addBorderedBox(area, Pos.TOP_RIGHT, 12);
+        addBorderedBox(background, Pos.TOP_CENTER, 50);
 
         // Redraw when the window changes size
         widthProperty().addListener(e -> drawWorld());
         heightProperty().addListener(e -> drawWorld());
+    }
+
+    // The action gets the weapon the player clicked
+    public void setOnWeaponChosen(Consumer<Weapon> action) {
+        onWeaponChosen = action;
+    }
+
+    // Shows the player's HP, Code Blocks and weapons. The equipped weapon is highlighted
+    public void showPlayer(Player player) {
+        stats.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints()
+                + "    Code Blocks: " + player.getCodeBlocks());
+        weapons.getChildren().clear();
+        for (Weapon weapon : player.getWeapons()) {
+            ToggleButton button = new ToggleButton(weapon.toString());
+            button.setSelected(weapon == player.getEquippedWeapon());
+            button.setFocusTraversable(false); // the keyboard is for walking and dialogue
+            button.setOnAction(e -> onWeaponChosen.accept(weapon));
+            weapons.getChildren().add(button);
+        }
     }
 
     public void showScene(StoryScene newScene) {
@@ -82,11 +112,12 @@ public class ExplorationPanel extends StackPane {
         drawWorld();
     }
 
-    private void addLabel(Label label, Pos position, double top) {
-        label.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
-        StackPane.setAlignment(label, position);
-        StackPane.setMargin(label, new Insets(top, 12, 0, 12));
-        getChildren().add(label);
+    private void addBorderedBox(Region box, Pos position, double top) {
+        box.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
+        StackPane.setAlignment(box, position);
+        StackPane.setMargin(box, new Insets(top, 12, 0, 12));
+        getChildren().add(box);
     }
 
     private void drawWorld() {
