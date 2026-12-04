@@ -34,6 +34,7 @@ public class DecisionsPanel extends VBox {
 
         attackButton.setFont(Font.font(ATTACK_FONT_SIZE));
         attackButton.setMaxWidth(Double.MAX_VALUE); // lets it stretch to the panel's width
+        attackButton.setFocusTraversable(false); // so Space can't attack by accident
 
         trash.setStyle("-fx-border-color: #808080; -fx-border-style: dashed; -fx-padding: 4;");
         trash.setAlignment(Pos.CENTER);
@@ -41,9 +42,10 @@ public class DecisionsPanel extends VBox {
 
         getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks,
                 new Label("Attack with"), weapons, trash);
+    }
 
-        // Temporary: sample weapons until attacking is connected
-        showWeapons("Dagger", "Earth Hammer");
+    public void setOnAttack(Runnable action) {
+        attackButton.setOnAction(e -> action.run());
     }
 
     public void showCodeBlocks(int count) {
