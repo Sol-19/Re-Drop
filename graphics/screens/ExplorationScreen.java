@@ -74,6 +74,14 @@ public class ExplorationScreen extends StackPane {
         explorationPanel.setOnWeaponChosen(action);
     }
 
+    public void toggleInventory() {
+        explorationPanel.toggleInventory();
+    }
+
+    public boolean isInventoryOpen() {
+        return explorationPanel.isInventoryOpen();
+    }
+
     public void showScene(StoryScene scene) {
         explorationPanel.showScene(scene);
     }
