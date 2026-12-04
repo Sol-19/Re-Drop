@@ -66,8 +66,8 @@ public class BattlePanel extends BorderPane {
         monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
         monsterHpBar.setProgress(hpPercent(monster));
 
-        // The sprite folders are named after the variants, like GaleWolf
-        monsterSprite.setImage(Sprites.load("monsters/" + variant.getName() + "/idle2"));
+        // The sprite folders are named after the species and variant, like Wolf/GaleWolf
+        monsterSprite.setImage(Sprites.load("monsters/" + variant.getSpecies() + "/" + variant.getName() + "/idle2"));
         monsterSprite.setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
     }
 
