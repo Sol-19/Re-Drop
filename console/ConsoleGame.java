@@ -45,7 +45,7 @@ public class ConsoleGame {
 
     private final Scanner input;
     private final Random random;
-    private final Player player = new Player();
+    private final Player player = Player.getInstance();
 
     public ConsoleGame(Scanner input, Random random) {
         if (input == null || random == null) {

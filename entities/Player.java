@@ -24,7 +24,7 @@ public class Player extends Entity{
     private final List<Weapon> weapons = new ArrayList<>();
     private Weapon equippedWeapon;
 
-    public Player(){
+    private Player(){
         super(STARTING_HP, STARTING_ATTACK);
         Weapon dagger = new Dagger();
         weapons.add(dagger);
