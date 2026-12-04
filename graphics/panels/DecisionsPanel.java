@@ -19,7 +19,6 @@ The player's choices in battle: attack with a weapon, or use a Code Block to edi
  */
 public class DecisionsPanel extends VBox {
     private static final int ATTACK_FONT_SIZE = 18;
-    private static final int CODE_BLOCK_SIZE = 30;
 
     private final Button attackButton = new Button("ATTACK");
     private final Label codeBlocksLabel = new Label();
@@ -52,16 +51,13 @@ public class DecisionsPanel extends VBox {
         codeBlocksLabel.setText("Code Blocks: " + count);
         codeBlocks.getChildren().clear();
         for (int i = 0; i < count; i++) {
-            Label block = new Label("{ }");
-            block.setStyle("-fx-border-color: #404040;");
-            block.setAlignment(Pos.CENTER);
-            block.setMinSize(CODE_BLOCK_SIZE, CODE_BLOCK_SIZE);
+            CodeBlock block = new CodeBlock();
             block.setOnDragDetected(e -> dragCodeBlock(block));
             codeBlocks.getChildren().add(block);
         }
     }
 
-    private void dragCodeBlock(Label block) {
+    private void dragCodeBlock(CodeBlock block) {
         Dragboard drag = block.startDragAndDrop(TransferMode.MOVE);
         drag.setDragView(block.snapshot(null, null)); // the picture that follows the mouse
         ClipboardContent content = new ClipboardContent();
