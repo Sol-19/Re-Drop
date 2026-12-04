@@ -7,7 +7,6 @@ import entities.ChimeraPart;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
-import variants.Effectiveness;
 
 public final class ChimeraBattle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
@@ -107,27 +106,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return false; // out of Code Blocks, the player can still attack
     }
 
-    // ---- The player's turn: attack ----
-
-    // Hit the selected part with the fight's weapon. Returns the damage of the hit.
-    @Override
-    public int playerAttack() {
-        checkTurn(true);
-        ChimeraPart target = selected;
-        Monster part = getMonster();
-        Effectiveness effectiveness = DamageCalculator.effectiveness(getWeapon(), part);
-        int damage = DamageCalculator.playerDamage(getPlayer(), getWeapon(), part, effectiveness);
-        part.takeDamage(damage);
-        setPlayerTurn(false);
-        getEvents().message("You strike the Chimera's " + target.getLabel() + " (" + part.getSpecies() + ") for " + damage + " damage!");
-        tellEffectiveness(effectiveness);
-        announceIfDestroyed(target);
-        partChanged(target);
-        selectLivingPart();
-        checkEnd();
-        return damage;
-    }
-
     // ---- The Chimera's turn ----
 
     // Start-of-turn effects of every living part, then one hit from the next part in the rotation.
@@ -162,6 +140,11 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return chimera.isDefeated();
     }
 
+    @Override
+    protected String targetName() {
+        return partName(selected);
+    }
+
     // The selected part was hit or edited. A hit can destroy it: then the next living part is selected.
     // (An edit can't: a variant swap leaves a living part at least 1 HP.)
     @Override
@@ -192,10 +175,15 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         int damage = DamageCalculator.monsterDamage(part, HIT_SCALE);
         getPlayer().takeDamage(damage);
         chimera.recordAttack(attacker);
-        getEvents().message("The Chimera's " + attacker.getLabel() + " (" + part.getSpecies() + ") strikes you for " + damage + " damage!");
+        getEvents().message("The " + partName(attacker) + " strikes you for " + damage + " damage!");
         getEvents().playerChanged(getPlayer());
         checkEnd();
         return damage;
+    }
+
+    // How the messages name a part, after "the": "Chimera's Head (Ghoul)"
+    private String partName(ChimeraPart part) {
+        return "Chimera's " + part.getLabel() + " (" + chimera.getPart(part).getSpecies() + ")";
     }
 
     // Only call it for a part that was alive before the hit or the loss, so it's said once

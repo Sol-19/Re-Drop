@@ -1,12 +1,10 @@
 package battle;
 
 import battle.combat.DamageCalculator;
-import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
-import variants.Effectiveness;
 
 public final class Battle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
@@ -65,26 +63,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return !canAttack() && getPlayer().getCodeBlocks() == 0;
     }
 
-    // ---- The player's turn: attack ----
-
-    // Hit the monster with the fight's weapon. Returns the damage of the hit.
-    @Override
-    public int playerAttack() {
-        checkTurn(true);
-        if (!canAttack()) {
-            throw new IllegalStateException("It's floating out of reach!");
-        }
-        Effectiveness effectiveness = DamageCalculator.effectiveness(getWeapon(), monster);
-        int damage = DamageCalculator.playerDamage(getPlayer(), getWeapon(), monster, effectiveness);
-        monster.takeDamage(damage);
-        setPlayerTurn(false);
-        getEvents().message("You strike the " + monster.getSpecies() + " for " + damage + " damage!");
-        tellEffectiveness(effectiveness);
-        getEvents().monsterChanged(monster);
-        checkEnd();
-        return damage;
-    }
-
     // ---- The monster's turn ----
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
@@ -111,6 +89,11 @@ public final class Battle extends Fight { // final: the constructor calls startA
     @Override
     protected boolean isEnemyDefeated() {
         return !monster.isAlive();
+    }
+
+    @Override
+    protected String targetName() {
+        return monster.getSpecies().toString();
     }
 
     @Override

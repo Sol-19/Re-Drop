@@ -1,5 +1,6 @@
 package battle;
 
+import battle.combat.DamageCalculator;
 import battle.edits.EditResult;
 import battle.edits.EditRules;
 import battle.encounters.Encounter;
@@ -70,7 +71,25 @@ public abstract class Fight {
 
     public abstract boolean isStuck();
 
-    public abstract int playerAttack();
+    // ---- The player's turn: attack ----
+
+    // Hit getMonster() with the fight's weapon (BR-9). Returns the damage of the hit.
+    public final int playerAttack() {
+        checkTurn(true);
+        if (!canAttack()) {
+            throw new IllegalStateException("It's floating out of reach!"); // E1's lock, the only time canAttack() is false
+        }
+        Monster target = getMonster();
+        Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, target);
+        int damage = DamageCalculator.playerDamage(player, weapon, target, effectiveness);
+        target.takeDamage(damage);
+        playerTurn = false;
+        events.message("You strike the " + targetName() + " for " + damage + " damage!");
+        tellEffectiveness(effectiveness);
+        enemyChanged();
+        checkEnd();
+        return damage;
+    }
 
     // ---- The player's turn: edit getMonster() (BR-20) ----
 
@@ -152,6 +171,9 @@ public abstract class Fight {
     // True when every enemy is at 0 HP
     protected abstract boolean isEnemyDefeated();
 
+    // How the messages name getMonster(), after "the": "Slime", "Chimera's Head (Ghoul)"
+    protected abstract String targetName();
+
     // Tells the listeners that the enemy the player just hit or edited changed
     protected abstract void enemyChanged();
 
@@ -215,7 +237,7 @@ public abstract class Fight {
         }
     }
 
-    protected final void tellEffectiveness(Effectiveness effectiveness) {
+    private void tellEffectiveness(Effectiveness effectiveness) {
         switch (effectiveness) {
             case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
             case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
