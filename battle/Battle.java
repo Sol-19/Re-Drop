@@ -31,6 +31,11 @@ public class Battle {
     Battle is the one class the rest of the game (the GUI, the console) should call.
     The helpers above are public only because they sit in sub-packages.
 
+    How to drive a fight: on the player's turn, call playerAttack() or one of the edits.
+    If that ends the player's turn (an attack, or an edit that answers APPLIED) and the fight
+    isn't over, call monsterTurn(). isPlayerTurn() says whose turn it is, e.g. to turn
+    the buttons on or off, or to wait for an animation before the monster acts.
+
     The player's equipped weapon is taken when the battle starts and kept for the whole
     fight, retries included (BR-12): no switching weapons mid-fight.
 
@@ -81,6 +86,11 @@ public class Battle {
         return !encounter.isAttackLocked(monster);
     }
 
+    // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
+    public boolean isPlayerTurn() {
+        return playerTurn;
+    }
+
     public boolean isOver() {
         return result != BattleResult.ONGOING;
     }
@@ -99,10 +109,10 @@ public class Battle {
         }
         Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, monster);
         int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness);
-        tellEffectiveness(effectiveness);
         monster.takeDamage(damage);
         playerTurn = false;
         events.message("You hit for " + damage);
+        tellEffectiveness(effectiveness);
         events.monsterChanged(monster);
         checkEnd();
         return damage;
@@ -147,7 +157,11 @@ public class Battle {
     // Starts the same encounter again, at any time (also from the pause menu):
     // a fresh monster, full HP, the Code Blocks from the battle's start, and a new warning.
     // The weapon stays: after a loss you know the enemy, so no counter-picking (BR-12).
+    // A won fight can't be retried: that would give back the Code Blocks spent winning it.
     public void retry() {
+        if (result == BattleResult.VICTORY) {
+            throw new IllegalStateException("The battle is already won");
+        }
         startAttempt();
         player.setHealthPoints(player.getMaxHealthPoints());
         int refund = startingCodeBlocks - player.getCodeBlocks();

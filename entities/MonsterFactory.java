@@ -13,7 +13,7 @@ import variants.wolf.*;
 import variants.ghoul.*;
 import variants.golem.*;
 
-public class MonsterFactory {
+public final class MonsterFactory {
     /*
     Summary:
     This is the class you use to create monsters. Pass in a variant's exact class name.
@@ -42,6 +42,10 @@ public class MonsterFactory {
         for (Variant variant : all) {
             VARIANTS.put(variant.getName(), variant);
         }
+    }
+
+    private MonsterFactory() {
+        // only static methods, never created
     }
 
     // Every variant of one species, in the list's order (for Omnis's "Of Its Kinds")

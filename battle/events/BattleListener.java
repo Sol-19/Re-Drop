@@ -14,7 +14,7 @@ public interface BattleListener {
 
     default void onPlayerChanged(Player player) {}        // HP or Code Blocks changed
 
-    default void onMessage(String text) {}                // "You hit for 30", "It missed!", "Slot 2 is empty"
+    default void onMessage(String text) {}                // "You hit for 30", "It's super effective!", "Slot 2 is empty"
 
     default void onWarning(String reason) {}              // the first wrong edit (BR-24): "cannot find symbol: Flyable"
 

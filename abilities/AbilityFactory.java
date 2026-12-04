@@ -17,7 +17,11 @@ import abilities.debuffs.plain.LowPower;
 import abilities.debuffs.plain.Vulnerable;
 import exceptions.InvalidEditException;
 
-public class AbilityFactory {
+public final class AbilityFactory {
+    private AbilityFactory() {
+        // only static methods, never created
+    }
+
     // Creates a new ability from its exact class name
     public static Ability create(String name) {
         if (name == null) {
