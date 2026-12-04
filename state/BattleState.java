@@ -39,6 +39,7 @@ public class BattleState implements GameState, BattleListener {
         battle = new Battle(player, noAbilities);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
+        screen.showWarning("");
         clearMessages();
     }
 
@@ -47,7 +48,7 @@ public class BattleState implements GameState, BattleListener {
     private void attack() {
         clearMessages();
         if (!battle.canAttack()) {
-            onMessage("It's floating out of reach! Change its variant first.");
+            onMessage("It floats beyond your reach! Change its variant first.");
             return;
         }
         screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
@@ -56,6 +57,10 @@ public class BattleState implements GameState, BattleListener {
     private void changeVariant(String name) {
         clearMessages();
         EditResult result = battle.changeVariant(name);
+        if (result == EditResult.APPLIED) {
+            Monster monster = battle.getMonster();
+            onMessage("You reshaped the " + monster.getSpecies() + " into its " + monster.getVariant().getName() + " form!");
+        }
         // A refused edit or a warning is free, so it's still the player's turn
         if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
             finishTurn();
@@ -71,7 +76,8 @@ public class BattleState implements GameState, BattleListener {
             game.showExploration();
         } else if (battle.isOver()) {
             battle.retry();
-            onMessage("You lost! The fight starts over.");
+            screen.showWarning(""); // a new fight, a new warning
+            onMessage("You have fallen! The fight begins anew.");
         }
     }
 
@@ -95,12 +101,13 @@ public class BattleState implements GameState, BattleListener {
     @Override
     public void onMessage(String text) {
         messages += text + "\n";
-        screen.showMessage(messages);
+        screen.showMessage(messages.strip());
     }
 
     @Override
     public void onWarning(String reason) {
-        onMessage("Warning: " + reason + ". One more mistake and the monster glitches!");
+        onMessage(reason);
+        screen.showWarning("One more mistake and the monster glitches!");
     }
 
     // ---- GameState ----
