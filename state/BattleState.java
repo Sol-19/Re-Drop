@@ -39,9 +39,7 @@ public class BattleState implements GameState, BattleListener {
 
     // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
-        // Temporary: the same fight, but the monster has no abilities
-        Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
-        battle = new Battle(player, noAbilities);
+        battle = new Battle(player, encounter);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
         clearMessages();
