@@ -66,7 +66,7 @@ public final class MonsterFactory {
     public static Variant variantByName(String name) {
         Variant variant = VARIANTS.get(name);
         if (variant == null) {
-            throw new InvalidMonsterException("cannot find symbol: " + name);
+            throw new InvalidMonsterException("No magic answers to the name \"" + name + "\".");
         }
         return variant;
     }

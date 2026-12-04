@@ -118,7 +118,7 @@ public class Battle {
         int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness);
         monster.takeDamage(damage);
         playerTurn = false;
-        events.message("You hit for " + damage);
+        events.message("You strike the " + monster.getSpecies() + " for " + damage + " damage!");
         tellEffectiveness(effectiveness);
         events.monsterChanged(monster);
         checkEnd();
@@ -229,7 +229,7 @@ public class Battle {
     private int monsterHit() {
         int damage = DamageCalculator.monsterDamage(monster);
         player.takeDamage(damage);
-        events.message("It hits for " + damage);
+        events.message("The " + monster.getSpecies() + " strikes you for " + damage + " damage!");
         events.playerChanged(player);
         checkEnd();
         return damage;
@@ -237,8 +237,8 @@ public class Battle {
 
     private void tellEffectiveness(Effectiveness effectiveness) {
         switch (effectiveness) {
-            case SUPER_EFFECTIVE -> events.message("It's super effective!");
-            case NOT_VERY_EFFECTIVE -> events.message("It's not very effective...");
+            case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
+            case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
             case NEUTRAL -> { } // nothing to say
         }
     }

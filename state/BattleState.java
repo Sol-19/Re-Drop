@@ -51,7 +51,7 @@ public class BattleState implements GameState, BattleListener {
     private void attack() {
         clearMessages();
         if (!battle.canAttack()) {
-            onMessage("It floats beyond your reach! Change its variant first.");
+            onMessage("It floats beyond your reach! Change its form with a Code Block.");
             return;
         }
         screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
@@ -59,7 +59,7 @@ public class BattleState implements GameState, BattleListener {
 
     private void changeVariant(String name) {
         edit(() -> battle.changeVariant(name),
-                "You reshaped the " + battle.getMonster().getSpecies() + " into its " + name + " form!");
+                "Your magic reshapes the " + battle.getMonster().getSpecies() + " into its " + name + " form!");
     }
 
     // Adds an ability if the slot is open
@@ -67,21 +67,21 @@ public class BattleState implements GameState, BattleListener {
         Monster monster = battle.getMonster();
         Ability old = monster.getAbility(slot);
         if (old == null) {
-            edit(() -> battle.addAbility(slot, name), "The " + monster.getSpecies() + " gained the power of " + name + "!");
+            edit(() -> battle.addAbility(slot, name), "The power of " + name + " awakens in the " + monster.getSpecies() + "!");
         } else {
-            edit(() -> battle.changeAbility(slot, name), "The power of " + old.getName() + " became " + name + "!");
+            edit(() -> battle.changeAbility(slot, name), old.getName() + " fades, and " + name + " takes its place!");
         }
     }
 
     private void removeAbility(int slot) {
         if (player.getCodeBlocks() == 0) { // the trash works without dragging a Code Block
             clearMessages();
-            onMessage("You have no Code Blocks left!");
+            onMessage("Your Code Blocks have run out of magic!");
             return;
         }
         Monster monster = battle.getMonster();
         edit(() -> battle.removeAbility(slot),
-                "The " + monster.getSpecies() + " lost the power of " + monster.getAbility(slot).getName() + "!");
+                "The power of " + monster.getAbility(slot).getName() + " leaves the " + monster.getSpecies() + "!");
     }
 
     // The message shows if the edit works
@@ -99,7 +99,7 @@ public class BattleState implements GameState, BattleListener {
             }
             case WARNED -> screen.askToGlitch(warningReason, () -> tryEdit(change, message)); // trying it again glitches the monster
             case GLITCHED -> {
-                onMessage("The monster glitched!");
+                onMessage("The spell breaks, and the monster is corrupted!");
                 finishTurn();
             }
             case REFUSED -> { } // free, so it's still the player's turn

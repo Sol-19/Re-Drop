@@ -16,7 +16,7 @@ public interface BattleListener {
 
     default void onMessage(String text) {}                // "You hit for 30", "It's super effective!", "Slot 2 is empty"
 
-    default void onWarning(String reason) {}              // the first wrong edit (BR-24): "cannot find symbol: Flyable"
+    default void onWarning(String reason) {}              // the first wrong edit (BR-24): "A Slime's soul can't hold the power of Berserk."
 
     default void onBattleEnded(BattleResult result) {}    // fires once per fight
 }

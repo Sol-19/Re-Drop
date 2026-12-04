@@ -93,10 +93,10 @@ public class Monster extends Entity {
             throw new IllegalArgumentException("Variant can't be null");
         }
         if (variant.getSpecies() != this.variant.getSpecies()) {
-            throw new InvalidMonsterException("A " + this.variant.getSpecies() + " can't become a " + variant.getSpecies());
+            throw new InvalidMonsterException("A " + this.variant.getSpecies() + " can't take the form of a " + variant.getSpecies() + ".");
         }
         if (variant == this.variant) {
-            throw new HarmlessEditException("It is already a " + variant.getName());
+            throw new HarmlessEditException("It already has its " + variant.getName() + " form.");
         }
         this.variant = variant;
         setMaxHealthPoints(variant.getBaseHp()); // keeps the HP percentage (BR-26)

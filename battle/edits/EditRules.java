@@ -27,7 +27,7 @@ public final class EditRules {
     Only Battle uses this class. It's public only because Battle sits in the parent package
     (Java has no "parent package only" access). Everything outside battle/ goes through Battle.
      */
-    private static final String SHAKE_REASON = "A wrong Code Block slipped in";
+    private static final String SHAKE_REASON = "The tremor twisted your spell!";
 
     private final Player player;
     private final EncounterRule rule;

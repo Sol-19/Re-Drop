@@ -5,6 +5,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /*
@@ -13,11 +14,16 @@ Asks the player before an edit that would glitch the monster. Closing it cancels
  */
 public class GlitchWarningPanel extends OverlayPanel {
     private final Label reason = new Label();
-    private final Button proceedButton = new Button("Proceed");
+    private final Button castButton = new Button("Cast it anyway");
+    private final Button cancelButton = new Button("Don't cast it");
 
     public GlitchWarningPanel() {
-        VBox text = new VBox(12, new Label("WARNING"), reason,
-                new Label("This edit will glitch the monster!"), proceedButton);
+        cancelButton.setOnAction(e -> setVisible(false));
+        HBox buttons = new HBox(12, castButton, cancelButton);
+        buttons.setAlignment(Pos.CENTER);
+
+        VBox text = new VBox(12, new Label("Omnis trembles..."), reason,
+                new Label("\"Stop, kid! This spell will corrupt the monster!\""), buttons);
         text.setAlignment(Pos.CENTER);
         text.setPadding(new Insets(10, 60, 10, 60)); // keeps the text away from the X
         setContent(text);
@@ -26,7 +32,7 @@ public class GlitchWarningPanel extends OverlayPanel {
     // Runs onProceed only if the player goes ahead
     public void ask(String text, Runnable onProceed) {
         reason.setText(text);
-        proceedButton.setOnAction(e -> {
+        castButton.setOnAction(e -> {
             setVisible(false);
             onProceed.run();
         });
