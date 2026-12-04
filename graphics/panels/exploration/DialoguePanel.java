@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.exploration;
 
 import graphics.assets.Sprites;
 import javafx.animation.Animation;

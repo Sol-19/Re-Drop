@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.panels.exploration;
 
 import entities.Player;
 import graphics.assets.PlayerSprite;

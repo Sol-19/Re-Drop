@@ -1,5 +1,6 @@
-package graphics.panels;
+package graphics.panels.battle;
 
+import graphics.panels.OverlayPanel;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

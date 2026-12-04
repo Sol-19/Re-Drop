@@ -1,8 +1,8 @@
 package graphics.screens;
 
 import entities.Player;
-import graphics.panels.DialoguePanel;
-import graphics.panels.ExplorationPanel;
+import graphics.panels.exploration.DialoguePanel;
+import graphics.panels.exploration.ExplorationPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.animation.FadeTransition;
