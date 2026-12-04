@@ -23,13 +23,17 @@ public class BattleState implements GameState, BattleListener {
     private final Player player = Player.getInstance();
     private Battle battle;
     private String messages = ""; // everything that happened since the player's last move
+    private String warningReason;  // what's wrong with the edit the player tried
 
     public BattleState(GameController game) {
         this.game = game;
         // Temporary: skips the fight and counts as a win, for testing
         screen.setOnSkip(game::showExploration);
         screen.setOnAttack(this::attack);
-        screen.setOnVariantTyped(this::changeVariant);
+        screen.setOnVariantTyped(name -> {
+            battle.resetWarning(); // every wrong name asks first
+            changeVariant(name);
+        });
     }
 
     // Starts a fight with the monster the player met
@@ -39,7 +43,6 @@ public class BattleState implements GameState, BattleListener {
         battle = new Battle(player, noAbilities);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
-        screen.showWarning("");
         clearMessages();
     }
 
@@ -61,6 +64,9 @@ public class BattleState implements GameState, BattleListener {
             Monster monster = battle.getMonster();
             onMessage("You reshaped the " + monster.getSpecies() + " into its " + monster.getVariant().getName() + " form!");
         }
+        if (result == EditResult.WARNED) {
+            screen.askToGlitch(warningReason, () -> changeVariant(name)); // trying it again glitches the monster
+        }
         // A refused edit or a warning is free, so it's still the player's turn
         if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
             finishTurn();
@@ -76,7 +82,6 @@ public class BattleState implements GameState, BattleListener {
             game.showExploration();
         } else if (battle.isOver()) {
             battle.retry();
-            screen.showWarning(""); // a new fight, a new warning
             onMessage("You have fallen! The fight begins anew.");
         }
     }
@@ -106,8 +111,7 @@ public class BattleState implements GameState, BattleListener {
 
     @Override
     public void onWarning(String reason) {
-        onMessage(reason);
-        screen.showWarning("One more mistake and the monster glitches!");
+        warningReason = reason;
     }
 
     // ---- GameState ----

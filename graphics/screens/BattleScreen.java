@@ -3,21 +3,23 @@ package graphics.screens;
 import entities.Monster;
 import entities.Player;
 import graphics.panels.BattlePanel;
+import graphics.panels.GlitchWarning;
 import graphics.panels.PlayerControlPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /*
 Summary:
 The battle screen. The arena takes the top half, and the bottom row
-holds Decisions, Terminal and Omnis side by side.
+holds Decisions, Terminal and Omnis side by side. The glitch warning shows on top of everything.
  */
-public class BattleScreen extends VBox {
+public class BattleScreen extends StackPane {
     private final BattlePanel battlePanel = new BattlePanel();
     private final PlayerControlPanel playerControlPanel = new PlayerControlPanel();
-
+    private final GlitchWarning glitchWarning = new GlitchWarning();
 
     public BattleScreen() {
         setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
@@ -25,7 +27,7 @@ public class BattleScreen extends VBox {
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
 
-        getChildren().addAll(battlePanel, playerControlPanel);
+        getChildren().addAll(new VBox(battlePanel, playerControlPanel), glitchWarning);
     }
 
     public void showFighters(Player player, Monster monster) {
@@ -47,8 +49,9 @@ public class BattleScreen extends VBox {
         battlePanel.showMessage(text);
     }
 
-    public void showWarning(String text) {
-        battlePanel.showWarning(text);
+    // Asks before an edit that would glitch the monster. Runs onProceed only if the player goes ahead
+    public void askToGlitch(String reason, Runnable onProceed) {
+        glitchWarning.ask(reason, onProceed);
     }
 
     public void setOnAttack(Runnable action) {

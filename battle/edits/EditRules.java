@@ -63,6 +63,11 @@ public final class EditRules {
         return EditResult.APPLIED;
     }
 
+    // The next wrong edit warns again instead of glitching
+    public void resetWarning() {
+        warned = false;
+    }
+
     // BR-24: the first wrong edit only warns (free, not applied).
     // BR-25: the second one glitches the monster; Battle carries that out.
     private EditResult wrongEdit(String reason) {

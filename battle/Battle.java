@@ -136,6 +136,11 @@ public class Battle {
         return edit(() -> monster.removeAbility(slot));
     }
 
+    // For when the player backs out of a wrong edit: the next one warns again instead of glitching
+    public void resetWarning() {
+        editRules.resetWarning();
+    }
+
     // ---- The monster's turn ----
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
