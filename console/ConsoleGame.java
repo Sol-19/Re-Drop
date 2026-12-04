@@ -2,6 +2,7 @@ package console;
 
 import abilities.Ability;
 import abilities.AbilityFactory;
+import abilities.Buff;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
@@ -183,11 +184,22 @@ public class ConsoleGame {
             kinds.add(variant.getName() + " (" + variant.getElement() + ")");
         }
         System.out.println("Of its kinds: " + String.join(", ", kinds));
-        System.out.println("Of its gifts:");
+        // Gifts are the Buffs it may have, flaws the Debuffs (each species lists 4 of each)
+        List<String> gifts = new ArrayList<>();
+        List<String> flaws = new ArrayList<>();
         for (Class<? extends Ability> type : monster.getAllowedAbilities()) {
             Ability ability = AbilityFactory.create(type.getSimpleName());
-            System.out.println("  " + ability.getName() + ": " + ability.getDescription());
+            String line = "  " + ability.getName() + ": " + ability.getDescription();
+            if (ability instanceof Buff) {
+                gifts.add(line);
+            } else {
+                flaws.add(line);
+            }
         }
+        System.out.println("Of its gifts:");
+        gifts.forEach(System.out::println);
+        System.out.println("Of its flaws:");
+        flaws.forEach(System.out::println);
         for (Element element : Element.values()) {
             if (monster.getElement().isWeakTo(element)) {
                 System.out.println("This one is " + monster.getElement() + ": weak to " + element);
