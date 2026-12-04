@@ -1,4 +1,4 @@
-package abilities.debuffs;
+package abilities.debuffs.plain;
 import abilities.Debuff;
 import abilities.effects.DamageDealtModifier;
 

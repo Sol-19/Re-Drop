@@ -1,4 +1,4 @@
-package abilities.buffs;
+package abilities.buffs.combos;
 import abilities.Buff;
 import abilities.effects.DamageDealtModifier;
 import abilities.effects.TurnStartEffect;
