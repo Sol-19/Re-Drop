@@ -88,6 +88,11 @@ public class Battle {
         return !encounter.isAttackLocked(monster);
     }
 
+    // True when the monster is out of reach and there are no Code Blocks left to change it
+    public boolean isStuck() {
+        return !canAttack() && player.getCodeBlocks() == 0;
+    }
+
     // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
     public boolean isPlayerTurn() {
         return playerTurn;

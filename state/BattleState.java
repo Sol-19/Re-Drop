@@ -123,14 +123,9 @@ public class BattleState implements GameState, BattleListener {
     private void checkResult() {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
-        } else if (battle.isOver() || isStuck()) {
+        } else if (battle.isOver() || battle.isStuck()) {
             screen.showBattleFailed();
         }
-    }
-
-    // The monster is out of reach and there are no Code Blocks left to change it
-    private boolean isStuck() {
-        return !battle.canAttack() && player.getCodeBlocks() == 0;
     }
 
     private void tryAgain() {
