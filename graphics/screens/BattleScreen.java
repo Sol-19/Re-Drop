@@ -77,8 +77,8 @@ public class BattleScreen extends StackPane {
     }
 
     // Asks before an edit that would glitch the monster. Runs onProceed only if the player goes ahead
-    public void askToGlitch(String reason, Runnable onProceed) {
-        glitchWarningPanel.ask(reason, onProceed);
+    public void askToGlitch(Runnable onProceed) {
+        glitchWarningPanel.ask(onProceed);
     }
 
     public void setOnAttack(Runnable action) {

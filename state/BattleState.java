@@ -28,7 +28,6 @@ public class BattleState implements GameState, BattleListener {
     private final Player player = Player.getInstance();
     private Fight battle;
     private String messages = ""; // everything that happened in the latest move
-    private String warningReason;  // what's wrong with the edit the player tried
 
     public BattleState(GameController game) {
         this.game = game;
@@ -100,7 +99,7 @@ public class BattleState implements GameState, BattleListener {
                 onMessage(message);
                 checkResult(); // still the player's turn, unless she's stuck now
             }
-            case WARNED -> screen.askToGlitch(warningReason, () -> tryEdit(change, message)); // trying it again glitches the monster
+            case WARNED -> screen.askToGlitch(() -> tryEdit(change, message)); // trying it again glitches the monster
             case GLITCHED -> {
                 onMessage("The spell breaks, and the monster is corrupted!");
                 finishTurn();
@@ -161,7 +160,7 @@ public class BattleState implements GameState, BattleListener {
 
     @Override
     public void onWarning(String reason) {
-        warningReason = reason;
+        // the glitch popup asks the player instead
     }
 
     // ---- GameState ----
