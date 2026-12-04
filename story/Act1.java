@@ -2,6 +2,10 @@ package story;
 
 import battle.encounters.Encounters;
 import java.util.List;
+import rewards.Chest;
+import rewards.Reward;
+import items.weapons.EarthHammer;
+import quiz.Question;
 
 /*
 Summary:

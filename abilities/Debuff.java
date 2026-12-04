@@ -1,5 +1,4 @@
-package abilities.debuffs;
-import abilities.Ability;
+package abilities;
 
 public abstract class Debuff extends Ability {
     /*

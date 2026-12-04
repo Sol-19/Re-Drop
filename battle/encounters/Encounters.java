@@ -10,13 +10,13 @@ public final class Encounters {
     so editing the variant is what makes it beatable.
      */
     public static final Encounter E1 = new Encounter("E1: Air Slime", EncounterRule.FLOATING,
-            "AirSlime", "Guard");
+            "AirSlime", "Fortify");
     public static final Encounter E2 = new Encounter("E2: Gale Wolf", EncounterRule.NONE,
-            "GaleWolf", "Guard", "Empower", "Counter");
+            "GaleWolf", "Berserk", "Fortify", "Glass");
     public static final Encounter E3 = new Encounter("E3: Ghoul", EncounterRule.NONE,
-            "GraveGhoul", "Regeneration", "Weaken");
+            "GraveGhoul", "Regeneration", "Ravenous");
     public static final Encounter E4 = new Encounter("E4: Golem", EncounterRule.GROUND_SHAKE,
-            "StormGolem", "Guard", "Reflect", "Restore", "Endure");
+            "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
     public static final List<Encounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
 
