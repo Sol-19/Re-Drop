@@ -5,6 +5,7 @@ import entities.Player;
 import graphics.panels.BattleFailedPanel;
 import graphics.panels.BattlePanel;
 import graphics.panels.GlitchWarningPanel;
+import graphics.panels.OmnisPagePanel;
 import graphics.panels.PlayerControlPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
@@ -15,12 +16,13 @@ import javafx.scene.layout.VBox;
 /*
 Summary:
 The battle screen. The arena takes the top half, and the bottom row
-holds Decisions, Terminal and Omnis side by side. The glitch warning and
-the battle failed screen show on top of everything.
+holds Decisions, Terminal and Omnis side by side. The Omnis page, the glitch warning
+and the battle failed screen show on top of everything.
  */
 public class BattleScreen extends StackPane {
     private final BattlePanel battlePanel = new BattlePanel();
     private final PlayerControlPanel playerControlPanel = new PlayerControlPanel();
+    private final OmnisPagePanel omnisPagePanel = new OmnisPagePanel();
     private final GlitchWarningPanel glitchWarningPanel = new GlitchWarningPanel();
     private final BattleFailedPanel battleFailedPanel = new BattleFailedPanel();
 
@@ -29,8 +31,10 @@ public class BattleScreen extends StackPane {
         battlePanel.prefHeightProperty().bind(heightProperty().divide(2));
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
+        playerControlPanel.setOnOpenOmnis(omnisPagePanel::open);
 
-        getChildren().addAll(new VBox(battlePanel, playerControlPanel), glitchWarningPanel, battleFailedPanel);
+        getChildren().addAll(new VBox(battlePanel, playerControlPanel),
+                omnisPagePanel, glitchWarningPanel, battleFailedPanel);
     }
 
     public void showFighters(Player player, Monster monster) {

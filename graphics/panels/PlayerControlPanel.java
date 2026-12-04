@@ -28,6 +28,10 @@ public class PlayerControlPanel extends HBox{
         decisionsPanel.setOnAttack(action);
     }
 
+    public void setOnOpenOmnis(Runnable action) {
+        omnisPanel.setOnOpen(action);
+    }
+
     public void setOnVariantTyped(Consumer<String> action) {
         terminalPanel.setOnVariantTyped(action);
     }
