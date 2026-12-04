@@ -1,7 +1,7 @@
 package graphics.panels;
 
 import entities.Player;
-import graphics.assets.Sprites;
+import graphics.assets.PlayerSprite;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
@@ -9,7 +9,6 @@ import javafx.geometry.Pos;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -42,8 +41,8 @@ public class InventoryPanel extends VBox {
     public void showWeapons(Player player) {
         weapons.getChildren().clear();
         for (Weapon weapon : player.getWeapons()) {
-            ImageView picture = new ImageView(Sprites.load(spriteOf(weapon)));
-            picture.setPreserveRatio(true);
+            PlayerSprite picture = new PlayerSprite();
+            picture.hold(weapon);
             picture.setFitHeight(PICTURE_HEIGHT);
 
             ToggleButton button = new ToggleButton(weapon.toString(), picture);
@@ -53,14 +52,5 @@ public class InventoryPanel extends VBox {
             button.setOnAction(e -> onWeaponChosen.accept(weapon));
             weapons.getChildren().add(button);
         }
-    }
-
-    private String spriteOf(Weapon weapon) {
-        return switch (weapon.getName()) {
-            case "EarthHammer" -> "mc/hammer-idle";
-            case "WaterBow" -> "mc/bow-idle";
-            case "WindGauntlet" -> "mc/gauntlet-idle";
-            default -> "mc/idle"; // there's no Dagger sprite yet
-        };
     }
 }
