@@ -6,6 +6,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -39,8 +42,7 @@ public class DecisionsPanel extends VBox {
         getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks,
                 new Label("Attack with"), weapons, trash);
 
-        // Temporary: sample items until the player has real Code Blocks and weapons
-        showCodeBlocks(3);
+        // Temporary: sample weapons until attacking is connected
         showWeapons("Dagger", "Earth Hammer");
     }
 
@@ -52,8 +54,17 @@ public class DecisionsPanel extends VBox {
             block.setStyle("-fx-border-color: #404040;");
             block.setAlignment(Pos.CENTER);
             block.setMinSize(CODE_BLOCK_SIZE, CODE_BLOCK_SIZE);
+            block.setOnDragDetected(e -> dragCodeBlock(block));
             codeBlocks.getChildren().add(block);
         }
+    }
+
+    private void dragCodeBlock(Label block) {
+        Dragboard drag = block.startDragAndDrop(TransferMode.MOVE);
+        drag.setDragView(block.snapshot(null, null)); // the picture that follows the mouse
+        ClipboardContent content = new ClipboardContent();
+        content.putString(block.getText()); // JavaFX cancels the drag if it carries nothing
+        drag.setContent(content);
     }
 
     // Shows one button per weapon. The first weapon starts selected
