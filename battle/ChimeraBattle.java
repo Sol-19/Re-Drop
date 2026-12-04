@@ -94,6 +94,12 @@ public class ChimeraBattle implements Fight {
 
     // The part the attack and the edits go to. A destroyed part can't be selected.
     public void selectPart(ChimeraPart part) {
+        if (part == null) {
+            throw new IllegalArgumentException("Select a part of the Chimera");
+        }
+        if (isOver()) {
+            throw new IllegalStateException("The battle is over");
+        }
         if (!chimera.isAlive(part)) {
             throw new IllegalStateException("The " + part.getLabel() + " is already destroyed");
         }
