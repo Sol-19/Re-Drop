@@ -105,8 +105,17 @@ public class BattlePanel extends BorderPane {
     public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
         monsterSprite.attack(attackDistance(), () -> {
             onHit.run();
-            playerSprite.hit(player);
+            playerSprite.hit(() -> recover(player));
         }, onFinished);
+    }
+
+    // After a hit, the player stands again, or falls if she has no HP left
+    private void recover(Player player) {
+        if (player.isAlive()) {
+            playerSprite.hold(player.getEquippedWeapon());
+        } else {
+            playerSprite.lieDown();
+        }
     }
 
     // How far a fighter moves to reach the other one

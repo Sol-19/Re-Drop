@@ -1,6 +1,5 @@
 package graphics.assets;
 
-import entities.Player;
 import items.weapons.Weapon;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -71,21 +70,15 @@ public class PlayerSprite extends ImageView {
         attack.play();
     }
 
-    // Shows that she's hurt for a moment. Then she stands again, or falls if she has no HP left
-    public void hit(Player player) {
+    // Shows that she's hurt for a moment, then runs onFinished
+    public void hit(Runnable onFinished) {
         show("hit");
         PauseTransition hurt = new PauseTransition(Duration.seconds(0.4));
-        hurt.setOnFinished(e -> {
-            if (player.isAlive()) {
-                hold(player.getEquippedWeapon());
-            } else {
-                lieDown();
-            }
-        });
+        hurt.setOnFinished(e -> onFinished.run());
         hurt.play();
     }
 
-    private void lieDown() {
+    public void lieDown() {
         setImage(LYING);
         setTranslateY(getFitHeight() * LYING_DROP);
     }
