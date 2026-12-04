@@ -20,11 +20,16 @@ public class PlayerControlPanel extends HBox{
 
     public void showFighters(Player player, Monster monster) {
         decisionsPanel.showCodeBlocks(player.getCodeBlocks());
+        decisionsPanel.showWeapons(player.getEquippedWeapon().toString());
         terminalPanel.showMonster(monster);
     }
 
     public void showMessage(String text) {
         terminalPanel.showMessage(text);
+    }
+
+    public void setOnAttack(Runnable action) {
+        decisionsPanel.setOnAttack(action);
     }
 
     public void setOnVariantTyped(Consumer<String> action) {
