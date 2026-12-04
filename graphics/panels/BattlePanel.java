@@ -46,7 +46,6 @@ public class BattlePanel extends BorderPane {
         setBottom(fighters);
 
         playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        playerSprite.breathe();
         monsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
     }
 
