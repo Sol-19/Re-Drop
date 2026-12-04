@@ -7,6 +7,7 @@ import battle.encounters.Encounter;
 import battle.events.BattleEvents;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
+import entities.GlitchDecorator;
 import entities.Monster;
 import entities.MonsterFactory;
 import entities.Player;
@@ -32,7 +33,7 @@ public class Battle {
     The helpers above are public only because they sit in sub-packages.
 
     How to drive a fight: on the player's turn, call playerAttack() or one of the edits.
-    If that ends the player's turn (an attack, or an edit that answers APPLIED) and the fight
+    If that ends the player's turn (an attack, or an edit that answers APPLIED or GLITCHED) and the fight
     isn't over, call monsterTurn(). isPlayerTurn() says whose turn it is, e.g. to turn
     the buttons on or off, or to wait for an animation before the monster acts.
 
@@ -54,6 +55,7 @@ public class Battle {
     private EditRules editRules;
     private BattleResult result = BattleResult.ONGOING;
     private boolean playerTurn = true;
+    private boolean glitched = false;     // a wrong edit made the monster overpowered (BR-25)
 
     public Battle(Player player, Encounter encounter) {
         if (player == null || encounter == null) {
@@ -136,6 +138,11 @@ public class Battle {
         return edit(() -> monster.removeAbility(slot));
     }
 
+    // For when the player backs out of a wrong edit: the next one warns again instead of glitching
+    public void resetWarning() {
+        editRules.resetWarning();
+    }
+
     // ---- The monster's turn ----
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
@@ -179,6 +186,7 @@ public class Battle {
     private void startAttempt() {
         monster = encounter.createMonster();
         editRules = new EditRules(player, encounter.getRule(), events);
+        glitched = false;
     }
 
     // ---- What an edit means for the fight ----
@@ -190,26 +198,24 @@ public class Battle {
         EditResult outcome = editRules.attempt(change);
         switch (outcome) {
             case APPLIED -> afterEdit();
-            case GLITCHED -> glitchedStrike();
+            case GLITCHED -> glitchMonster();
             case REFUSED, WARNED -> { } // free: still the player's turn
         }
         return outcome;
     }
 
-    // An applied edit uses the player's turn
+    // An applied or glitched edit uses the player's turn
     private void afterEdit() {
         playerTurn = false;
         events.monsterChanged(monster);
         events.playerChanged(player);
     }
 
-    // BR-25: the monster glitches to 999 HP and ATK, strikes once for 999, and the battle is lost
-    private void glitchedStrike() {
-        monster.glitch();
-        events.monsterChanged(monster);
-        player.takeDamage(monster.getAttackPoints());
-        events.playerChanged(player);
-        endBattle(BattleResult.GLITCHED);
+    // BR-25: the monster becomes overpowered, so its hit on the next monsterTurn() loses the battle
+    private void glitchMonster() {
+        glitched = true;
+        monster = new GlitchDecorator(monster);
+        afterEdit();
     }
 
     // ---- Hits ----
@@ -252,7 +258,7 @@ public class Battle {
         if (!monster.isAlive()) {
             endBattle(BattleResult.VICTORY);
         } else if (!player.isAlive()) {
-            endBattle(BattleResult.DEFEAT);
+            endBattle(glitched ? BattleResult.GLITCHED : BattleResult.DEFEAT);
         }
     }
 

@@ -8,7 +8,7 @@ Summary:
 One Code Block, drawn as a { } box.
  */
 public class CodeBlock extends Label {
-    private static final int SIZE = 30;
+    private static final int SIZE = 46;
 
     public CodeBlock() {
         super("{ }");

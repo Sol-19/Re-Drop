@@ -4,7 +4,7 @@ import javafx.scene.image.Image;
 
 /*
 Summary:
-Loads the sprites in this folder. Example: Sprites.load("mc/idle")
+Loads the sprites in this folder. Example: Sprites.load("player/idle")
  */
 public class Sprites {
     private static final int HEIGHT = 64 * 8; // 8 times bigger than the 64-pixel sprites

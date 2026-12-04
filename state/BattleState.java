@@ -1,10 +1,11 @@
-package controller;
+package state;
 
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
+import controller.GameController;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
@@ -21,17 +22,22 @@ public class BattleState implements GameState, BattleListener {
     private final GameController game;
     private final Player player = Player.getInstance();
     private Battle battle;
-    private String messages = ""; // everything that happened since the player's last move
+    private String messages = ""; // everything that happened in the latest move
+    private String warningReason;  // what's wrong with the edit the player tried
 
     public BattleState(GameController game) {
         this.game = game;
         // Temporary: skips the fight and counts as a win, for testing
         screen.setOnSkip(game::showExploration);
         screen.setOnAttack(this::attack);
-        screen.setOnVariantTyped(this::changeVariant);
+        screen.setOnTryAgain(this::tryAgain);
+        screen.setOnVariantTyped(name -> {
+            battle.resetWarning(); // every wrong name asks first
+            changeVariant(name);
+        });
     }
 
-    // Starts a fight with the monster the MC met
+    // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
         // Temporary: the same fight, but the monster has no abilities
         Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
@@ -46,33 +52,56 @@ public class BattleState implements GameState, BattleListener {
     private void attack() {
         clearMessages();
         if (!battle.canAttack()) {
-            onMessage("It's floating out of reach! Change its variant first.");
+            onMessage("It floats beyond your reach! Change its variant first.");
             return;
         }
-        battle.playerAttack();
-        finishTurn();
+        screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
     }
 
     private void changeVariant(String name) {
         clearMessages();
         EditResult result = battle.changeVariant(name);
+        if (result == EditResult.APPLIED) {
+            Monster monster = battle.getMonster();
+            onMessage("You reshaped the " + monster.getSpecies() + " into its " + monster.getVariant().getName() + " form!");
+        }
+        if (result == EditResult.WARNED) {
+            screen.askToGlitch(warningReason, () -> changeVariant(name)); // trying it again glitches the monster
+        }
+        if (result == EditResult.GLITCHED) {
+            onMessage("The monster glitched!");
+        }
         // A refused edit or a warning is free, so it's still the player's turn
         if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
             finishTurn();
         }
     }
 
-    // The monster's turn, then what happens if someone won
+    // The monster's turn, unless the player just won
     private void finishTurn() {
-        if (!battle.isOver()) {
-            battle.monsterTurn();
+        if (battle.isOver()) {
+            checkResult();
+        } else {
+            screen.playMonsterAttack(player, this::monsterHit, this::checkResult);
         }
+    }
+
+    private void monsterHit() {
+        clearMessages(); // so the player's hit and the monster's hit show one at a time
+        battle.monsterTurn();
+    }
+
+    private void checkResult() {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
         } else if (battle.isOver()) {
-            battle.retry();
-            onMessage("You lost! The fight starts over.");
+            screen.showBattleFailed();
         }
+    }
+
+    private void tryAgain() {
+        clearMessages();
+        battle.retry();
     }
 
     private void clearMessages() {
@@ -95,12 +124,12 @@ public class BattleState implements GameState, BattleListener {
     @Override
     public void onMessage(String text) {
         messages += text + "\n";
-        screen.showMessage(messages);
+        screen.showMessage(messages.strip());
     }
 
     @Override
     public void onWarning(String reason) {
-        onMessage("Warning: " + reason + ". One more mistake and the monster glitches!");
+        warningReason = reason;
     }
 
     // ---- GameState ----
