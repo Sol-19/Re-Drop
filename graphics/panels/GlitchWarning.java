@@ -1,49 +1,60 @@
 package graphics.panels;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Popup;
-import javafx.stage.Window;
 
 /*
 Summary:
-Asks the player before an edit that would glitch the monster.
-X, Esc or clicking outside it cancels the edit.
+Asks the player before an edit that would glitch the monster. It covers the whole screen,
+so nothing else can be clicked. X, Esc or clicking outside the box cancels the edit.
  */
-public class GlitchWarning extends Popup {
+public class GlitchWarning extends StackPane {
     private final Label reason = new Label();
     private final Button proceedButton = new Button("Proceed");
 
     public GlitchWarning() {
         Button closeButton = new Button("X");
-        closeButton.setOnAction(e -> hide());
-        // So the Enter that sent the name can't press them by accident
-        closeButton.setFocusTraversable(false);
-        proceedButton.setFocusTraversable(false);
+        closeButton.setOnAction(e -> setVisible(false));
+        StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
 
-        HBox top = new HBox(closeButton);
-        top.setAlignment(Pos.TOP_RIGHT);
-        VBox box = new VBox(12, top, reason, new Label("This edit will glitch the monster!"), proceedButton);
-        box.setAlignment(Pos.CENTER);
-        box.setStyle("-fx-background-color: white; -fx-border-color: firebrick; -fx-border-width: 3;"
-                + "-fx-padding: 12 30 20 30; -fx-font-size: 18;");
+        VBox text = new VBox(12, new Label("WARNING"), reason,
+                new Label("This edit will glitch the monster!"), proceedButton);
+        text.setAlignment(Pos.CENTER);
+        text.setPadding(new Insets(10, 60, 10, 60)); // keeps the text away from the X
 
-        getContent().add(box);
-        setAutoHide(true); // closes when the player clicks outside it
+        StackPane box = new StackPane(text, closeButton);
+        box.setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: 18;");
+        box.setPadding(new Insets(12));
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
+        getChildren().add(box);
+
+        setVisible(false);
+        setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ESCAPE) {
+                setVisible(false);
+            }
+        });
+        setOnMouseClicked(e -> {
+            if (e.getTarget() == this) { // outside the box
+                setVisible(false);
+            }
+        });
     }
 
-    // Shows it in the middle of the window. Runs onProceed only if the player goes ahead
-    public void ask(String text, Window window, Runnable onProceed) {
+    // Runs onProceed only if the player goes ahead
+    public void ask(String text, Runnable onProceed) {
         reason.setText(text);
         proceedButton.setOnAction(e -> {
-            hide();
+            setVisible(false);
             onProceed.run();
         });
-        show(window);
-        setX(window.getX() + (window.getWidth() - getWidth()) / 2);
-        setY(window.getY() + (window.getHeight() - getHeight()) / 2);
+        setVisible(true);
+        requestFocus(); // so it hears Esc
     }
 }
