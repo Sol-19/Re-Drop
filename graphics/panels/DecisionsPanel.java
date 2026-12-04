@@ -1,5 +1,6 @@
 package graphics.panels;
 
+import graphics.assets.CodeBlock;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

@@ -1,9 +1,9 @@
 package graphics.panels;
 
-import entities.Entity;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
+import graphics.assets.HealthBar;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
 import items.weapons.Weapon;
@@ -12,7 +12,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -29,10 +28,9 @@ public class BattlePanel extends BorderPane {
     private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the sprites' height
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
 
-    private final Label playerLabel = new Label();
-    private final ProgressBar playerHpBar = new ProgressBar();
-    private final Label monsterLabel = new Label();
-    private final ProgressBar monsterHpBar = new ProgressBar();
+    private final HealthBar playerHealth = new HealthBar();
+    private final Label monsterName = new Label();
+    private final HealthBar monsterHealth = new HealthBar();
     private final PlayerSprite playerSprite = new PlayerSprite();
     private final MonsterSprite monsterSprite = new MonsterSprite();
     private final Button skipButton = new Button("SKIP BATTLE");
@@ -42,8 +40,8 @@ public class BattlePanel extends BorderPane {
     public BattlePanel() {
         setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
         setPadding(new Insets(10));
-        setLeft(new VBox(5, playerLabel, playerHpBar));
-        setRight(new VBox(5, monsterLabel, monsterHpBar));
+        setLeft(new VBox(new Label("Player"), playerHealth));
+        setRight(new VBox(monsterName, monsterHealth));
 
         skipButton.setFocusTraversable(false); // so Space can't skip the battle by accident
         message.setStyle("-fx-background-color: #303030; -fx-text-fill: white; -fx-padding: 6 16;");
@@ -83,13 +81,12 @@ public class BattlePanel extends BorderPane {
 
     // Call this again whenever HP or the monster's variant changes
     public void showFighters(Player player, Monster monster) {
-        playerLabel.setText("Player\n" + hpText(player));
-        playerHpBar.setProgress(hpPercent(player));
+        playerHealth.show(player);
         playerSprite.hold(player.getEquippedWeapon());
 
         Variant variant = monster.getVariant();
-        monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
-        monsterHpBar.setProgress(hpPercent(monster));
+        monsterName.setText(variant.getName() + " (" + monster.getElement() + ")");
+        monsterHealth.show(monster);
         monsterSprite.show(variant, monster instanceof GlitchDecorator);
     }
 
@@ -105,22 +102,22 @@ public class BattlePanel extends BorderPane {
     public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
         monsterSprite.attack(attackDistance(), () -> {
             onHit.run();
-            playerSprite.hit(player);
+            playerSprite.hit(() -> recover(player));
         }, onFinished);
+    }
+
+    // After a hit, the player stands again, or falls if she has no HP left
+    private void recover(Player player) {
+        if (player.isAlive()) {
+            playerSprite.hold(player.getEquippedWeapon());
+        } else {
+            playerSprite.lieDown();
+        }
     }
 
     // How far a fighter moves to reach the other one
     private double attackDistance() {
         double gap = monsterSprite.getFrontX() - playerSprite.getBoundsInParent().getMaxX();
         return gap + playerSprite.getFitHeight() * OVERLAP;
-    }
-
-    private String hpText(Entity entity) {
-        return "HP: " + entity.getHealthPoints() + " / " + entity.getMaxHealthPoints();
-    }
-
-    // ProgressBar needs a number from 0.0 (empty) to 1.0 (full)
-    private double hpPercent(Entity entity) {
-        return (double) entity.getHealthPoints() / entity.getMaxHealthPoints();
     }
 }

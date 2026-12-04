@@ -6,15 +6,10 @@ import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import story.Act0;
 import story.StoryScene;
 
 /*
@@ -31,28 +26,21 @@ public class ExplorationPanel extends StackPane {
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
-    private final Label hpLabel = new Label();
-    private final ProgressBar hpBar = new ProgressBar();
-    private final Label codeBlocksLabel = new Label();
-    private final Button inventoryButton = new Button("Inventory (I)");
-    private final HBox playerBox = new HBox(20);
+    private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
     private final Label background = new Label();
 
     private StoryScene scene;
-    private double playerX; // the player's left side, as part of the screen's width
+    private double playerX; // where the player's left side is drawn, as part of the screen's width
     private String aheadSprite = "";
     private double aheadX;
 
     public ExplorationPanel() {
         getChildren().add(world);
         world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
-        inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
-        inventoryButton.setOnAction(e -> toggleInventory());
-        playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar), codeBlocksLabel, inventoryButton);
-        playerBox.setAlignment(Pos.CENTER_LEFT);
-        addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
+        playerInfo.setOnInventory(this::toggleInventory);
+        addBorderedBox(playerInfo, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
         addBorderedBox(background, Pos.TOP_CENTER, 50);
 
@@ -70,14 +58,14 @@ public class ExplorationPanel extends StackPane {
 
     // Opens the inventory, or closes it if it's open. Does nothing if it's turned off or the player doesn't have one yet
     public void toggleInventory() {
-        if (playerBox.isVisible() && !inventoryButton.isDisabled()) {
+        if (playerInfo.canOpenInventory()) {
             inventory.setVisible(!inventory.isVisible());
         }
     }
 
     // Turning it off also closes it
     public void setInventoryEnabled(boolean enabled) {
-        inventoryButton.setDisable(!enabled);
+        playerInfo.setInventoryEnabled(enabled);
         if (!enabled) {
             inventory.setVisible(false);
         }
@@ -89,9 +77,7 @@ public class ExplorationPanel extends StackPane {
 
     // Shows the player's HP, Code Blocks and weapons
     public void showPlayer(Player player) {
-        hpLabel.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints());
-        hpBar.setProgress((double) player.getHealthPoints() / player.getMaxHealthPoints());
-        codeBlocksLabel.setText("Code Blocks: " + player.getCodeBlocks());
+        playerInfo.showPlayer(player);
         inventory.showWeapons(player);
     }
 
@@ -100,16 +86,16 @@ public class ExplorationPanel extends StackPane {
         playerX = scene.startX();
         player.stand();
         player.faceRight();
-        playerBox.setVisible(scene != Act0.CAS); // she's a normal student until she wakes up in the dungeon
+        playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
         background.setText(scene.background());
         drawWorld();
     }
 
-    // A negative distance runs left. Stops at the edges of the screen
-    public void movePlayer(double distance) {
-        playerX = Math.clamp(playerX + distance, 0, 1 - PLAYER_WIDTH);
-        if (distance < 0) {
+    // Runs to x. A direction of -1 faces left and 1 faces right
+    public void movePlayer(double x, int direction) {
+        playerX = x;
+        if (direction < 0) {
             player.faceLeft();
         } else {
             player.faceRight();
@@ -128,10 +114,6 @@ public class ExplorationPanel extends StackPane {
             setInventoryEnabled(true);
             onFinished.run();
         });
-    }
-
-    public double getPlayerX() {
-        return playerX;
     }
 
     // Shows a monster or chest a little past x, so the player stops in front of it. "" shows nothing

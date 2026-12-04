@@ -2,9 +2,10 @@ package graphics.screens;
 
 import entities.Monster;
 import entities.Player;
-import graphics.panels.BattleFailed;
+import graphics.panels.BattleFailedPanel;
 import graphics.panels.BattlePanel;
-import graphics.panels.GlitchWarning;
+import graphics.panels.GlitchWarningPanel;
+import graphics.panels.OmnisPagePanel;
 import graphics.panels.PlayerControlPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
@@ -15,22 +16,25 @@ import javafx.scene.layout.VBox;
 /*
 Summary:
 The battle screen. The arena takes the top half, and the bottom row
-holds Decisions, Terminal and Omnis side by side. The glitch warning and
-the battle failed screen show on top of everything.
+holds Decisions, Terminal and Omnis side by side. The Omnis page, the glitch warning
+and the battle failed screen show on top of everything.
  */
 public class BattleScreen extends StackPane {
     private final BattlePanel battlePanel = new BattlePanel();
     private final PlayerControlPanel playerControlPanel = new PlayerControlPanel();
-    private final GlitchWarning glitchWarning = new GlitchWarning();
-    private final BattleFailed battleFailed = new BattleFailed();
+    private final OmnisPagePanel omnisPagePanel = new OmnisPagePanel();
+    private final GlitchWarningPanel glitchWarningPanel = new GlitchWarningPanel();
+    private final BattleFailedPanel battleFailedPanel = new BattleFailedPanel();
 
     public BattleScreen() {
         setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
         battlePanel.prefHeightProperty().bind(heightProperty().divide(2));
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
+        playerControlPanel.setOnOpenOmnis(omnisPagePanel::open);
 
-        getChildren().addAll(new VBox(battlePanel, playerControlPanel), glitchWarning, battleFailed);
+        getChildren().addAll(new VBox(battlePanel, playerControlPanel),
+                omnisPagePanel, glitchWarningPanel, battleFailedPanel);
     }
 
     public void showFighters(Player player, Monster monster) {
@@ -60,11 +64,11 @@ public class BattleScreen extends StackPane {
     }
 
     public void showBattleFailed() {
-        battleFailed.setVisible(true);
+        battleFailedPanel.setVisible(true);
     }
 
     public void setOnTryAgain(Runnable action) {
-        battleFailed.setOnTryAgain(action);
+        battleFailedPanel.setOnTryAgain(action);
     }
 
     public void showMessage(String text) {
@@ -73,7 +77,7 @@ public class BattleScreen extends StackPane {
 
     // Asks before an edit that would glitch the monster. Runs onProceed only if the player goes ahead
     public void askToGlitch(String reason, Runnable onProceed) {
-        glitchWarning.ask(reason, onProceed);
+        glitchWarningPanel.ask(reason, onProceed);
     }
 
     public void setOnAttack(Runnable action) {
