@@ -72,9 +72,12 @@ public class DialoguePanel extends BorderPane {
 
     public void showLine(Line line) {
         speaker.setText(line.speaker());
-        boolean isPlayer = line.speaker().equals("Player");
-        portrait.setGraphic(isPlayer ? face : null);
-        portrait.setText(isPlayer ? "" : "PORTRAIT"); // the others don't have art yet
+        ImageView picture = switch (line.speaker()) {
+            case "Player" -> face;
+            default -> null; // no art yet
+        };
+        portrait.setGraphic(picture);
+        portrait.setText(picture == null ? "PORTRAIT" : "");
         streamedText.setText("");
         hiddenText.setText(line.text());
         streaming.playFromStart();
