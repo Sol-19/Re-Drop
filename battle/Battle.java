@@ -193,7 +193,7 @@ public class Battle {
     private void glitchedStrike() {
         monster.glitch();
         events.monsterChanged(monster);
-        player.setHealthPoints(player.getHealthPoints() - monster.getAttackPoints());
+        player.takeDamage(monster.getAttackPoints());
         events.playerChanged(player);
         endBattle(BattleResult.GLITCHED);
     }
@@ -203,7 +203,7 @@ public class Battle {
     // The monster's one hit on its turn (BR-8)
     private int monsterHit() {
         int damage = DamageCalculator.monsterDamage(monster);
-        player.setHealthPoints(player.getHealthPoints() - damage);
+        player.takeDamage(damage);
         events.message("It hits for " + damage);
         events.playerChanged(player);
         checkEnd();
