@@ -8,7 +8,6 @@ import battle.events.BattleResult;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
-import java.util.Random;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 
@@ -36,7 +35,7 @@ public class BattleState implements GameState, BattleListener {
     public void startFight(Encounter encounter) {
         // Temporary: the same fight, but the monster has no abilities
         Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
-        battle = new Battle(player, noAbilities, new Random());
+        battle = new Battle(player, noAbilities);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
         clearMessages();
