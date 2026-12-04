@@ -118,12 +118,12 @@ public class ExplorationScreen extends StackPane {
         explorationPanel.setInventoryEnabled(true);
     }
 
-    public boolean isTyping() {
-        return dialoguePanel.isTyping();
+    public boolean isStreaming() {
+        return dialoguePanel.isStreaming();
     }
 
-    public void finishTyping() {
-        dialoguePanel.finishTyping();
+    public void finishStreaming() {
+        dialoguePanel.finishStreaming();
     }
 
     public boolean isTalking() {

@@ -151,8 +151,8 @@ public class ExplorationState implements GameState {
 
     // The first press shows the whole line, the second one goes to the next line
     private void skipDialogue(GameController game) {
-        if (screen.isTyping()) {
-            screen.finishTyping();
+        if (screen.isStreaming()) {
+            screen.finishStreaming();
         } else {
             nextLine(game);
         }
