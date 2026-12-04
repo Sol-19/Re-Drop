@@ -24,8 +24,8 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
     - Its hits do HIT_SCALE of the part's damage (see the tuning note below).
     - A glitch (a second wrong edit) corrupts the selected part. It attacks next, and that hit loses the fight.
 
-    Damage, edit rules and events are the same classes Battle uses.
-    Edits cost 1 Code Block and not the turn; only attacking ends the player's turn.
+    Fight runs the turns, the edits, the glitch and retry the same way it does for Battle;
+    ChimeraBattle only fills in the parts above.
      */
     /*
     Tuning knob: how much of its damage each Chimera hit does. A simulation (the player has 100 HP

@@ -14,14 +14,44 @@ import items.weapons.Weapon;
 import java.util.function.Consumer;
 import variants.Effectiveness;
 
-/*
-Summary:
-What the screens need from a fight, so BattleState can run a normal Battle and the
-Chimera's ChimeraBattle the same way. See Battle for how a fight is driven.
-In a ChimeraBattle, getMonster() is the part the player has selected, and the
-attack and the edits go to that part.
- */
 public abstract class Fight {
+    /*
+    Summary:
+    A fight between the player and an encounter (battle-rules §1): a normal Battle, or the
+    Chimera's ChimeraBattle. Its one job is the turn flow: whose turn it is, what happens in
+    what order, and when the fight ends. The player goes first. On their turn they can make
+    edits (1 Code Block each, BR-3), then they attack and the enemy takes its turn.
+    A win or a loss is checked after every hit (BR-5).
+
+    Fight holds everything the two fights share, and it fixes the order of every step:
+    playerAttack(), the edits, monsterTurn() and retry() are final here (Template Method).
+    A subclass only fills in what's different through the protected abstract methods:
+    which enemies there are, how they start their turn and hit, and how they're named and shown.
+
+    The details are asked of the classes that own them, one folder per job:
+    - combat/     DamageCalculator: how much damage a hit does (BR-9, BR-10)
+    - edits/      EditRules: whether an edit is applied, refused, warned or glitched (BR-20 to BR-25)
+    - encounters/ Encounter: the scripted fight and its special rule (E1's attack lock)
+    - events/     BattleEvents: telling the listeners what happened (Observer)
+
+    A Fight is what the rest of the game (the GUI, the console) should call.
+    The helpers above are public only because they sit in sub-packages.
+
+    How to drive a fight: on the player's turn, call playerAttack() or one of the edits.
+    If that ends the player's turn (an attack, or an edit that answers GLITCHED) and the fight
+    isn't over, call monsterTurn(). isPlayerTurn() says whose turn it is, e.g. to turn
+    the buttons on or off, or to wait for an animation before the monster acts.
+    The attack and the edits go to getMonster(): in a ChimeraBattle, the part the player selected.
+
+    The player's equipped weapon is taken when the fight starts and kept for the whole
+    fight, retries included (BR-12): no switching weapons mid-fight.
+
+    It never prints anything: the listeners hear what happened, and attacks still return
+    their damage. Nothing is random (BR-6): the same choices always play out the same way.
+
+    Abilities never appear here by name. The enemy's abilities only change numbers,
+    which DamageCalculator and Monster.startTurn read through the three interfaces.
+     */
     private final Player player;
     private final Encounter encounter;
     private final Weapon weapon;          // locked for the whole fight (BR-12)
@@ -65,10 +95,14 @@ public abstract class Fight {
         return result;
     }
 
+    // The enemy the attack and the edits go to. It can change on a retry (and in a
+    // ChimeraBattle when the player selects a part), so always ask the fight for it.
     public abstract Monster getMonster();
 
+    // False when the attack is locked (E1's floating slime). The menu hides Attack then.
     public abstract boolean canAttack();
 
+    // True when the player can't attack and has no Code Blocks left to change that
     public abstract boolean isStuck();
 
     // ---- The player's turn: attack ----
@@ -150,7 +184,7 @@ public abstract class Fight {
         events.playerChanged(player);
     }
 
-    // ---- For Battle and ChimeraBattle ----
+    // ---- For Battle and ChimeraBattle: what they can use ----
 
     protected Player getPlayer() {
         return player;
@@ -173,6 +207,17 @@ public abstract class Fight {
         glitched = false;
         player.setHealthPoints(player.getMaxHealthPoints());
     }
+
+    // One hit on the player, then the end check (BR-5). Returns the damage.
+    protected final int hitPlayer(String attackerName, int damage) {
+        player.takeDamage(damage);
+        events.message("The " + attackerName + " strikes you for " + damage + " damage!");
+        events.playerChanged(player);
+        checkEnd();
+        return damage;
+    }
+
+    // ---- For Battle and ChimeraBattle: what they fill in ----
 
     // Builds this attempt's enemies from the encounter
     protected abstract void createEnemies();
@@ -226,15 +271,6 @@ public abstract class Fight {
         glitchEnemy();
         playerTurn = false;
         afterEdit();
-    }
-
-    // One hit on the player, then the end check (BR-5). Returns the damage.
-    protected final int hitPlayer(String attackerName, int damage) {
-        player.takeDamage(damage);
-        events.message("The " + attackerName + " strikes you for " + damage + " damage!");
-        events.playerChanged(player);
-        checkEnd();
-        return damage;
     }
 
     // ---- Turns and the end ----

@@ -9,34 +9,13 @@ import entities.Player;
 public final class Battle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
     Summary:
-    One fight between the player and one encounter's monster (battle-rules §1).
-    Its one job is the turn flow: whose turn it is, what happens in what order,
-    and when the fight ends. The player goes first. On their turn they can make
-    edits (1 Code Block each), then they attack and the monster takes its turn. A win or a loss is checked
-    after every hit (BR-5).
-
-    The details are asked of the classes that own them, one folder per job:
-    - combat/     DamageCalculator: how much damage a hit does (BR-9, BR-10)
-    - edits/      EditRules: whether an edit is applied, refused, warned or glitched (BR-20 to BR-25)
-    - encounters/ Encounter: the scripted fight and its special rule (E1's attack lock)
-    - events/     BattleEvents: telling the listeners what happened (Observer)
-
-    Battle is the one class the rest of the game (the GUI, the console) should call.
-    The helpers above are public only because they sit in sub-packages.
-
-    How to drive a fight: on the player's turn, call playerAttack() or one of the edits.
-    If that ends the player's turn (an attack, or an edit that answers GLITCHED) and the fight
-    isn't over, call monsterTurn(). isPlayerTurn() says whose turn it is, e.g. to turn
-    the buttons on or off, or to wait for an animation before the monster acts.
-
-    The player's equipped weapon is taken when the battle starts and kept for the whole
-    fight, retries included (BR-12): no switching weapons mid-fight.
-
-    It never prints anything: the listeners hear what happened, and attacks still return
-    their damage. Nothing is random (BR-6): the same choices always play out the same way.
-
-    Abilities never appear here by name. The monster's abilities only change numbers,
-    which DamageCalculator and Monster.startTurn read through the three interfaces.
+    One fight between the player and one encounter's monster (E1 to E4).
+    Fight runs the turns (see Fight for how a fight is driven); Battle only fills in
+    what's different about a single monster:
+    - a fresh monster from the encounter on every attempt
+    - E1's lock: Attack is off while the slime floats (EncounterRule.FLOATING)
+    - the monster's own start-of-turn effects and its full-damage hit (BR-7, BR-8, BR-10)
+    - a glitch wraps the monster in a GlitchDecorator (BR-25)
      */
     private Monster monster; // made again for each attempt
 
@@ -45,13 +24,12 @@ public final class Battle extends Fight { // final: the constructor calls startA
         startAttempt();
     }
 
-    // The monster can change on a retry, so always ask the battle for it
     @Override
     public Monster getMonster() {
         return monster;
     }
 
-    // False while E1's monster is still floating (EncounterRule.FLOATING). The menu hides Attack then.
+    // False while E1's monster is still floating (EncounterRule.FLOATING)
     @Override
     public boolean canAttack() {
         return !getEncounter().isAttackLocked(monster);
@@ -63,7 +41,7 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return !canAttack() && getPlayer().getCodeBlocks() == 0;
     }
 
-    // A fresh monster for each attempt (startAttempt() makes the edit rules to go with it)
+    // A fresh monster for each attempt (Fight.startAttempt() makes the edit rules to go with it)
     @Override
     protected void createEnemies() {
         monster = getEncounter().createMonster();
