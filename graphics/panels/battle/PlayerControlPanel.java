@@ -2,6 +2,7 @@ package graphics.panels.battle;
 
 import entities.Monster;
 import entities.Player;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -39,5 +40,9 @@ public class PlayerControlPanel extends HBox {
 
     public void setOnVariantTyped(Consumer<String> action) {
         terminalPanel.setOnVariantTyped(action);
+    }
+
+    public void setOnAbilityTyped(BiConsumer<Integer, String> action) {
+        terminalPanel.setOnAbilityTyped(action);
     }
 }

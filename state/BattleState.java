@@ -1,5 +1,6 @@
 package state;
 
+import abilities.Ability;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
@@ -9,6 +10,7 @@ import controller.GameController;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
+import java.util.function.Supplier;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 
@@ -31,10 +33,8 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnSkip(game::showExploration);
         screen.setOnAttack(this::attack);
         screen.setOnTryAgain(this::tryAgain);
-        screen.setOnVariantTyped(name -> {
-            battle.resetWarning(); // every wrong name asks first
-            changeVariant(name);
-        });
+        screen.setOnVariantTyped(this::changeVariant);
+        screen.setOnAbilityTyped(this::changeAbility);
     }
 
     // Starts a fight with the monster the player met
@@ -45,7 +45,7 @@ public class BattleState implements GameState, BattleListener {
         clearMessages();
     }
 
-    // ---- The player's turn: attack, or change the variant ----
+    // ---- The player's turn: attack, or edit the monster ----
 
     private void attack() {
         clearMessages();
@@ -57,21 +57,40 @@ public class BattleState implements GameState, BattleListener {
     }
 
     private void changeVariant(String name) {
+        edit(() -> battle.changeVariant(name),
+                "You reshaped the " + battle.getMonster().getSpecies() + " into its " + name + " form!");
+    }
+
+    // Adds an ability if the slot is open
+    private void changeAbility(int slot, String name) {
+        Monster monster = battle.getMonster();
+        Ability old = monster.getAbility(slot);
+        if (old == null) {
+            edit(() -> battle.addAbility(slot, name), "The " + monster.getSpecies() + " gained the power of " + name + "!");
+        } else {
+            edit(() -> battle.changeAbility(slot, name), "The power of " + old.getName() + " became " + name + "!");
+        }
+    }
+
+    // The message shows if the edit works
+    private void edit(Supplier<EditResult> change, String message) {
+        battle.resetWarning(); // every wrong edit asks first
+        tryEdit(change, message);
+    }
+
+    private void tryEdit(Supplier<EditResult> change, String message) {
         clearMessages();
-        EditResult result = battle.changeVariant(name);
-        if (result == EditResult.APPLIED) {
-            Monster monster = battle.getMonster();
-            onMessage("You reshaped the " + monster.getSpecies() + " into its " + monster.getVariant().getName() + " form!");
-        }
-        if (result == EditResult.WARNED) {
-            screen.askToGlitch(warningReason, () -> changeVariant(name)); // trying it again glitches the monster
-        }
-        if (result == EditResult.GLITCHED) {
-            onMessage("The monster glitched!");
-        }
-        // A refused edit or a warning is free, so it's still the player's turn
-        if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
-            finishTurn();
+        switch (change.get()) {
+            case APPLIED -> {
+                onMessage(message);
+                finishTurn();
+            }
+            case WARNED -> screen.askToGlitch(warningReason, () -> tryEdit(change, message)); // trying it again glitches the monster
+            case GLITCHED -> {
+                onMessage("The monster glitched!");
+                finishTurn();
+            }
+            case REFUSED -> { } // free, so it's still the player's turn
         }
     }
 
