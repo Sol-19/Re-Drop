@@ -1,4 +1,4 @@
-package graphics.panels;
+package graphics.assets;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
