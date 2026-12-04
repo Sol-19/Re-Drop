@@ -1,5 +1,6 @@
 package graphics.assets;
 
+import items.weapons.Weapon;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.image.Image;
@@ -28,6 +29,16 @@ public class PlayerSprite extends ImageView {
 
     public void stand() {
         setImage(IDLE);
+    }
+
+    // Stands with the weapon in her hands
+    public void hold(Weapon weapon) {
+        setImage(Sprites.load(switch (weapon.getName()) {
+            case "EarthHammer" -> "mc/hammer-idle";
+            case "WaterBow" -> "mc/bow-idle";
+            case "WindGauntlet" -> "mc/gauntlet-idle";
+            default -> "mc/idle"; // there's no Dagger sprite yet
+        }));
     }
 
     // Switches between the running sprites as x (a part of the screen's width) changes

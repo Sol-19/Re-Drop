@@ -1,6 +1,8 @@
 package controller;
 
+import entities.Player;
 import graphics.screens.ExplorationScreen;
+import items.weapons.Weapon;
 import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
@@ -13,6 +15,7 @@ import story.StoryStep;
 /*
 Summary:
 Walking through the story. Holding Left/Right or A/D walks, and Z, Space or Enter skips to the next line of dialogue.
+I opens and closes the inventory, and Esc closes it.
  */
 public class ExplorationState implements GameState {
     private static final double STEP = 0.004; // how far the MC walks each frame, as part of the screen's width
@@ -34,8 +37,19 @@ public class ExplorationState implements GameState {
     };
 
     public ExplorationState() {
+        screen.setOnWeaponChosen(this::equip);
         screen.showScene(SCENES.get(sceneIndex));
         startStep();
+    }
+
+    // Call this again whenever the player's HP, Code Blocks or weapons change
+    public void showPlayer() {
+        screen.showPlayer(Player.getInstance());
+    }
+
+    private void equip(Weapon weapon) {
+        Player.getInstance().equip(weapon);
+        showPlayer();
     }
 
     @Override
@@ -50,14 +64,19 @@ public class ExplorationState implements GameState {
             walkTimer.start();
             return;
         }
+        boolean closes = key == KeyCode.ESCAPE && screen.isInventoryOpen();
+        if ((key == KeyCode.I || closes) && !screen.isFading()) {
+            screen.toggleInventory();
+            return;
+        }
         boolean skips = key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER;
-        if (skips && screen.isTalking() && !screen.isFading()) {
+        if (skips && screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen()) {
             skipDialogue(game);
         }
     }
 
     private boolean canWalk() {
-        return !screen.isTalking() && !screen.isFading() && !gettingUp;
+        return !screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen() && !gettingUp;
     }
 
     @Override
@@ -83,20 +102,22 @@ public class ExplorationState implements GameState {
             return;
         }
         if (!canWalk()) {
+            stand();
             return; // the MC walks again after this if the key is still held
         }
         screen.movePlayer(direction * STEP);
         checkStory();
-        if (!canWalk()) {
-            screen.stopPlayer();
-        }
     }
 
     private void stopWalking() {
         walkTimer.stop();
         direction = 0;
-        if (canWalk()) {
-            screen.stopPlayer(); // otherwise she's already standing, or still getting up
+        stand();
+    }
+
+    private void stand() {
+        if (!gettingUp) { // otherwise she'd stand up too early
+            screen.stopPlayer();
         }
     }
 

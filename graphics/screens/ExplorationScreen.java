@@ -1,7 +1,10 @@
 package graphics.screens;
 
+import entities.Player;
 import graphics.panels.DialoguePanel;
 import graphics.panels.ExplorationPanel;
+import items.weapons.Weapon;
+import java.util.function.Consumer;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -63,6 +66,22 @@ public class ExplorationScreen extends StackPane {
         return black.isVisible();
     }
 
+    public void showPlayer(Player player) {
+        explorationPanel.showPlayer(player);
+    }
+
+    public void setOnWeaponChosen(Consumer<Weapon> action) {
+        explorationPanel.setOnWeaponChosen(action);
+    }
+
+    public void toggleInventory() {
+        explorationPanel.toggleInventory();
+    }
+
+    public boolean isInventoryOpen() {
+        return explorationPanel.isInventoryOpen();
+    }
+
     public void showScene(StoryScene scene) {
         explorationPanel.showScene(scene);
     }
@@ -91,10 +110,12 @@ public class ExplorationScreen extends StackPane {
     public void showLine(Line line) {
         dialoguePanel.showLine(line);
         dialoguePanel.setVisible(true);
+        explorationPanel.setInventoryEnabled(false);
     }
 
     public void hideDialogue() {
         dialoguePanel.setVisible(false);
+        explorationPanel.setInventoryEnabled(true);
     }
 
     public boolean isTyping() {

@@ -7,7 +7,8 @@ import java.util.List;
 public class Player extends Entity{
     /*
     Summary:
-    This is a class for the Player. Its starting stats are the constants below.
+    This is a class for the Player. There's only one in the whole game (a Singleton), so everything
+    gets the same HP, Code Blocks and weapons from Player.getInstance(). Its starting stats are the constants below.
     The player starts with the Dagger (equipped) and no Code Blocks.
     Code Blocks are spent on edits; weapons are found in chests and kept in the inventory.
 
@@ -17,15 +18,21 @@ public class Player extends Entity{
     private static final int STARTING_HP = 100;
     private static final int STARTING_ATTACK = 10;
 
+    private static final Player INSTANCE = new Player();
+
     private int codeBlocks = 0;
     private final List<Weapon> weapons = new ArrayList<>();
     private Weapon equippedWeapon;
 
-    public Player(){
+    private Player(){
         super(STARTING_HP, STARTING_ATTACK);
         Weapon dagger = new Dagger();
         weapons.add(dagger);
         equippedWeapon = dagger;
+    }
+
+    public static Player getInstance() {
+        return INSTANCE;
     }
 
     public int getCodeBlocks() {

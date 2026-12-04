@@ -44,7 +44,7 @@ public class ConsoleGame {
     };
 
     private final Scanner input;
-    private final Player player = new Player();
+    private final Player player = Player.getInstance();
 
     public ConsoleGame(Scanner input) {
         if (input == null) {

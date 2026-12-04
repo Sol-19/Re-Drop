@@ -1,11 +1,20 @@
 package graphics.panels;
 
+import entities.Player;
 import graphics.assets.PlayerSprite;
+import items.weapons.Weapon;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import story.Act0;
 import story.StoryScene;
 
 /*
@@ -22,6 +31,12 @@ public class ExplorationPanel extends StackPane {
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
     private Label omnis;
+    private final Label hpLabel = new Label();
+    private final ProgressBar hpBar = new ProgressBar();
+    private final Label codeBlocksLabel = new Label();
+    private final Button inventoryButton = new Button("Inventory (I)");
+    private final HBox playerBox = new HBox(20);
+    private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
     private final Label background = new Label();
 
@@ -32,13 +47,52 @@ public class ExplorationPanel extends StackPane {
 
     public ExplorationPanel() {
         getChildren().add(world);
-        addLabel(new Label("HP    Code Blocks    Weapons"), Pos.TOP_LEFT, 12);
-        addLabel(area, Pos.TOP_RIGHT, 12);
-        addLabel(background, Pos.TOP_CENTER, 50);
+        world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
+        inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
+        inventoryButton.setOnAction(e -> toggleInventory());
+        playerBox.getChildren().addAll(new VBox(5, hpLabel, hpBar), codeBlocksLabel, inventoryButton);
+        playerBox.setAlignment(Pos.CENTER_LEFT);
+        addBorderedBox(playerBox, Pos.TOP_LEFT, 12);
+        addBorderedBox(area, Pos.TOP_RIGHT, 12);
+        addBorderedBox(background, Pos.TOP_CENTER, 50);
+
+        inventory.setVisible(false);
+        getChildren().add(inventory); // added last so it's in front of everything
 
         // Redraw when the window changes size
         widthProperty().addListener(e -> drawWorld());
         heightProperty().addListener(e -> drawWorld());
+    }
+
+    public void setOnWeaponChosen(Consumer<Weapon> action) {
+        inventory.setOnWeaponChosen(action);
+    }
+
+    // Opens the inventory, or closes it if it's open. Does nothing if it's turned off or the MC doesn't have one yet
+    public void toggleInventory() {
+        if (playerBox.isVisible() && !inventoryButton.isDisabled()) {
+            inventory.setVisible(!inventory.isVisible());
+        }
+    }
+
+    // Turning it off also closes it
+    public void setInventoryEnabled(boolean enabled) {
+        inventoryButton.setDisable(!enabled);
+        if (!enabled) {
+            inventory.setVisible(false);
+        }
+    }
+
+    public boolean isInventoryOpen() {
+        return inventory.isVisible();
+    }
+
+    // Shows the player's HP, Code Blocks and weapons
+    public void showPlayer(Player player) {
+        hpLabel.setText("HP: " + player.getHealthPoints() + " / " + player.getMaxHealthPoints());
+        hpBar.setProgress((double) player.getHealthPoints() / player.getMaxHealthPoints());
+        codeBlocksLabel.setText("Code Blocks: " + player.getCodeBlocks());
+        inventory.showWeapons(player);
     }
 
     public void showScene(StoryScene newScene) {
@@ -46,6 +100,7 @@ public class ExplorationPanel extends StackPane {
         playerX = scene.startX();
         player.stand();
         player.faceRight();
+        playerBox.setVisible(scene != Act0.CAS); // she's a normal student until she wakes up in the dungeon
         area.setText(scene.name());
         background.setText(scene.background());
         drawWorld();
@@ -68,7 +123,11 @@ public class ExplorationPanel extends StackPane {
     }
 
     public void getUp(Runnable onFinished) {
-        player.getUp(onFinished);
+        setInventoryEnabled(false);
+        player.getUp(() -> {
+            setInventoryEnabled(true);
+            onFinished.run();
+        });
     }
 
     public double getPlayerX() {
@@ -82,11 +141,12 @@ public class ExplorationPanel extends StackPane {
         drawWorld();
     }
 
-    private void addLabel(Label label, Pos position, double top) {
-        label.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
-        StackPane.setAlignment(label, position);
-        StackPane.setMargin(label, new Insets(top, 12, 0, 12));
-        getChildren().add(label);
+    private void addBorderedBox(Region box, Pos position, double top) {
+        box.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
+        StackPane.setAlignment(box, position);
+        StackPane.setMargin(box, new Insets(top, 12, 0, 12));
+        getChildren().add(box);
     }
 
     private void drawWorld() {

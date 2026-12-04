@@ -3,17 +3,15 @@ package graphics.panels;
 import entities.Entity;
 import entities.Monster;
 import entities.Player;
+import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
-import graphics.assets.Sprites;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
-import variants.Species;
 import variants.Variant;
 
 /*
@@ -28,7 +26,7 @@ public class BattlePanel extends BorderPane {
     private final Label monsterLabel = new Label();
     private final ProgressBar monsterHpBar = new ProgressBar();
     private final PlayerSprite playerSprite = new PlayerSprite();
-    private final ImageView monsterSprite = new ImageView();
+    private final MonsterSprite monsterSprite = new MonsterSprite();
     private final Button skipButton = new Button("SKIP BATTLE");
 
     public BattlePanel() {
@@ -49,7 +47,6 @@ public class BattlePanel extends BorderPane {
 
         playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
         monsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        monsterSprite.setPreserveRatio(true);
     }
 
     public void setOnSkip(Runnable action) {
@@ -60,14 +57,12 @@ public class BattlePanel extends BorderPane {
     public void showFighters(Player player, Monster monster) {
         playerLabel.setText("Player\n" + hpText(player));
         playerHpBar.setProgress(hpPercent(player));
+        playerSprite.hold(player.getEquippedWeapon());
 
         Variant variant = monster.getVariant();
         monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
         monsterHpBar.setProgress(hpPercent(monster));
-
-        // The sprite folders are named after the variants, like GaleWolf
-        monsterSprite.setImage(Sprites.load("monsters/" + variant.getName() + "/idle2"));
-        monsterSprite.setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
+        monsterSprite.show(variant);
     }
 
     private String hpText(Entity entity) {

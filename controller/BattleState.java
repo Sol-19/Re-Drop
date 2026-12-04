@@ -1,24 +1,109 @@
 package controller;
 
+import battle.Battle;
+import battle.edits.EditResult;
 import battle.encounters.Encounter;
+import battle.events.BattleListener;
+import battle.events.BattleResult;
+import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
-import javafx.scene.layout.Pane;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
 
-public class BattleState implements GameState {
+/*
+Summary:
+Connects the battle screen to the Battle. The screen says what the player did, the Battle
+decides what happens, and the screen shows the result.
+ */
+public class BattleState implements GameState, BattleListener {
     private final BattleScreen screen = new BattleScreen();
+    private final GameController game;
+    private final Player player = Player.getInstance();
+    private Battle battle;
+    private String messages = ""; // everything that happened since the player's last move
 
     public BattleState(GameController game) {
-        // Temporary: skipping counts as a win, until the real battle is connected
+        this.game = game;
+        // Temporary: skips the fight and counts as a win, for testing
         screen.setOnSkip(game::showExploration);
+        screen.setOnAttack(this::attack);
+        screen.setOnVariantTyped(this::changeVariant);
     }
 
-    // Shows the monster the MC met
+    // Starts a fight with the monster the MC met
     public void startFight(Encounter encounter) {
-        // Temporary: a new player every fight, until the real battle is connected
-        screen.showFighters(new Player(), encounter.createMonster());
+        // Temporary: the same fight, but the monster has no abilities
+        Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
+        battle = new Battle(player, noAbilities);
+        battle.addListener(this);
+        screen.showFighters(player, battle.getMonster());
+        clearMessages();
     }
+
+    // ---- The player's turn: attack, or change the variant ----
+
+    private void attack() {
+        clearMessages();
+        if (!battle.canAttack()) {
+            onMessage("It's floating out of reach! Change its variant first.");
+            return;
+        }
+        battle.playerAttack();
+        finishTurn();
+    }
+
+    private void changeVariant(String name) {
+        clearMessages();
+        EditResult result = battle.changeVariant(name);
+        // A refused edit or a warning is free, so it's still the player's turn
+        if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
+            finishTurn();
+        }
+    }
+
+    // The monster's turn, then what happens if someone won
+    private void finishTurn() {
+        if (!battle.isOver()) {
+            battle.monsterTurn();
+        }
+        if (battle.getResult() == BattleResult.VICTORY) {
+            game.showExploration();
+        } else if (battle.isOver()) {
+            battle.retry();
+            onMessage("You lost! The fight starts over.");
+        }
+    }
+
+    private void clearMessages() {
+        messages = "";
+        screen.showMessage(messages);
+    }
+
+    // ---- What the Battle reports ----
+
+    @Override
+    public void onMonsterChanged(Monster monster) {
+        screen.showFighters(player, monster);
+    }
+
+    @Override
+    public void onPlayerChanged(Player player) {
+        screen.showFighters(player, battle.getMonster());
+    }
+
+    @Override
+    public void onMessage(String text) {
+        messages += text + "\n";
+        screen.showMessage(messages);
+    }
+
+    @Override
+    public void onWarning(String reason) {
+        onMessage("Warning: " + reason + ". One more mistake and the monster glitches!");
+    }
+
+    // ---- GameState ----
 
     @Override
     public Pane getScreen() {

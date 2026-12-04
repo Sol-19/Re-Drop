@@ -6,6 +6,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -16,7 +19,6 @@ The player's choices in battle: attack with a weapon, or use a Code Block to edi
  */
 public class DecisionsPanel extends VBox {
     private static final int ATTACK_FONT_SIZE = 18;
-    private static final int CODE_BLOCK_SIZE = 30;
 
     private final Button attackButton = new Button("ATTACK");
     private final Label codeBlocksLabel = new Label();
@@ -31,6 +33,7 @@ public class DecisionsPanel extends VBox {
 
         attackButton.setFont(Font.font(ATTACK_FONT_SIZE));
         attackButton.setMaxWidth(Double.MAX_VALUE); // lets it stretch to the panel's width
+        attackButton.setFocusTraversable(false); // so Space can't attack by accident
 
         trash.setStyle("-fx-border-color: #808080; -fx-border-style: dashed; -fx-padding: 4;");
         trash.setAlignment(Pos.CENTER);
@@ -38,22 +41,28 @@ public class DecisionsPanel extends VBox {
 
         getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks,
                 new Label("Attack with"), weapons, trash);
+    }
 
-        // Temporary: sample items until the player has real Code Blocks and weapons
-        showCodeBlocks(3);
-        showWeapons("Dagger", "Earth Hammer");
+    public void setOnAttack(Runnable action) {
+        attackButton.setOnAction(e -> action.run());
     }
 
     public void showCodeBlocks(int count) {
         codeBlocksLabel.setText("Code Blocks: " + count);
         codeBlocks.getChildren().clear();
         for (int i = 0; i < count; i++) {
-            Label block = new Label("{ }");
-            block.setStyle("-fx-border-color: #404040;");
-            block.setAlignment(Pos.CENTER);
-            block.setMinSize(CODE_BLOCK_SIZE, CODE_BLOCK_SIZE);
+            CodeBlock block = new CodeBlock();
+            block.setOnDragDetected(e -> dragCodeBlock(block));
             codeBlocks.getChildren().add(block);
         }
+    }
+
+    private void dragCodeBlock(CodeBlock block) {
+        Dragboard drag = block.startDragAndDrop(TransferMode.MOVE);
+        drag.setDragView(block.snapshot(null, null)); // the picture that follows the mouse
+        ClipboardContent content = new ClipboardContent();
+        content.putString(block.getText()); // JavaFX cancels the drag if it carries nothing
+        drag.setContent(content);
     }
 
     // Shows one button per weapon. The first weapon starts selected
