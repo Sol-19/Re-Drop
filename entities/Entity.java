@@ -64,7 +64,8 @@ public abstract class Entity {
         setHealthPoints(getHealthPoints() - amount);
     }
 
-    public void setAttackPoints(int attackPoints) {
+    // final: the constructor calls this, so a subclass must not override it (code-review R12)
+    public final void setAttackPoints(int attackPoints) {
         if (attackPoints < 0) {
             throw new IllegalArgumentException("Attack can't be negative");
         }
