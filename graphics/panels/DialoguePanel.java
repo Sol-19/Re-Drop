@@ -1,11 +1,14 @@
 package graphics.panels;
 
+import graphics.assets.Sprites;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -22,9 +25,15 @@ typed out one letter at a time.
  */
 public class DialoguePanel extends BorderPane {
     private static final int PORTRAIT_WIDTH = 130;
+    private static final int FACE_WIDTH = 110;
     private static final int TEXT_SIZE = 18;
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller types faster
 
+    // The MC's head, cut out of her standing sprite
+    private static final Rectangle2D HEAD = new Rectangle2D(22 * 8, 3 * 8, 30 * 8, 22 * 8); // Sprites makes every pixel 8 times bigger
+
+    private final Label portrait = new Label();
+    private final ImageView face = new ImageView(Sprites.load("mc/idle"));
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while typing
     private final Text typedText = new Text();
@@ -35,7 +44,10 @@ public class DialoguePanel extends BorderPane {
         setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
         setPadding(new Insets(12));
 
-        Label portrait = new Label("PORTRAIT");
+        face.setViewport(HEAD);
+        face.setPreserveRatio(true);
+        face.setFitWidth(FACE_WIDTH);
+        face.setScaleX(-1); // looks toward the words
         portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);
@@ -60,6 +72,9 @@ public class DialoguePanel extends BorderPane {
 
     public void showLine(Line line) {
         speaker.setText(line.speaker());
+        boolean isMc = line.speaker().equals("MC");
+        portrait.setGraphic(isMc ? face : null);
+        portrait.setText(isMc ? "" : "PORTRAIT"); // the others don't have art yet
         typedText.setText("");
         hiddenText.setText(line.text());
         typing.playFromStart();
