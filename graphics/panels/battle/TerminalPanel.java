@@ -2,9 +2,13 @@ package graphics.panels.battle;
 
 import abilities.Ability;
 import entities.Monster;
+import graphics.assets.CodeBlock;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.scene.control.TextField;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
 import javafx.scene.text.Font;
@@ -14,13 +18,14 @@ import javafx.scene.text.TextFlow;
 /*
 Summary:
 Shows the monster as a Java class: its variant after "extends" and its abilities after "implements".
-The underlined parts are the ones the player can edit. Dropping a Code Block on the variant
-turns it into a text box for the new name.
+The underlined parts are the ones the player can edit. Dropping a Code Block on one
+turns it into a text box for the new name. The abilities can also be dragged to the trash.
  */
 public class TerminalPanel extends TextFlow {
     private static final Font CODE_FONT = Font.font("Monospaced", 22);
 
     private Consumer<String> onVariantTyped;
+    private BiConsumer<Integer, String> onAbilityTyped;
 
     public TerminalPanel() {
         setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
@@ -35,47 +40,51 @@ public class TerminalPanel extends TextFlow {
         onVariantTyped = action;
     }
 
+    // The action gets the slot and the name the player typed
+    public void setOnAbilityTyped(BiConsumer<Integer, String> action) {
+        onAbilityTyped = action;
+    }
+
     // Call this again whenever the monster's variant or abilities change
     public void showMonster(Monster monster) {
         String variant = monster.getVariant().getName();
 
         getChildren().clear();
         addCode("class " + monster.getSpecies() + "_01 extends ");
-        acceptCodeBlock(addEditable(variant));
-        if (!monster.getAbilities().isEmpty()) {
-            addCode("\n        implements");
-            addAbilities(monster);
-        }
+        acceptCodeBlock(addEditable(variant), name -> onVariantTyped.accept(name));
+        addCode("\n        implements");
+        addAbilities(monster);
         addCode(" {\n\n    // inherited from " + variant + ":\n    // element = " + monster.getElement() + "\n}");
     }
 
-    private void acceptCodeBlock(Text variant) {
-        variant.setPickOnBounds(true); // the gaps between the letters count too
-        variant.setOnDragOver(e -> {
-            if (e.getGestureSource() != null) { // null means it was dragged in from another program
+    // Dropping a Code Block on the code lets the player type a new name for it
+    private void acceptCodeBlock(Text code, Consumer<String> onTyped) {
+        code.setPickOnBounds(true); // the gaps between the letters count too
+        code.setOnDragOver(e -> {
+            if (e.getGestureSource() instanceof CodeBlock) {
                 e.acceptTransferModes(TransferMode.MOVE);
             }
         });
-        variant.setOnDragDropped(e -> {
+        code.setOnDragDropped(e -> {
             e.setDropCompleted(true);
-            typeVariant(variant);
+            typeName(code, onTyped);
         });
     }
 
-    // Swaps the variant for a text box. Enter sends the new name, Esc cancels
-    private void typeVariant(Text variant) {
-        int position = getChildren().indexOf(variant);
+    // Swaps the code for a text box. Enter sends the new name, Esc cancels
+    private void typeName(Text code, Consumer<String> onTyped) {
+        int position = getChildren().indexOf(code);
         TextField input = new TextField();
         input.setFont(CODE_FONT);
         input.setOnAction(e -> {
-            getChildren().set(position, variant);
+            getChildren().set(position, code);
             if (!input.getText().isBlank()) {
-                onVariantTyped.accept(input.getText().trim());
+                onTyped.accept(input.getText().trim());
             }
         });
         input.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
-                getChildren().set(position, variant);
+                getChildren().set(position, code);
             }
         });
         getChildren().set(position, input);
@@ -85,17 +94,40 @@ public class TerminalPanel extends TextFlow {
     // Example: Guard, Empower /* 2 open slots */
     private void addAbilities(Monster monster) {
         String separator = " ";
-        for (Ability ability : monster.getAbilities()) {
-            addCode(separator);
-            addEditable(ability.getName());
-            separator = ", ";
+        int openSlots = 0;
+        int lastOpenSlot = 0; // a new ability goes here
+        for (int slot = 1; slot <= monster.getSlotCount(); slot++) {
+            Ability ability = monster.getAbility(slot);
+            if (ability == null) {
+                openSlots++;
+                lastOpenSlot = slot;
+            } else {
+                addCode(separator);
+                makeDraggable(addSlot(slot, ability.getName()), slot);
+                separator = ", ";
+            }
         }
-
-        int openSlots = monster.getSlotCount() - monster.getAbilities().size();
         if (openSlots > 0) {
             addCode(" ");
-            addEditable("/* " + openSlots + (openSlots == 1 ? " open slot */" : " open slots */"));
+            addSlot(lastOpenSlot, "/* " + openSlots + (openSlots == 1 ? " open slot */" : " open slots */"));
         }
+    }
+
+    private Text addSlot(int slot, String code) {
+        Text text = addEditable(code);
+        acceptCodeBlock(text, name -> onAbilityTyped.accept(slot, name));
+        return text;
+    }
+
+    // Lets the player drag an ability to the trash. The drag carries its slot
+    private void makeDraggable(Text ability, int slot) {
+        ability.setOnDragDetected(e -> {
+            Dragboard drag = ability.startDragAndDrop(TransferMode.MOVE);
+            drag.setDragView(ability.snapshot(null, null)); // the picture that follows the mouse
+            ClipboardContent content = new ClipboardContent();
+            content.putString(String.valueOf(slot));
+            drag.setContent(content);
+        });
     }
 
     private Text addEditable(String code) {

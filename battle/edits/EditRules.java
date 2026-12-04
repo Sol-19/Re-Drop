@@ -18,7 +18,7 @@ public final class EditRules {
     - otherwise:                applied, for 1 Code Block (BR-20)
 
     It answers with an EditResult. Battle then does what that means for the fight:
-    the monster's turn after APPLIED, an overpowered monster's turn after GLITCHED.
+    still the player's turn after APPLIED, an overpowered monster's turn after GLITCHED.
     The edit itself validates and applies itself through Monster (BR-22).
 
     One is made for each attempt at a fight, so the warning and the shake
@@ -27,7 +27,7 @@ public final class EditRules {
     Only Battle uses this class. It's public only because Battle sits in the parent package
     (Java has no "parent package only" access). Everything outside battle/ goes through Battle.
      */
-    private static final String SHAKE_REASON = "A wrong Code Block slipped in";
+    private static final String SHAKE_REASON = "The tremor twisted your spell!";
 
     private final Player player;
     private final EncounterRule rule;

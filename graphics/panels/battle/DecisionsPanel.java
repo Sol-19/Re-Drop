@@ -1,6 +1,7 @@
 package graphics.panels.battle;
 
 import graphics.assets.CodeBlock;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -14,6 +15,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 
 /*
 Summary:
@@ -48,6 +50,19 @@ public class DecisionsPanel extends VBox {
 
     public void setOnAttack(Runnable action) {
         attackButton.setOnAction(e -> action.run());
+    }
+
+    // The action gets the slot of the ability dropped in the trash
+    public void setOnAbilityTrashed(Consumer<Integer> action) {
+        trash.setOnDragOver(e -> {
+            if (e.getGestureSource() instanceof Text) { // an ability, not a Code Block
+                e.acceptTransferModes(TransferMode.MOVE);
+            }
+        });
+        trash.setOnDragDropped(e -> {
+            e.setDropCompleted(true);
+            action.accept(Integer.valueOf(e.getDragboard().getString()));
+        });
     }
 
     public void showCodeBlocks(int count) {

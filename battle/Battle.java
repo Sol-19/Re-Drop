@@ -19,8 +19,8 @@ public class Battle {
     Summary:
     One fight between the player and one encounter's monster (battle-rules §1).
     Its one job is the turn flow: whose turn it is, what happens in what order,
-    and when the fight ends. The player goes first. On their turn they attack OR make
-    one edit (1 Code Block), then the monster takes its turn. A win or a loss is checked
+    and when the fight ends. The player goes first. On their turn they can make
+    edits (1 Code Block each), then they attack and the monster takes its turn. A win or a loss is checked
     after every hit (BR-5).
 
     The details are asked of the classes that own them, one folder per job:
@@ -33,7 +33,7 @@ public class Battle {
     The helpers above are public only because they sit in sub-packages.
 
     How to drive a fight: on the player's turn, call playerAttack() or one of the edits.
-    If that ends the player's turn (an attack, or an edit that answers APPLIED or GLITCHED) and the fight
+    If that ends the player's turn (an attack, or an edit that answers GLITCHED) and the fight
     isn't over, call monsterTurn(). isPlayerTurn() says whose turn it is, e.g. to turn
     the buttons on or off, or to wait for an animation before the monster acts.
 
@@ -88,6 +88,11 @@ public class Battle {
         return !encounter.isAttackLocked(monster);
     }
 
+    // True when the monster is out of reach and there are no Code Blocks left to change it
+    public boolean isStuck() {
+        return !canAttack() && player.getCodeBlocks() == 0;
+    }
+
     // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
     public boolean isPlayerTurn() {
         return playerTurn;
@@ -113,7 +118,7 @@ public class Battle {
         int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness);
         monster.takeDamage(damage);
         playerTurn = false;
-        events.message("You hit for " + damage);
+        events.message("You strike the " + monster.getSpecies() + " for " + damage + " damage!");
         tellEffectiveness(effectiveness);
         events.monsterChanged(monster);
         checkEnd();
@@ -204,9 +209,8 @@ public class Battle {
         return outcome;
     }
 
-    // An applied or glitched edit uses the player's turn
+    // Tells the listeners what the edit changed. Only a glitch ends the player's turn
     private void afterEdit() {
-        playerTurn = false;
         events.monsterChanged(monster);
         events.playerChanged(player);
     }
@@ -215,6 +219,7 @@ public class Battle {
     private void glitchMonster() {
         glitched = true;
         monster = new GlitchDecorator(monster);
+        playerTurn = false;
         afterEdit();
     }
 
@@ -224,7 +229,7 @@ public class Battle {
     private int monsterHit() {
         int damage = DamageCalculator.monsterDamage(monster);
         player.takeDamage(damage);
-        events.message("It hits for " + damage);
+        events.message("The " + monster.getSpecies() + " strikes you for " + damage + " damage!");
         events.playerChanged(player);
         checkEnd();
         return damage;
@@ -232,8 +237,8 @@ public class Battle {
 
     private void tellEffectiveness(Effectiveness effectiveness) {
         switch (effectiveness) {
-            case SUPER_EFFECTIVE -> events.message("It's super effective!");
-            case NOT_VERY_EFFECTIVE -> events.message("It's not very effective...");
+            case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
+            case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
             case NEUTRAL -> { } // nothing to say
         }
     }

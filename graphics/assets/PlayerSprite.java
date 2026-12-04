@@ -1,10 +1,14 @@
 package graphics.assets;
 
 import items.weapons.Weapon;
+import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.PauseTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.SequentialTransition;
 import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
@@ -67,7 +71,25 @@ public class PlayerSprite extends ImageView {
         hurt.play();
     }
 
-    public void lieDown() {
+    // She tips forward and falls to the ground. Runs onFinished after a moment
+    public void die(Runnable onFinished) {
+        RotateTransition tip = new RotateTransition(Duration.seconds(0.4), this);
+        tip.setToAngle(45);
+        tip.setOnFinished(e -> {
+            setRotate(0); // the lying sprite is already drawn sideways
+            setImage(LYING);
+        });
+
+        TranslateTransition fall = new TranslateTransition(Duration.seconds(0.25), this);
+        fall.setToY(getFitHeight() * LYING_DROP);
+        fall.setInterpolator(Interpolator.EASE_IN); // speeds up as she falls
+
+        SequentialTransition death = new SequentialTransition(tip, fall, new PauseTransition(Duration.seconds(0.8)));
+        death.setOnFinished(e -> onFinished.run());
+        death.play();
+    }
+
+    private void lieDown() {
         setImage(LYING);
         setTranslateY(getFitHeight() * LYING_DROP);
     }

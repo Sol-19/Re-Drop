@@ -104,11 +104,11 @@ class AbilitySlots {
     // (The duplicate check also stops changing an ability into itself.)
     private void checkAllowed(Ability ability) {
         if (!species.isAllowed(ability)) {
-            throw new InvalidEditException("A " + species + " can't have " + ability.getName());
+            throw new InvalidEditException("A " + species + "'s soul can't hold the power of " + ability.getName() + ".");
         }
         for (Ability existing : abilities) {
             if (existing != null && existing.getName().equals(ability.getName())) {
-                throw new HarmlessEditException("Duplicate ability: " + ability.getName());
+                throw new HarmlessEditException("The power of " + ability.getName() + " already flows through it.");
             }
         }
     }

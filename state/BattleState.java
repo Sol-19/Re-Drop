@@ -1,5 +1,6 @@
 package state;
 
+import abilities.Ability;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
@@ -9,6 +10,7 @@ import controller.GameController;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
+import java.util.function.Supplier;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 
@@ -31,49 +33,76 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnSkip(game::showExploration);
         screen.setOnAttack(this::attack);
         screen.setOnTryAgain(this::tryAgain);
-        screen.setOnVariantTyped(name -> {
-            battle.resetWarning(); // every wrong name asks first
-            changeVariant(name);
-        });
+        screen.setOnVariantTyped(this::changeVariant);
+        screen.setOnAbilityTyped(this::changeAbility);
+        screen.setOnAbilityTrashed(this::removeAbility);
     }
 
     // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
-        // Temporary: the same fight, but the monster has no abilities
-        Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
-        battle = new Battle(player, noAbilities);
+        battle = new Battle(player, encounter);
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
         clearMessages();
     }
 
-    // ---- The player's turn: attack, or change the variant ----
+    // ---- The player's turn: attack, or edit the monster ----
 
     private void attack() {
         clearMessages();
         if (!battle.canAttack()) {
-            onMessage("It floats beyond your reach! Change its variant first.");
+            onMessage("It floats beyond your reach! Change its form with a Code Block.");
             return;
         }
         screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
     }
 
     private void changeVariant(String name) {
+        edit(() -> battle.changeVariant(name),
+                "Your magic reshapes the " + battle.getMonster().getSpecies() + " into its " + name + " form!");
+    }
+
+    // Adds an ability if the slot is open
+    private void changeAbility(int slot, String name) {
+        Monster monster = battle.getMonster();
+        Ability old = monster.getAbility(slot);
+        if (old == null) {
+            edit(() -> battle.addAbility(slot, name), "The power of " + name + " awakens in the " + monster.getSpecies() + "!");
+        } else {
+            edit(() -> battle.changeAbility(slot, name), old.getName() + " fades, and " + name + " takes its place!");
+        }
+    }
+
+    private void removeAbility(int slot) {
+        if (player.getCodeBlocks() == 0) { // the trash works without dragging a Code Block
+            clearMessages();
+            onMessage("Your Code Blocks have run out of magic!");
+            return;
+        }
+        Monster monster = battle.getMonster();
+        edit(() -> battle.removeAbility(slot),
+                "The power of " + monster.getAbility(slot).getName() + " leaves the " + monster.getSpecies() + "!");
+    }
+
+    // The message shows if the edit works
+    private void edit(Supplier<EditResult> change, String message) {
+        battle.resetWarning(); // every wrong edit asks first
+        tryEdit(change, message);
+    }
+
+    private void tryEdit(Supplier<EditResult> change, String message) {
         clearMessages();
-        EditResult result = battle.changeVariant(name);
-        if (result == EditResult.APPLIED) {
-            Monster monster = battle.getMonster();
-            onMessage("You reshaped the " + monster.getSpecies() + " into its " + monster.getVariant().getName() + " form!");
-        }
-        if (result == EditResult.WARNED) {
-            screen.askToGlitch(warningReason, () -> changeVariant(name)); // trying it again glitches the monster
-        }
-        if (result == EditResult.GLITCHED) {
-            onMessage("The monster glitched!");
-        }
-        // A refused edit or a warning is free, so it's still the player's turn
-        if (result == EditResult.APPLIED || result == EditResult.GLITCHED) {
-            finishTurn();
+        switch (change.get()) {
+            case APPLIED -> {
+                onMessage(message);
+                checkResult(); // still the player's turn, unless she's stuck now
+            }
+            case WARNED -> screen.askToGlitch(warningReason, () -> tryEdit(change, message)); // trying it again glitches the monster
+            case GLITCHED -> {
+                onMessage("The spell breaks, and the monster is corrupted!");
+                finishTurn();
+            }
+            case REFUSED -> { } // free, so it's still the player's turn
         }
     }
 
@@ -94,7 +123,7 @@ public class BattleState implements GameState, BattleListener {
     private void checkResult() {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
-        } else if (battle.isOver()) {
+        } else if (battle.isOver() || battle.isStuck()) {
             screen.showBattleFailed();
         }
     }

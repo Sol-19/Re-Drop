@@ -12,16 +12,16 @@
 
 ## Project Description
 
-“Re:Drop” is an interactive turn-based RPG game. It follows the story of a 2nd year BSCS student, trying to drop Math 54 in CAS, then got thrown into another world after slipping on the stairs. The main character has a talking encyclopedia that shows the traits or the ‘inner code’ of a monster. The main character can either choose to attack monsters normally or modify their ‘code’ so they can battle the monster effectively. But putting in the wrong code can make monsters bugged which makes them overpowered and ends the battle with a failure. Through this, the game helps players understand OOP concepts like inheritance and interfaces by actually using them in battle instead of just memorizing them.
+“Re:Drop” is an interactive turn-based RPG game. It follows the story of a 2nd year BSCS student, trying to drop Math 54 in CAS, then got thrown into another world after slipping on the stairs. The main character has a talking encyclopedia that shows the traits or the ‘inner code’ of a monster. The main character can modify a monster’s ‘code’ before attacking, so they can battle the monster effectively. But putting in the wrong code can make monsters bugged which makes them overpowered and ends the battle with a failure. Through this, the game helps players understand OOP concepts like inheritance and interfaces by actually using them in battle instead of just memorizing them.
 
 ## Key Features
 
 - **Isekai Storyline**: four acts: CAS, Dungeon, Forest, and City
-- **Turn-based Combat**: attack or edit the monster, then it attacks back
-- **Encyclopedia**: contains the Book of Monsters and the Book of Items
-- **Code Editing**: change a monster’s variant and abilities
-- **Glitched Entities**: invalid edits make the monster overpowered
-- **Code Blocks**: each edit costs one
+- **Turn-based Combat**: attack the monster, then it attacks back
+- **Encyclopedia**: click Omnis during a battle to open its page
+- **Code Editing**: change a monster’s variant, and change, add or remove its abilities
+- **Glitched Entities**: the game warns you about a wrong edit, and going ahead makes the monster overpowered
+- **Code Blocks**: each edit costs one, but doesn’t use a turn
 - **Linear Maps and Cutscenes**
 - **2D Pixel Art**
 

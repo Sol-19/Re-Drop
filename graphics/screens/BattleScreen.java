@@ -8,6 +8,7 @@ import graphics.panels.battle.GlitchWarningPanel;
 import graphics.panels.battle.OmnisPagePanel;
 import graphics.panels.battle.PlayerControlPanel;
 import items.weapons.Weapon;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -86,6 +87,14 @@ public class BattleScreen extends StackPane {
 
     public void setOnVariantTyped(Consumer<String> action) {
         playerControlPanel.setOnVariantTyped(action);
+    }
+
+    public void setOnAbilityTyped(BiConsumer<Integer, String> action) {
+        playerControlPanel.setOnAbilityTyped(action);
+    }
+
+    public void setOnAbilityTrashed(Consumer<Integer> action) {
+        playerControlPanel.setOnAbilityTrashed(action);
     }
 
     public void setOnSkip(Runnable action) {

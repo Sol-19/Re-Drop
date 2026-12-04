@@ -25,7 +25,7 @@ public final class AbilityFactory {
     // Creates a new ability from its exact class name
     public static Ability create(String name) {
         if (name == null) {
-            throw new InvalidEditException("cannot find symbol: null");
+            throw new InvalidEditException("No magic answers to an empty name.");
         }
         return switch (name) {
             // buffs
@@ -45,7 +45,7 @@ public final class AbilityFactory {
             case "Glass" -> new Glass();
             case "Overheat" -> new Overheat();
             case "Bloated" -> new Bloated();
-            default -> throw new InvalidEditException("cannot find symbol: " + name);
+            default -> throw new InvalidEditException("No magic answers to the name \"" + name + "\".");
         };
     }
 }

@@ -97,20 +97,25 @@ public class BattlePanel extends BorderPane {
         }, onFinished);
     }
 
-    // The monster attacks the player. Runs onHit when it lands and onFinished once the monster is back
+    // The monster attacks the player. Runs onHit when it lands.
+    // Runs onFinished once the monster is back, or once the player has fallen if she has no HP left
     public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
         monsterSprite.attack(attackDistance(), () -> {
             onHit.run();
             playerSprite.hit(() -> recover(player));
-        }, onFinished);
+        }, () -> {
+            if (player.isAlive()) {
+                onFinished.run();
+            } else {
+                playerSprite.die(onFinished);
+            }
+        });
     }
 
-    // After a hit, the player stands again, or falls if she has no HP left
+    // After a hit, the player stands again. With no HP left, she stays hurt until she falls
     private void recover(Player player) {
         if (player.isAlive()) {
             playerSprite.hold(player.getEquippedWeapon());
-        } else {
-            playerSprite.lieDown();
         }
     }
 
