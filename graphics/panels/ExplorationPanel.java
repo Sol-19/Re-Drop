@@ -117,7 +117,11 @@ public class ExplorationPanel extends StackPane {
     }
 
     public void getUp(Runnable onFinished) {
-        player.getUp(onFinished);
+        setInventoryEnabled(false);
+        player.getUp(() -> {
+            setInventoryEnabled(true);
+            onFinished.run();
+        });
     }
 
     public double getPlayerX() {
