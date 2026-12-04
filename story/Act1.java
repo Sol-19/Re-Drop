@@ -60,7 +60,7 @@ public class Act1 {
 
         new StoryStep(WOLF, "CHEST", null, List.of(
             new Line("MC", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
-            new Line("MC", "Great... another quiz... a water bow and a codeblock..."),
+            new Line("MC", "Great... another quiz... a water bow and some codeblocks..."),
             new Line("Omnis", "If you're done let's get out of here.")))
     ));
 }
