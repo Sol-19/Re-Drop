@@ -60,6 +60,7 @@ public class BattlePanel extends BorderPane {
     public void showFighters(Player player, Monster monster) {
         playerLabel.setText("Player\n" + hpText(player));
         playerHpBar.setProgress(hpPercent(player));
+        playerSprite.hold(player.getEquippedWeapon());
 
         Variant variant = monster.getVariant();
         monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
