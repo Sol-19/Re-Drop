@@ -1,5 +1,6 @@
-package controller;
+package state;
 
+import controller.GameController;
 import entities.Player;
 import graphics.screens.ExplorationScreen;
 import items.weapons.Weapon;

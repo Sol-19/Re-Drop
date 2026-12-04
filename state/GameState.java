@@ -1,5 +1,6 @@
-package controller;
+package state;
 
+import controller.GameController;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 

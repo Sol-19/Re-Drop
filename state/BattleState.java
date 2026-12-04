@@ -1,10 +1,11 @@
-package controller;
+package state;
 
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
+import controller.GameController;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;

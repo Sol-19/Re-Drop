@@ -4,6 +4,10 @@ import battle.encounters.Encounter;
 import entities.Player;
 import items.weapons.EarthHammer;
 import javafx.scene.Scene;
+import state.BattleState;
+import state.ExplorationState;
+import state.GameState;
+import state.TitleState;
 
 /*
 Summary:
