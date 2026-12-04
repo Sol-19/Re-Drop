@@ -10,6 +10,7 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
@@ -18,7 +19,7 @@ Summary:
 The player's choices in battle: attack with a weapon, or use a Code Block to edit the monster.
  */
 public class DecisionsPanel extends VBox {
-    private static final int ATTACK_FONT_SIZE = 18;
+    private static final int ATTACK_FONT_SIZE = 28;
 
     private final Button attackButton = new Button("ATTACK");
     private final Label codeBlocksLabel = new Label();
@@ -27,7 +28,7 @@ public class DecisionsPanel extends VBox {
     private final Label trash = new Label("Trash: drop an ability here");
 
     public DecisionsPanel() {
-        setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
+        setStyle("-fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: 20;");
         setSpacing(6);
         setPadding(new Insets(10));
 
@@ -37,7 +38,8 @@ public class DecisionsPanel extends VBox {
 
         trash.setStyle("-fx-border-color: #808080; -fx-border-style: dashed; -fx-padding: 4;");
         trash.setAlignment(Pos.CENTER);
-        trash.setMaxWidth(Double.MAX_VALUE);
+        trash.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        VBox.setVgrow(trash, Priority.ALWAYS); // fills the rest of the panel, so it's easy to drop on
 
         getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks,
                 new Label("Attack with"), weapons, trash);
