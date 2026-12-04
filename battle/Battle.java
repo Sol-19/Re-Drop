@@ -63,23 +63,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return !canAttack() && getPlayer().getCodeBlocks() == 0;
     }
 
-    // ---- The monster's turn ----
-
-    // Start-of-turn effects (BR-7), then one hit (BR-8).
-    // Returns the damage dealt to the player, or 0 if a start-of-turn loss defeated it first.
-    @Override
-    public int monsterTurn() {
-        checkTurn(false);
-        setPlayerTurn(true);
-        monster.startTurn();
-        getEvents().monsterChanged(monster);
-        checkEnd();
-        if (isOver()) {
-            return 0;
-        }
-        return monsterHit();
-    }
-
     // A fresh monster for each attempt (startAttempt() makes the edit rules to go with it)
     @Override
     protected void createEnemies() {
@@ -89,6 +72,17 @@ public final class Battle extends Fight { // final: the constructor calls startA
     @Override
     protected boolean isEnemyDefeated() {
         return !monster.isAlive();
+    }
+
+    @Override
+    protected void startOfTurnEffects() {
+        monster.startTurn();
+        enemyChanged();
+    }
+
+    @Override
+    protected int enemyHit() {
+        return hitPlayer(targetName(), DamageCalculator.monsterDamage(monster));
     }
 
     @Override
@@ -110,17 +104,5 @@ public final class Battle extends Fight { // final: the constructor calls startA
     @Override
     protected void glitchEnemy() {
         monster = new GlitchDecorator(monster);
-    }
-
-    // ---- Hits ----
-
-    // The monster's one hit on its turn (BR-8)
-    private int monsterHit() {
-        int damage = DamageCalculator.monsterDamage(monster);
-        getPlayer().takeDamage(damage);
-        getEvents().message("The " + monster.getSpecies() + " strikes you for " + damage + " damage!");
-        getEvents().playerChanged(getPlayer());
-        checkEnd();
-        return damage;
     }
 }

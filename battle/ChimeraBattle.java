@@ -106,27 +106,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return false; // out of Code Blocks, the player can still attack
     }
 
-    // ---- The Chimera's turn ----
-
-    // Start-of-turn effects of every living part, then one hit from the next part in the rotation.
-    // Returns the damage dealt to the player, or 0 if the Chimera fell to its own start-of-turn losses.
-    @Override
-    public int monsterTurn() {
-        checkTurn(false);
-        setPlayerTurn(true);
-        for (ChimeraPart part : chimera.aliveParts()) {
-            chimera.getPart(part).startTurn();
-            announceIfDestroyed(part); // a start-of-turn loss (like Decay) can destroy it too
-            partChanged(part);
-        }
-        selectLivingPart();
-        checkEnd();
-        if (isOver()) {
-            return 0;
-        }
-        return partHit(getNextAttacker());
-    }
-
     // A fresh Chimera for each attempt, with the Head selected
     @Override
     protected void createEnemies() {
@@ -138,6 +117,26 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
     @Override
     protected boolean isEnemyDefeated() {
         return chimera.isDefeated();
+    }
+
+    // Every living part, in order. A start-of-turn loss (like Decay) can destroy one.
+    @Override
+    protected void startOfTurnEffects() {
+        for (ChimeraPart part : chimera.aliveParts()) {
+            chimera.getPart(part).startTurn();
+            announceIfDestroyed(part);
+            partChanged(part);
+        }
+        selectLivingPart();
+    }
+
+    // One hit from the next part in the rotation (or the glitched part), at HIT_SCALE of its damage
+    @Override
+    protected int enemyHit() {
+        ChimeraPart attacker = getNextAttacker();
+        int damage = hitPlayer(partName(attacker), DamageCalculator.monsterDamage(chimera.getPart(attacker), HIT_SCALE));
+        chimera.recordAttack(attacker);
+        return damage;
     }
 
     @Override
@@ -166,19 +165,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
     protected void glitchEnemy() {
         glitchedPart = selected;
         chimera.replacePart(selected, new GlitchDecorator(getMonster()));
-    }
-
-    // ---- Hits ----
-
-    private int partHit(ChimeraPart attacker) {
-        Monster part = chimera.getPart(attacker);
-        int damage = DamageCalculator.monsterDamage(part, HIT_SCALE);
-        getPlayer().takeDamage(damage);
-        chimera.recordAttack(attacker);
-        getEvents().message("The " + partName(attacker) + " strikes you for " + damage + " damage!");
-        getEvents().playerChanged(getPlayer());
-        checkEnd();
-        return damage;
     }
 
     // How the messages name a part, after "the": "Chimera's Head (Ghoul)"

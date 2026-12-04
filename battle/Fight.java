@@ -114,7 +114,20 @@ public abstract class Fight {
         editRules.resetWarning();
     }
 
-    public abstract int monsterTurn();
+    // ---- The enemy's turn ----
+
+    // Start-of-turn effects (BR-7), then one hit (BR-8).
+    // Returns the damage dealt to the player, or 0 if a start-of-turn loss defeated the enemy first.
+    public final int monsterTurn() {
+        checkTurn(false);
+        playerTurn = true;
+        startOfTurnEffects();
+        checkEnd();
+        if (isOver()) {
+            return 0;
+        }
+        return enemyHit();
+    }
 
     // ---- Retry (BR-30, BR-32) ----
 
@@ -151,10 +164,6 @@ public abstract class Fight {
         return events;
     }
 
-    protected void setPlayerTurn(boolean playerTurn) {
-        this.playerTurn = playerTurn;
-    }
-
     // A fresh attempt: new enemies, new edit rules (the warning, the shake) and a full-HP player (BR-1, BR-31).
     // Used at the start and on every retry. Battle and ChimeraBattle are final and call it last in their
     // constructors, so their own fields are ready when createEnemies() runs (code-review R12).
@@ -170,6 +179,12 @@ public abstract class Fight {
 
     // True when every enemy is at 0 HP
     protected abstract boolean isEnemyDefeated();
+
+    // BR-7: the start-of-turn effects of every living enemy
+    protected abstract void startOfTurnEffects();
+
+    // BR-8: the enemy's one hit. Returns hitPlayer(...)
+    protected abstract int enemyHit();
 
     // How the messages name getMonster(), after "the": "Slime", "Chimera's Head (Ghoul)"
     protected abstract String targetName();
@@ -213,10 +228,19 @@ public abstract class Fight {
         afterEdit();
     }
 
+    // One hit on the player, then the end check (BR-5). Returns the damage.
+    protected final int hitPlayer(String attackerName, int damage) {
+        player.takeDamage(damage);
+        events.message("The " + attackerName + " strikes you for " + damage + " damage!");
+        events.playerChanged(player);
+        checkEnd();
+        return damage;
+    }
+
     // ---- Turns and the end ----
 
     // BR-2: the player and the enemy take turns, and nothing happens after the end
-    protected final void checkTurn(boolean forPlayer) {
+    private void checkTurn(boolean forPlayer) {
         if (isOver()) {
             throw new IllegalStateException("The battle is over");
         }
@@ -226,7 +250,7 @@ public abstract class Fight {
     }
 
     // BR-5: checked after every hit
-    protected final void checkEnd() {
+    private void checkEnd() {
         if (isOver()) {
             return;
         }
