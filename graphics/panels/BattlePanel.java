@@ -5,6 +5,7 @@ import entities.Monster;
 import entities.Player;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
+import items.weapons.Weapon;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -20,6 +21,7 @@ The arena. Shows the player and their HP on the left, and the monster with its n
  */
 public class BattlePanel extends BorderPane {
     private static final double SPRITE_SIZE = 0.55; // the sprites' height, as part of the arena's height
+    private static final double OVERLAP = 0.35;     // how far she goes into the monster when she attacks, as part of her height
 
     private final Label playerLabel = new Label();
     private final ProgressBar playerHpBar = new ProgressBar();
@@ -41,8 +43,8 @@ public class BattlePanel extends BorderPane {
 
         BorderPane fighters = new BorderPane();
         fighters.setPadding(new Insets(0, 150, 0, 150)); // keeps the fighters away from the edges
-        fighters.setLeft(playerSprite);
         fighters.setRight(monsterSprite);
+        fighters.setLeft(playerSprite); // added last so she's in front when she attacks
         setBottom(fighters);
 
         playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
@@ -63,6 +65,16 @@ public class BattlePanel extends BorderPane {
         monsterLabel.setText(variant.getName() + " (" + monster.getElement() + ")\n" + hpText(monster));
         monsterHpBar.setProgress(hpPercent(monster));
         monsterSprite.show(variant);
+    }
+
+    // The MC attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
+    public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
+        double gap = monsterSprite.getFrontX() - playerSprite.getBoundsInParent().getMaxX();
+        double distance = gap + playerSprite.getFitHeight() * OVERLAP;
+        playerSprite.attack(weapon, distance, () -> {
+            onHit.run();
+            monsterSprite.hit();
+        }, onFinished);
     }
 
     private String hpText(Entity entity) {

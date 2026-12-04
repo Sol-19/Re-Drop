@@ -49,8 +49,7 @@ public class BattleState implements GameState, BattleListener {
             onMessage("It's floating out of reach! Change its variant first.");
             return;
         }
-        battle.playerAttack();
-        finishTurn();
+        screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
     }
 
     private void changeVariant(String name) {
