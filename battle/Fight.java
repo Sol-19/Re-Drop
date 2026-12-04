@@ -97,7 +97,26 @@ public abstract class Fight {
 
     public abstract int monsterTurn();
 
-    public abstract void retry();
+    // ---- Retry (BR-30, BR-32) ----
+
+    // Starts the same encounter again, at any time (also from the pause menu):
+    // fresh enemies, full HP, the Code Blocks from the battle's start, and a new warning.
+    // The weapon stays: after a loss you know the enemy, so no counter-picking (BR-12).
+    // A won fight can't be retried: that would give back the Code Blocks spent winning it.
+    public final void retry() {
+        if (result == BattleResult.VICTORY) {
+            throw new IllegalStateException("The battle is already won");
+        }
+        startAttempt();
+        int refund = startingCodeBlocks - player.getCodeBlocks();
+        if (refund > 0) {
+            player.addCodeBlocks(refund);
+        }
+        result = BattleResult.ONGOING;
+        playerTurn = true;
+        allEnemiesChanged();
+        events.playerChanged(player);
+    }
 
     // ---- For Battle and ChimeraBattle ----
 
@@ -113,16 +132,8 @@ public abstract class Fight {
         return events;
     }
 
-    protected int getStartingCodeBlocks() {
-        return startingCodeBlocks;
-    }
-
     protected void setPlayerTurn(boolean playerTurn) {
         this.playerTurn = playerTurn;
-    }
-
-    protected void setResult(BattleResult result) {
-        this.result = result;
     }
 
     // A fresh attempt: new enemies, new edit rules (the warning, the shake) and a full-HP player (BR-1, BR-31).
@@ -143,6 +154,9 @@ public abstract class Fight {
 
     // Tells the listeners that the enemy the player just hit or edited changed
     protected abstract void enemyChanged();
+
+    // Tells the listeners about every enemy (after a retry made them fresh)
+    protected abstract void allEnemiesChanged();
 
     // BR-25: makes the enemy the player was editing overpowered (a GlitchDecorator)
     protected abstract void glitchEnemy();

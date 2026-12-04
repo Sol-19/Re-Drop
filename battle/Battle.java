@@ -3,7 +3,6 @@ package battle;
 import battle.combat.DamageCalculator;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
-import battle.events.BattleResult;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
@@ -103,28 +102,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
         return monsterHit();
     }
 
-    // ---- Retry (BR-30, BR-32) ----
-
-    // Starts the same encounter again, at any time (also from the pause menu):
-    // a fresh monster, full HP, the Code Blocks from the battle's start, and a new warning.
-    // The weapon stays: after a loss you know the enemy, so no counter-picking (BR-12).
-    // A won fight can't be retried: that would give back the Code Blocks spent winning it.
-    @Override
-    public void retry() {
-        if (getResult() == BattleResult.VICTORY) {
-            throw new IllegalStateException("The battle is already won");
-        }
-        startAttempt();
-        int refund = getStartingCodeBlocks() - getPlayer().getCodeBlocks();
-        if (refund > 0) {
-            getPlayer().addCodeBlocks(refund);
-        }
-        setResult(BattleResult.ONGOING);
-        setPlayerTurn(true);
-        getEvents().monsterChanged(monster);
-        getEvents().playerChanged(getPlayer());
-    }
-
     // A fresh monster for each attempt (startAttempt() makes the edit rules to go with it)
     @Override
     protected void createEnemies() {
@@ -139,6 +116,11 @@ public final class Battle extends Fight { // final: the constructor calls startA
     @Override
     protected void enemyChanged() {
         getEvents().monsterChanged(monster);
+    }
+
+    @Override
+    protected void allEnemiesChanged() {
+        enemyChanged(); // there's only the one
     }
 
     // BR-25: its next hit loses the battle

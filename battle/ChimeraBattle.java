@@ -2,7 +2,6 @@ package battle;
 
 import battle.combat.DamageCalculator;
 import battle.encounters.Encounter;
-import battle.events.BattleResult;
 import entities.Chimera;
 import entities.ChimeraPart;
 import entities.GlitchDecorator;
@@ -150,26 +149,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return partHit(getNextAttacker());
     }
 
-    // ---- Retry (BR-30, BR-32) ----
-
-    @Override
-    public void retry() {
-        if (getResult() == BattleResult.VICTORY) {
-            throw new IllegalStateException("The battle is already won");
-        }
-        startAttempt();
-        int refund = getStartingCodeBlocks() - getPlayer().getCodeBlocks();
-        if (refund > 0) {
-            getPlayer().addCodeBlocks(refund);
-        }
-        setResult(BattleResult.ONGOING);
-        setPlayerTurn(true);
-        for (ChimeraPart part : ChimeraPart.values()) {
-            partChanged(part);
-        }
-        getEvents().playerChanged(getPlayer());
-    }
-
     // A fresh Chimera for each attempt, with the Head selected
     @Override
     protected void createEnemies() {
@@ -190,6 +169,13 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         announceIfDestroyed(selected);
         partChanged(selected);
         selectLivingPart();
+    }
+
+    @Override
+    protected void allEnemiesChanged() {
+        for (ChimeraPart part : ChimeraPart.values()) {
+            partChanged(part);
+        }
     }
 
     // BR-25: the selected part becomes overpowered, and it attacks next
