@@ -2,12 +2,13 @@ package entities;
 
 import abilities.Ability;
 import java.util.List;
+import variants.Variant;
 
 public class GlitchDecorator extends Monster {
     /*
     Summary:
-    Wraps a monster to turn it into its glitched form (BR-25). It's still the same monster with
-    the same abilities, but with overpowered HP and attack. The monster inside never changes.
+    Wraps a monster to turn it into its glitched form (BR-25). It has its own overpowered HP and attack.
+    Everything else, like the variant and the abilities, still comes from the monster inside.
      */
     private static final int HP = 99999;
     private static final int ATTACK = 9999;
@@ -17,9 +18,26 @@ public class GlitchDecorator extends Monster {
     public GlitchDecorator(Monster monster) {
         super(monster.getVariant());
         this.monster = monster;
+        setMaxHealthPoints(HP); // it starts at full HP
+        setAttackPoints(ATTACK);
     }
 
-    // ---- The same as the monster inside ----
+    @Override
+    public boolean isGlitched() {
+        return true;
+    }
+
+    // ---- The monster inside answers the rest ----
+
+    @Override
+    public Variant getVariant() {
+        return monster.getVariant();
+    }
+
+    @Override
+    public void setVariant(Variant variant) {
+        monster.setVariant(variant);
+    }
 
     @Override
     public List<Ability> getAbilities() {
@@ -31,20 +49,18 @@ public class GlitchDecorator extends Monster {
         return monster.getAbility(slot);
     }
 
-    // ---- Overpowered ----
-
     @Override
-    public int getMaxHealthPoints() {
-        return HP;
+    public void addAbility(int slot, String name) {
+        monster.addAbility(slot, name);
     }
 
     @Override
-    public int getHealthPoints() {
-        return HP;
+    public void changeAbility(int slot, String newName) {
+        monster.changeAbility(slot, newName);
     }
 
     @Override
-    public int getAttackPoints() {
-        return ATTACK;
+    public void removeAbility(int slot) {
+        monster.removeAbility(slot);
     }
 }

@@ -31,7 +31,7 @@ public class Monster extends Entity {
     }
 
     public Species getSpecies() {
-        return variant.getSpecies();
+        return getVariant().getSpecies();
     }
 
     // How many ability slots this monster has (from its species)
@@ -59,7 +59,12 @@ public class Monster extends Entity {
     }
 
     public Element getElement() {
-        return variant.getElement();
+        return getVariant().getElement();
+    }
+
+    // Only a GlitchDecorator is glitched
+    public boolean isGlitched() {
+        return false;
     }
 
     // Puts an ability into an empty slot
@@ -127,10 +132,20 @@ public class Monster extends Entity {
 
     @Override
     public String toString() {
-        return "Name: " + variant.getName() + "\n"
+        return "Name: " + getVariant().getName() + "\n"
              + "HP: " + getHealthPoints() + "\n"
              + "Attack: " + getAttackPoints() + "\n"
              + "Element: " + getElement() + "\n"
-             + abilities;
+             + slotsText();
+    }
+
+    // Lists every slot, e.g. "1. Fortify" or "2. [Empty]"
+    private String slotsText() {
+        StringBuilder text = new StringBuilder("Slots:");
+        for (int slot = 1; slot <= getSlotCount(); slot++) {
+            Ability ability = getAbility(slot);
+            text.append("\n  ").append(slot).append(". ").append(ability == null ? "[Empty]" : ability.getName());
+        }
+        return text.toString();
     }
 }

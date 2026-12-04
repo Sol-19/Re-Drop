@@ -1,6 +1,5 @@
 package graphics.panels.battle;
 
-import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
 import graphics.assets.HealthBar;
@@ -87,7 +86,7 @@ public class BattlePanel extends BorderPane {
         Variant variant = monster.getVariant();
         monsterName.setText(variant.getName() + " (" + monster.getElement() + ")");
         monsterHealth.show(monster);
-        monsterSprite.show(variant, monster instanceof GlitchDecorator);
+        monsterSprite.show(variant, monster.isGlitched());
     }
 
     // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
