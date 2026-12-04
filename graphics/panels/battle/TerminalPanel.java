@@ -23,6 +23,7 @@ turns it into a text box for the new name. The abilities can also be dragged to 
  */
 public class TerminalPanel extends TextFlow {
     private static final Font CODE_FONT = Font.font("Monospaced", 22);
+    private static final String OPEN_SLOT = "___";
 
     private Consumer<String> onVariantTyped;
     private BiConsumer<Integer, String> onAbilityTyped;
@@ -91,25 +92,18 @@ public class TerminalPanel extends TextFlow {
         input.requestFocus();
     }
 
-    // Example: Guard, Empower /* 2 open slots */
+    // Example: Guard, ___, ___ (each blank is an open slot a Code Block can be dropped on)
     private void addAbilities(Monster monster) {
         String separator = " ";
-        int openSlots = 0;
-        int lastOpenSlot = 0; // a new ability goes here
         for (int slot = 1; slot <= monster.getSlotCount(); slot++) {
             Ability ability = monster.getAbility(slot);
+            addCode(separator);
             if (ability == null) {
-                openSlots++;
-                lastOpenSlot = slot;
+                addSlot(slot, OPEN_SLOT);
             } else {
-                addCode(separator);
                 makeDraggable(addSlot(slot, ability.getName()), slot);
-                separator = ", ";
             }
-        }
-        if (openSlots > 0) {
-            addCode(" ");
-            addSlot(lastOpenSlot, "/* " + openSlots + (openSlots == 1 ? " open slot */" : " open slots */"));
+            separator = ", ";
         }
     }
 
