@@ -1,10 +1,15 @@
 package battle;
 
 import battle.edits.EditResult;
+import battle.edits.EditRules;
+import battle.encounters.Encounter;
+import battle.events.BattleEvents;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
 import entities.Monster;
+import entities.Player;
 import items.weapons.Weapon;
+import variants.Effectiveness;
 
 /*
 Summary:
@@ -14,21 +19,54 @@ In a ChimeraBattle, getMonster() is the part the player has selected, and the
 attack and the edits go to that part.
  */
 public abstract class Fight {
-    public abstract void addListener(BattleListener listener);
+    private final Player player;
+    private final Encounter encounter;
+    private final Weapon weapon;          // locked for the whole fight (BR-12)
+    private final int startingCodeBlocks; // given back on a retry (BR-30)
+    private final BattleEvents events = new BattleEvents();
+    private EditRules editRules;          // made again for each attempt
+    private BattleResult result = BattleResult.ONGOING;
+    private boolean playerTurn = true;
+    private boolean glitched = false;     // a wrong edit made the enemy overpowered (BR-25)
 
-    public abstract Weapon getWeapon();
+    // The subclass calls startAttempt() at the end of its own constructor
+    protected Fight(Player player, Encounter encounter) {
+        if (player == null || encounter == null) {
+            throw new IllegalArgumentException("A battle needs a player and an encounter");
+        }
+        this.player = player;
+        this.encounter = encounter;
+        this.weapon = player.getEquippedWeapon();
+        this.startingCodeBlocks = player.getCodeBlocks();
+    }
+
+    public void addListener(BattleListener listener) {
+        events.add(listener);
+    }
+
+    // The weapon this fight uses: the one equipped when it started
+    public Weapon getWeapon() {
+        return weapon;
+    }
+
+    // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
+    public boolean isPlayerTurn() {
+        return playerTurn;
+    }
+
+    public boolean isOver() {
+        return result != BattleResult.ONGOING;
+    }
+
+    public BattleResult getResult() {
+        return result;
+    }
 
     public abstract Monster getMonster();
 
     public abstract boolean canAttack();
 
     public abstract boolean isStuck();
-
-    public abstract boolean isPlayerTurn();
-
-    public abstract boolean isOver();
-
-    public abstract BattleResult getResult();
 
     public abstract int playerAttack();
 
@@ -40,9 +78,99 @@ public abstract class Fight {
 
     public abstract EditResult removeAbility(int slot);
 
-    public abstract void resetWarning();
+    // For when the player backs out of a wrong edit: the next one warns again instead of glitching
+    public void resetWarning() {
+        editRules.resetWarning();
+    }
 
     public abstract int monsterTurn();
 
     public abstract void retry();
+
+    // ---- For Battle and ChimeraBattle ----
+
+    protected Player getPlayer() {
+        return player;
+    }
+
+    protected Encounter getEncounter() {
+        return encounter;
+    }
+
+    protected BattleEvents getEvents() {
+        return events;
+    }
+
+    protected EditRules getEditRules() {
+        return editRules;
+    }
+
+    protected int getStartingCodeBlocks() {
+        return startingCodeBlocks;
+    }
+
+    protected void setPlayerTurn(boolean playerTurn) {
+        this.playerTurn = playerTurn;
+    }
+
+    protected void setResult(BattleResult result) {
+        this.result = result;
+    }
+
+    protected void setGlitched(boolean glitched) {
+        this.glitched = glitched;
+    }
+
+    // A fresh attempt: new enemies, new edit rules (the warning, the shake) and a full-HP player (BR-1, BR-31).
+    // Used at the start and on every retry. Battle and ChimeraBattle are final and call it last in their
+    // constructors, so their own fields are ready when createEnemies() runs (code-review R12).
+    protected final void startAttempt() {
+        createEnemies();
+        editRules = new EditRules(player, encounter.getRule(), events);
+        glitched = false;
+        player.setHealthPoints(player.getMaxHealthPoints());
+    }
+
+    // Builds this attempt's enemies from the encounter
+    protected abstract void createEnemies();
+
+    // True when every enemy is at 0 HP
+    protected abstract boolean isEnemyDefeated();
+
+    // ---- Turns and the end ----
+
+    // BR-2: the player and the enemy take turns, and nothing happens after the end
+    protected final void checkTurn(boolean forPlayer) {
+        if (isOver()) {
+            throw new IllegalStateException("The battle is over");
+        }
+        if (playerTurn != forPlayer) {
+            throw new IllegalStateException(forPlayer ? "It's the monster's turn" : "It's the player's turn");
+        }
+    }
+
+    // BR-5: checked after every hit
+    protected final void checkEnd() {
+        if (isOver()) {
+            return;
+        }
+        if (isEnemyDefeated()) {
+            endBattle(BattleResult.VICTORY);
+        } else if (!player.isAlive()) {
+            endBattle(glitched ? BattleResult.GLITCHED : BattleResult.DEFEAT);
+        }
+    }
+
+    protected final void tellEffectiveness(Effectiveness effectiveness) {
+        switch (effectiveness) {
+            case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
+            case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
+            case NEUTRAL -> { } // nothing to say
+        }
+    }
+
+    private void endBattle(BattleResult ending) {
+        result = ending;
+        events.battleEnded(ending);
+    }
 }

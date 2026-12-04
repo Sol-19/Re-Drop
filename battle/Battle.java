@@ -2,19 +2,15 @@ package battle;
 
 import battle.combat.DamageCalculator;
 import battle.edits.EditResult;
-import battle.edits.EditRules;
 import battle.encounters.Encounter;
-import battle.events.BattleEvents;
-import battle.events.BattleListener;
 import battle.events.BattleResult;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.MonsterFactory;
 import entities.Player;
-import items.weapons.Weapon;
 import variants.Effectiveness;
 
-public class Battle extends Fight {
+public final class Battle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
     Summary:
     One fight between the player and one encounter's monster (battle-rules §1).
@@ -46,38 +42,11 @@ public class Battle extends Fight {
     Abilities never appear here by name. The monster's abilities only change numbers,
     which DamageCalculator and Monster.startTurn read through the three interfaces.
      */
-    private final Player player;
-    private final Encounter encounter;
-    private final Weapon weapon;          // locked for the whole fight (BR-12)
-    private final int startingCodeBlocks; // given back on a retry (BR-30)
-    private final BattleEvents events = new BattleEvents();
-    private Monster monster;              // these two are made again for each attempt
-    private EditRules editRules;
-    private BattleResult result = BattleResult.ONGOING;
-    private boolean playerTurn = true;
-    private boolean glitched = false;     // a wrong edit made the monster overpowered (BR-25)
+    private Monster monster; // made again for each attempt
 
     public Battle(Player player, Encounter encounter) {
-        if (player == null || encounter == null) {
-            throw new IllegalArgumentException("A battle needs a player and an encounter");
-        }
-        this.player = player;
-        this.encounter = encounter;
-        this.weapon = player.getEquippedWeapon();
-        this.startingCodeBlocks = player.getCodeBlocks();
+        super(player, encounter);
         startAttempt();
-        player.setHealthPoints(player.getMaxHealthPoints()); // BR-1: the player starts at full HP
-    }
-
-    @Override
-    public void addListener(BattleListener listener) {
-        events.add(listener);
-    }
-
-    // The weapon this fight uses: the one equipped when it started
-    @Override
-    public Weapon getWeapon() {
-        return weapon;
     }
 
     // The monster can change on a retry, so always ask the battle for it
@@ -89,29 +58,13 @@ public class Battle extends Fight {
     // False while E1's monster is still floating (EncounterRule.FLOATING). The menu hides Attack then.
     @Override
     public boolean canAttack() {
-        return !encounter.isAttackLocked(monster);
+        return !getEncounter().isAttackLocked(monster);
     }
 
     // True when the monster is out of reach and there are no Code Blocks left to change it
     @Override
     public boolean isStuck() {
-        return !canAttack() && player.getCodeBlocks() == 0;
-    }
-
-    // True on the player's turn: attacking or editing is allowed (if the fight isn't over)
-    @Override
-    public boolean isPlayerTurn() {
-        return playerTurn;
-    }
-
-    @Override
-    public boolean isOver() {
-        return result != BattleResult.ONGOING;
-    }
-
-    @Override
-    public BattleResult getResult() {
-        return result;
+        return !canAttack() && getPlayer().getCodeBlocks() == 0;
     }
 
     // ---- The player's turn: attack ----
@@ -123,13 +76,13 @@ public class Battle extends Fight {
         if (!canAttack()) {
             throw new IllegalStateException("It's floating out of reach!");
         }
-        Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, monster);
-        int damage = DamageCalculator.playerDamage(player, weapon, monster, effectiveness);
+        Effectiveness effectiveness = DamageCalculator.effectiveness(getWeapon(), monster);
+        int damage = DamageCalculator.playerDamage(getPlayer(), getWeapon(), monster, effectiveness);
         monster.takeDamage(damage);
-        playerTurn = false;
-        events.message("You strike the " + monster.getSpecies() + " for " + damage + " damage!");
+        setPlayerTurn(false);
+        getEvents().message("You strike the " + monster.getSpecies() + " for " + damage + " damage!");
         tellEffectiveness(effectiveness);
-        events.monsterChanged(monster);
+        getEvents().monsterChanged(monster);
         checkEnd();
         return damage;
     }
@@ -156,12 +109,6 @@ public class Battle extends Fight {
         return edit(() -> monster.removeAbility(slot));
     }
 
-    // For when the player backs out of a wrong edit: the next one warns again instead of glitching
-    @Override
-    public void resetWarning() {
-        editRules.resetWarning();
-    }
-
     // ---- The monster's turn ----
 
     // Start-of-turn effects (BR-7), then one hit (BR-8).
@@ -169,9 +116,9 @@ public class Battle extends Fight {
     @Override
     public int monsterTurn() {
         checkTurn(false);
-        playerTurn = true;
+        setPlayerTurn(true);
         monster.startTurn();
-        events.monsterChanged(monster);
+        getEvents().monsterChanged(monster);
         checkEnd();
         if (isOver()) {
             return 0;
@@ -187,27 +134,29 @@ public class Battle extends Fight {
     // A won fight can't be retried: that would give back the Code Blocks spent winning it.
     @Override
     public void retry() {
-        if (result == BattleResult.VICTORY) {
+        if (getResult() == BattleResult.VICTORY) {
             throw new IllegalStateException("The battle is already won");
         }
         startAttempt();
-        player.setHealthPoints(player.getMaxHealthPoints());
-        int refund = startingCodeBlocks - player.getCodeBlocks();
+        int refund = getStartingCodeBlocks() - getPlayer().getCodeBlocks();
         if (refund > 0) {
-            player.addCodeBlocks(refund);
+            getPlayer().addCodeBlocks(refund);
         }
-        result = BattleResult.ONGOING;
-        playerTurn = true;
-        events.monsterChanged(monster);
-        events.playerChanged(player);
+        setResult(BattleResult.ONGOING);
+        setPlayerTurn(true);
+        getEvents().monsterChanged(monster);
+        getEvents().playerChanged(getPlayer());
     }
 
-    // A fresh monster, with fresh edit rules (the warning, the shake) to go with it.
-    // Used at the start and on every retry.
-    private void startAttempt() {
-        monster = encounter.createMonster();
-        editRules = new EditRules(player, encounter.getRule(), events);
-        glitched = false;
+    // A fresh monster for each attempt (startAttempt() makes the edit rules to go with it)
+    @Override
+    protected void createEnemies() {
+        monster = getEncounter().createMonster();
+    }
+
+    @Override
+    protected boolean isEnemyDefeated() {
+        return !monster.isAlive();
     }
 
     // ---- What an edit means for the fight ----
@@ -216,7 +165,7 @@ public class Battle extends Fight {
     // then the fight carries on from its answer.
     private EditResult edit(Runnable change) {
         checkTurn(true);
-        EditResult outcome = editRules.attempt(change);
+        EditResult outcome = getEditRules().attempt(change);
         switch (outcome) {
             case APPLIED -> afterEdit();
             case GLITCHED -> glitchMonster();
@@ -227,15 +176,15 @@ public class Battle extends Fight {
 
     // Tells the listeners what the edit changed. Only a glitch ends the player's turn
     private void afterEdit() {
-        events.monsterChanged(monster);
-        events.playerChanged(player);
+        getEvents().monsterChanged(monster);
+        getEvents().playerChanged(getPlayer());
     }
 
     // BR-25: the monster becomes overpowered, so its hit on the next monsterTurn() loses the battle
     private void glitchMonster() {
-        glitched = true;
+        setGlitched(true);
         monster = new GlitchDecorator(monster);
-        playerTurn = false;
+        setPlayerTurn(false);
         afterEdit();
     }
 
@@ -244,47 +193,10 @@ public class Battle extends Fight {
     // The monster's one hit on its turn (BR-8)
     private int monsterHit() {
         int damage = DamageCalculator.monsterDamage(monster);
-        player.takeDamage(damage);
-        events.message("The " + monster.getSpecies() + " strikes you for " + damage + " damage!");
-        events.playerChanged(player);
+        getPlayer().takeDamage(damage);
+        getEvents().message("The " + monster.getSpecies() + " strikes you for " + damage + " damage!");
+        getEvents().playerChanged(getPlayer());
         checkEnd();
         return damage;
-    }
-
-    private void tellEffectiveness(Effectiveness effectiveness) {
-        switch (effectiveness) {
-            case SUPER_EFFECTIVE -> events.message("The elements are on your side!");
-            case NOT_VERY_EFFECTIVE -> events.message("Its element resists your weapon...");
-            case NEUTRAL -> { } // nothing to say
-        }
-    }
-
-    // ---- Turns and the end ----
-
-    // BR-2: the player and the monster take turns, and nothing happens after the end
-    private void checkTurn(boolean forPlayer) {
-        if (isOver()) {
-            throw new IllegalStateException("The battle is over");
-        }
-        if (playerTurn != forPlayer) {
-            throw new IllegalStateException(forPlayer ? "It's the monster's turn" : "It's the player's turn");
-        }
-    }
-
-    // BR-5: checked after every hit
-    private void checkEnd() {
-        if (isOver()) {
-            return;
-        }
-        if (!monster.isAlive()) {
-            endBattle(BattleResult.VICTORY);
-        } else if (!player.isAlive()) {
-            endBattle(glitched ? BattleResult.GLITCHED : BattleResult.DEFEAT);
-        }
-    }
-
-    private void endBattle(BattleResult ending) {
-        result = ending;
-        events.battleEnded(ending);
     }
 }
