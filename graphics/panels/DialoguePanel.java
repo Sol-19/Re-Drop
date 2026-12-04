@@ -30,7 +30,8 @@ public class DialoguePanel extends BorderPane {
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller streams faster
 
     // The player's head, cut out of her standing sprite
-    private static final Rectangle2D HEAD = new Rectangle2D(22 * 8, 3 * 8, 30 * 8, 22 * 8); // Sprites makes every pixel 8 times bigger
+    private static final Rectangle2D HEAD = new Rectangle2D(
+            22 * Sprites.SCALE, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
 
     private final Label portrait = new Label();
     private final ImageView face = new ImageView(Sprites.load("player/idle"));

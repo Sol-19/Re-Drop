@@ -13,7 +13,7 @@ Makes a sprite look glitched: black and purple, with rows out of place and loose
 It's random, so every picture is different.
  */
 public class GlitchEffect {
-    private static final int PIXEL = 8; // Sprites.load makes every pixel this big
+    private static final int PIXEL = Sprites.SCALE; // the size of one pixel of the sprite
     private static final Color[] COLORS = { // darkest first
         Color.web("#050308"), Color.web("#250b3c"), Color.web("#45157a"), Color.web("#6b21a8"), Color.web("#c084e6")
     };
