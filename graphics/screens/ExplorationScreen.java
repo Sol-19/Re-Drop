@@ -28,10 +28,10 @@ public class ExplorationScreen extends StackPane {
 
     public ExplorationScreen() {
         dialoguePanel.prefWidthProperty().bind(widthProperty().multiply(0.9));
-        dialoguePanel.prefHeightProperty().bind(heightProperty().multiply(0.3));
+        dialoguePanel.prefHeightProperty().bind(heightProperty().multiply(0.16));
         dialoguePanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(dialoguePanel, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(dialoguePanel, new Insets(0, 0, 20, 0));
+        StackPane.setMargin(dialoguePanel, new Insets(0, 0, 10, 0));
 
         dialoguePanel.setVisible(false);
 
