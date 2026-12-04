@@ -3,14 +3,11 @@ package controller;
 import battle.Battle;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
-import battle.encounters.Encounters;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
-import items.weapons.EarthHammer;
-import items.weapons.Weapon;
 import java.util.Random;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
@@ -21,11 +18,9 @@ Connects the battle screen to the Battle. The screen says what the player did, t
 decides what happens, and the screen shows the result.
  */
 public class BattleState implements GameState, BattleListener {
-    private static final int SAMPLE_CODE_BLOCKS = 3;
-
     private final BattleScreen screen = new BattleScreen();
     private final GameController game;
-    private Player player;
+    private final Player player = Player.getInstance();
     private Battle battle;
     private String messages = ""; // everything that happened since the player's last move
 
@@ -39,15 +34,6 @@ public class BattleState implements GameState, BattleListener {
 
     // Starts a fight with the monster the MC met
     public void startFight(Encounter encounter) {
-        // Temporary: a new player every fight, until chests give Code Blocks and weapons
-        player = new Player();
-        player.addCodeBlocks(SAMPLE_CODE_BLOCKS);
-        if (encounter == Encounters.E2) {
-            Weapon hammer = new EarthHammer(); // from the slime's chest
-            player.addWeapon(hammer);
-            player.equip(hammer);
-        }
-
         // Temporary: the same fight, but the monster has no abilities
         Encounter noAbilities = new Encounter(encounter.getTitle(), encounter.getRule(), encounter.getVariantName());
         battle = new Battle(player, noAbilities, new Random());
