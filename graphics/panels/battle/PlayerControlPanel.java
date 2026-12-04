@@ -45,4 +45,8 @@ public class PlayerControlPanel extends HBox {
     public void setOnAbilityTyped(BiConsumer<Integer, String> action) {
         terminalPanel.setOnAbilityTyped(action);
     }
+
+    public void setOnAbilityTrashed(Consumer<Integer> action) {
+        decisionsPanel.setOnAbilityTrashed(action);
+    }
 }

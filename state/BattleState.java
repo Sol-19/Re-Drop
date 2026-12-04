@@ -35,6 +35,7 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnTryAgain(this::tryAgain);
         screen.setOnVariantTyped(this::changeVariant);
         screen.setOnAbilityTyped(this::changeAbility);
+        screen.setOnAbilityTrashed(this::removeAbility);
     }
 
     // Starts a fight with the monster the player met
@@ -70,6 +71,17 @@ public class BattleState implements GameState, BattleListener {
         } else {
             edit(() -> battle.changeAbility(slot, name), "The power of " + old.getName() + " became " + name + "!");
         }
+    }
+
+    private void removeAbility(int slot) {
+        if (player.getCodeBlocks() == 0) { // the trash works without dragging a Code Block
+            clearMessages();
+            onMessage("You have no Code Blocks left!");
+            return;
+        }
+        Monster monster = battle.getMonster();
+        edit(() -> battle.removeAbility(slot),
+                "The " + monster.getSpecies() + " lost the power of " + monster.getAbility(slot).getName() + "!");
     }
 
     // The message shows if the edit works

@@ -7,6 +7,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.scene.control.TextField;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
 import javafx.scene.text.Font;
@@ -17,7 +19,7 @@ import javafx.scene.text.TextFlow;
 Summary:
 Shows the monster as a Java class: its variant after "extends" and its abilities after "implements".
 The underlined parts are the ones the player can edit. Dropping a Code Block on one
-turns it into a text box for the new name.
+turns it into a text box for the new name. The abilities can also be dragged to the trash.
  */
 public class TerminalPanel extends TextFlow {
     private static final Font CODE_FONT = Font.font("Monospaced", 22);
@@ -101,7 +103,7 @@ public class TerminalPanel extends TextFlow {
                 lastOpenSlot = slot;
             } else {
                 addCode(separator);
-                addSlot(slot, ability.getName());
+                makeDraggable(addSlot(slot, ability.getName()), slot);
                 separator = ", ";
             }
         }
@@ -115,6 +117,17 @@ public class TerminalPanel extends TextFlow {
         Text text = addEditable(code);
         acceptCodeBlock(text, name -> onAbilityTyped.accept(slot, name));
         return text;
+    }
+
+    // Lets the player drag an ability to the trash. The drag carries its slot
+    private void makeDraggable(Text ability, int slot) {
+        ability.setOnDragDetected(e -> {
+            Dragboard drag = ability.startDragAndDrop(TransferMode.MOVE);
+            drag.setDragView(ability.snapshot(null, null)); // the picture that follows the mouse
+            ClipboardContent content = new ClipboardContent();
+            content.putString(String.valueOf(slot));
+            drag.setContent(content);
+        });
     }
 
     private Text addEditable(String code) {

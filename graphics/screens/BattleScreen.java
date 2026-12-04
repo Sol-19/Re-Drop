@@ -93,6 +93,10 @@ public class BattleScreen extends StackPane {
         playerControlPanel.setOnAbilityTyped(action);
     }
 
+    public void setOnAbilityTrashed(Consumer<Integer> action) {
+        playerControlPanel.setOnAbilityTrashed(action);
+    }
+
     public void setOnSkip(Runnable action) {
         battlePanel.setOnSkip(action);
     }
