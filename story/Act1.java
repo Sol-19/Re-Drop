@@ -15,6 +15,7 @@ public class Act1 {
     private static final double EXIT = 0.85;
     private static final double WOLF_ROOM_START = 0.1;
     private static final double WOLF = 0.7;
+    private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the Air Slime fight
 
     public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "SLIME ROOM BACKGROUND", "EXIT", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
@@ -28,7 +29,7 @@ public class Act1 {
             new Line("Player", "Ano?! *screams* AHHH, ANO 'YAN?!"),
             new Line("Omnis", "Air slime, although not easy to reach, it is weak against sharp objects. Check your inventory, there should be a dagger there."),
             new Line("Player", "Found it! But what am I supposed to do? Nalipad s'ya, hindi ko s'ya maabot."),
-            new Line("Omnis", "Tsk tsk... this kid is so clueless. Hey, kid, here! Take this code block..."),
+            new Line("Omnis", "Tsk tsk... this kid is so clueless. Hey, kid, here! Take this code block...", OMNIS_CODE_BLOCKS),
             new Line("Player", "Huh? What's this for?"),
             new Line("Omnis", "Figure it out... this is what you get for being so disrespectful"),
             new Line("Player", "What? Hey!!!"))),
