@@ -29,8 +29,8 @@ public class Act1 {
         new StoryStep(SLIME, "AIR SLIME", Encounters.E1, List.of(
             new Line("Omnis", "Ganyan na ba ang mga kabataan ngayon? So disrespectful. Speaking of monsters, there's one behind you."),
             new Line("Player", "Ano?! *screams* AHHH, ANO 'YAN?!"),
-            new Line("Omnis", "Air slime, although not easy to reach, it is weak against sharp objects. Check your inventory, there should be a dagger there."),
-            new Line("Player", "Found it! But what am I supposed to do? Nalipad s'ya, hindi ko s'ya maabot."),
+            new Line("Omnis", "Air slime. It's weak against sharp objects, but its Fortify makes it tough. Check your inventory, there should be a dagger there."),
+            new Line("Player", "Found it! But what am I supposed to do? Ang tigas n'ya, parang hindi tatalab 'tong dagger."),
             new Line("Omnis", "Tsk tsk... this kid is so clueless. Hey, kid, here! Take this code block...", OMNIS_CODE_BLOCKS),
             new Line("Player", "Huh? What's this for?"),
             new Line("Omnis", "Figure it out... this is what you get for being so disrespectful"),

@@ -8,8 +8,10 @@ public final class Encounters {
     The scripted fights of Acts 1 and 2, in story order (battle-rules §9).
     Each one starts in an element the player's weapons can't beat yet,
     so editing the variant is what makes it beatable.
+    E1 is the exception: the Dagger can always hit the slime, and editing its
+    abilities (Fortify) is what makes the fight easier.
      */
-    public static final Encounter E1 = new Encounter("E1: Air Slime", EncounterRule.FLOATING,
+    public static final Encounter E1 = new Encounter("E1: Air Slime", EncounterRule.NONE,
             "AirSlime", "Fortify");
     public static final Encounter E2 = new Encounter("E2: Gale Wolf", EncounterRule.NONE,
             "GaleWolf", "Berserk", "Fortify", "Glass");
