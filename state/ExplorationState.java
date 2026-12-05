@@ -7,6 +7,8 @@ import items.weapons.Weapon;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import quiz.Quiz;
+import rewards.Chest;
 import story.Line;
 import story.StoryProgress;
 import story.StoryStep;
@@ -15,6 +17,7 @@ import story.StoryStep;
 Summary:
 Walking through the story. Holding Left/Right or A/D walks, and Z, Space or Enter skips to the next line of dialogue.
 I opens and closes the inventory, and Esc closes it.
+At a chest, its quiz opens; after the answer, Z, Space or Enter (or Continue) goes on.
  */
 public class ExplorationState implements GameState {
     private static final double STEP = 0.004; // how far the player walks each frame, as part of the screen's width
@@ -62,19 +65,25 @@ public class ExplorationState implements GameState {
             walkTimer.start();
             return;
         }
+        boolean skips = key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER;
+        if (screen.isQuizOpen()) { // only an answer, then Continue, gets out of the quiz
+            if (skips) {
+                screen.closeQuiz();
+            }
+            return;
+        }
         boolean closes = key == KeyCode.ESCAPE && screen.isInventoryOpen();
         if ((key == KeyCode.I || closes) && !screen.isFading()) {
             screen.toggleInventory();
             return;
         }
-        boolean skips = key == KeyCode.Z || key == KeyCode.SPACE || key == KeyCode.ENTER;
         if (skips && screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen()) {
             skipDialogue(game);
         }
     }
 
     private boolean canWalk() {
-        return !screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen() && !gettingUp;
+        return !screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen() && !screen.isQuizOpen() && !gettingUp;
     }
 
     @Override
@@ -167,12 +176,29 @@ public class ExplorationState implements GameState {
             return;
         }
         screen.hideDialogue();
+        if (step.chest() != null) {
+            openChest(step.chest()); // the step ends when the quiz is closed
+            return;
+        }
         finishStep();
         // Temporary: every fight counts as won, so the next lines are already waiting after it
         if (step.fight() != null) {
             stopWalking(); // the battle gets the keys now, so this never hears the key being let go
             game.showBattle(step.fight());
         }
+    }
+
+    // The chest's quiz. Right or wrong, the chest gives its reward; then the story goes on
+    private void openChest(Chest chest) {
+        stopWalking();
+        screen.showQuiz(chest.newQuiz(), quiz -> takeReward(chest, quiz), this::finishStep);
+    }
+
+    // Opens the chest for the answered quiz and returns what it gave, e.g. "Earth Hammer + 3 Code Blocks"
+    private String takeReward(Chest chest, Quiz quiz) {
+        String reward = chest.open(quiz, Player.getInstance());
+        showPlayer();
+        return reward;
     }
 
     // Runs once per line, when the player moves past it, so a gift is never given twice
