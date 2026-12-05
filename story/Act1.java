@@ -8,6 +8,8 @@ import java.util.List;
 Summary:
 Act 1 (the dungeon), in order: the slime's room, then the wolf's room. The lines are from the team's script.
 Lines the player says during a fight aren't here, since they belong to the battle screen.
+Omnis gives the first Code Block on its line. Each chest's quiz opens after the line that mentions it,
+and the step after it reacts to what was inside.
  */
 public class Act1 {
     private static final double START = 0.25; // where the player found Omnis in Act 0
@@ -15,6 +17,7 @@ public class Act1 {
     private static final double EXIT = 0.85;
     private static final double WOLF_ROOM_START = 0.1;
     private static final double WOLF = 0.7;
+    private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the Air Slime fight
 
     public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "SLIME ROOM BACKGROUND", "EXIT", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
@@ -28,7 +31,7 @@ public class Act1 {
             new Line("Player", "Ano?! *screams* AHHH, ANO 'YAN?!"),
             new Line("Omnis", "Air slime, although not easy to reach, it is weak against sharp objects. Check your inventory, there should be a dagger there."),
             new Line("Player", "Found it! But what am I supposed to do? Nalipad s'ya, hindi ko s'ya maabot."),
-            new Line("Omnis", "Tsk tsk... this kid is so clueless. Hey, kid, here! Take this code block..."),
+            new Line("Omnis", "Tsk tsk... this kid is so clueless. Hey, kid, here! Take this code block...", OMNIS_CODE_BLOCKS),
             new Line("Player", "Huh? What's this for?"),
             new Line("Omnis", "Figure it out... this is what you get for being so disrespectful"),
             new Line("Player", "What? Hey!!!"))),
@@ -36,7 +39,9 @@ public class Act1 {
         new StoryStep(SLIME, "CHEST", null, Chests.SLIME, List.of(
             new Line("Player", "YESS! Napatay ko s'ya! Kita mo ba 'yon, you old book!"),
             new Line("Omnis", "Seems like you haven't learned your lesson yet. Whatever, take a look at the chest that the slime dropped, it should help you with your journey."),
-            new Line("Player", "Whatever... What?! A quiz... Ugh, I hate this..."),
+            new Line("Player", "Whatever... What?! A quiz... Ugh, I hate this..."))),
+
+        new StoryStep(SLIME, "CHEST", null, List.of( // after the quiz
             new Line("Player", "Earth hammer? And more codeblocks! Nice!"),
             new Line("Omnis", "Did you get some good stuff? Kung oo, bilisan mo na at lumabas na tayo dito, ang dilim dilim..."),
             new Line("Player", "Oo na, eto na..."))),
@@ -57,7 +62,10 @@ public class Act1 {
 
         new StoryStep(WOLF, "CHEST", null, Chests.WOLF, List.of(
             new Line("Player", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
-            new Line("Player", "Great... another quiz... a water bow and some codeblocks..."),
+            new Line("Player", "Great... another quiz..."))),
+
+        new StoryStep(WOLF, "CHEST", null, List.of( // after the quiz
+            new Line("Player", "A water bow and some codeblocks..."),
             new Line("Omnis", "If you're done let's get out of here.")))
     ));
 }

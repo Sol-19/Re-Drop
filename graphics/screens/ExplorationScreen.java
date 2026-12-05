@@ -3,27 +3,31 @@ package graphics.screens;
 import entities.Player;
 import graphics.panels.exploration.DialoguePanel;
 import graphics.panels.exploration.ExplorationPanel;
+import graphics.panels.exploration.QuizPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
+import quiz.Quiz;
 import story.Line;
 import story.StoryScene;
 
 /*
 Summary:
 The exploration screen. The world fills the screen and the dialogue box
-sits on top of it at the bottom.
+sits on top of it at the bottom. A chest's quiz shows in the middle, over everything.
  */
 public class ExplorationScreen extends StackPane {
     private static final Duration FADE_TIME = Duration.seconds(0.5);
 
     private final ExplorationPanel explorationPanel = new ExplorationPanel();
     private final DialoguePanel dialoguePanel = new DialoguePanel();
+    private final QuizPanel quizPanel = new QuizPanel();
     private final Region black = new Region(); // covers the screen during a fade
 
     public ExplorationScreen() {
@@ -38,7 +42,7 @@ public class ExplorationScreen extends StackPane {
         black.setStyle("-fx-background-color: black;");
         black.setVisible(false);
 
-        getChildren().addAll(explorationPanel, dialoguePanel, black);
+        getChildren().addAll(explorationPanel, dialoguePanel, quizPanel, black);
     }
 
     // Fades to black, runs whenBlack while nothing can be seen, then fades back in
@@ -124,5 +128,23 @@ public class ExplorationScreen extends StackPane {
 
     public boolean isTalking() {
         return dialoguePanel.isVisible();
+    }
+
+    // The inventory stays shut while the quiz is open. onAnswered opens the chest and returns what it gave
+    public void showQuiz(Quiz quiz, Function<Quiz, String> onAnswered, Runnable onClosed) {
+        explorationPanel.setInventoryEnabled(false);
+        quizPanel.show(quiz, onAnswered, () -> {
+            explorationPanel.setInventoryEnabled(true);
+            onClosed.run();
+        });
+    }
+
+    public boolean isQuizOpen() {
+        return quizPanel.isOpen();
+    }
+
+    // Closes the quiz once it's answered
+    public void closeQuiz() {
+        quizPanel.close();
     }
 }
