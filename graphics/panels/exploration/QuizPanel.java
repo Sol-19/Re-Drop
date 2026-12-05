@@ -79,6 +79,9 @@ public class QuizPanel extends VBox {
     }
 
     private void answer(int choice) {
+        if (isAnswered()) {
+            return; // one answer only
+        }
         boolean right = quiz.answer(choice);
         choices.setMouseTransparent(true); // one answer only; the buttons keep their colors
         choiceButtons.get(question.correctIndex()).setStyle(RIGHT_STYLE);
