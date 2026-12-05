@@ -7,6 +7,7 @@ import items.weapons.Weapon;
 import javafx.animation.AnimationTimer;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import story.Line;
 import story.StoryProgress;
 import story.StoryStep;
 
@@ -159,6 +160,7 @@ public class ExplorationState implements GameState {
 
     private void nextLine(GameController game) {
         StoryStep step = story.getStep();
+        giveCodeBlocks(story.getLine());
         story.nextLine();
         if (story.getLine() != null) {
             screen.showLine(story.getLine());
@@ -170,6 +172,14 @@ public class ExplorationState implements GameState {
         if (step.fight() != null) {
             stopWalking(); // the battle gets the keys now, so this never hears the key being let go
             game.showBattle(step.fight());
+        }
+    }
+
+    // Runs once per line, when the player moves past it, so a gift is never given twice
+    private void giveCodeBlocks(Line line) {
+        if (line.givesCodeBlocks()) {
+            Player.getInstance().addCodeBlocks(line.codeBlocks());
+            showPlayer();
         }
     }
 
