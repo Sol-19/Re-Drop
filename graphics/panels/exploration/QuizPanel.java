@@ -1,0 +1,112 @@
+package graphics.panels.exploration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import quiz.Question;
+import quiz.Quiz;
+
+/*
+Summary:
+A chest's quiz: the question and one button per choice. It can't be closed before
+the player answers. After the answer it shows whether it was right, what the chest gave,
+and a Continue button. It only shows what the Quiz says; whoever opens it decides what the chest gives.
+ */
+public class QuizPanel extends VBox {
+    private static final int SPACING = 12;
+    private static final int PADDING = 16;
+    private static final int TEXT_SIZE = 18;
+    private static final int MAX_WIDTH = 700;
+    private static final String RIGHT_STYLE = "-fx-background-color: #66bb6a;";
+    private static final String WRONG_STYLE = "-fx-background-color: #ef5350;";
+
+    private final Label prompt = new Label();
+    private final FlowPane choices = new FlowPane(SPACING, SPACING);
+    private final Label result = new Label();
+    private final Label reward = new Label();
+    private final Button continueButton = new Button("Continue");
+    private final List<Button> choiceButtons = new ArrayList<>();
+
+    private Quiz quiz;
+    private Question question;
+    private Function<Quiz, String> onAnswered;
+    private Runnable onClosed;
+
+    public QuizPanel() {
+        setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: " + TEXT_SIZE + ";");
+        setSpacing(SPACING);
+        setPadding(new Insets(PADDING));
+        setAlignment(Pos.CENTER);
+        setMaxSize(MAX_WIDTH, Region.USE_PREF_SIZE); // only as big as what's inside
+        prompt.setWrapText(true);
+        choices.setAlignment(Pos.CENTER);
+        continueButton.setFocusTraversable(false); // Z, Space and Enter go to the game, not the button
+        continueButton.setOnAction(e -> close());
+        getChildren().addAll(new Label("CHEST QUIZ"), prompt, choices, result, reward, continueButton);
+        setVisible(false);
+    }
+
+    // Shows the quiz. onAnswered opens the chest and returns what it gave; onClosed runs after Continue
+    public void show(Quiz quiz, Function<Quiz, String> onAnswered, Runnable onClosed) {
+        this.quiz = quiz;
+        this.question = quiz.getCurrentQuestion();
+        this.onAnswered = onAnswered;
+        this.onClosed = onClosed;
+
+        prompt.setText(question.prompt());
+        choices.getChildren().clear();
+        choiceButtons.clear();
+        for (int i = 0; i < question.choices().size(); i++) {
+            int choice = i; // the lambda needs a variable that doesn't change
+            Button button = new Button(question.choices().get(i));
+            button.setFocusTraversable(false);
+            button.setOnAction(e -> answer(choice));
+            choiceButtons.add(button);
+            choices.getChildren().add(button);
+        }
+        choices.setMouseTransparent(false);
+        result.setText("");
+        reward.setText("");
+        continueButton.setVisible(false);
+        setVisible(true);
+    }
+
+    private void answer(int choice) {
+        boolean right = quiz.answer(choice);
+        choices.setMouseTransparent(true); // one answer only; the buttons keep their colors
+        choiceButtons.get(question.correctIndex()).setStyle(RIGHT_STYLE);
+        if (right) {
+            result.setText("Correct!");
+        } else {
+            choiceButtons.get(choice).setStyle(WRONG_STYLE);
+            result.setText("Wrong! The answer was \"" + question.choices().get(question.correctIndex()) + "\".");
+        }
+        reward.setText("You got: " + onAnswered.apply(quiz));
+        continueButton.setVisible(true);
+    }
+
+    public boolean isOpen() {
+        return isVisible();
+    }
+
+    // True once the player has answered, so the quiz can be closed
+    public boolean isAnswered() {
+        return quiz != null && quiz.isOver();
+    }
+
+    // Closes the quiz after it's answered. Does nothing before that
+    public void close() {
+        if (!isOpen() || !isAnswered()) {
+            return;
+        }
+        setVisible(false);
+        onClosed.run();
+    }
+}
