@@ -16,7 +16,7 @@ public final class Encounters {
     public static final Encounter E2 = new Encounter("E2: Gale Wolf", EncounterRule.NONE,
             "GaleWolf", "Berserk", "Fortify", "Glass");
     public static final Encounter E3 = new Encounter("E3: Ghoul", EncounterRule.NONE,
-            "GraveGhoul", "Regeneration", "Ravenous");
+            "GraveGhoul", "Regeneration", "LowPower");
     public static final Encounter E4 = new Encounter("E4: Golem", EncounterRule.GROUND_SHAKE,
             "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
