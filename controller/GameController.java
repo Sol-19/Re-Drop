@@ -71,8 +71,8 @@ public class GameController {
     public void showOutro() {
         black.fade(() -> {
             Sounds.playMusic("menu");
-            outro.start();
             changeState(outro);
+            outro.start(); // after it's on the screen, so the credits know how tall the screen is
         });
     }
 
