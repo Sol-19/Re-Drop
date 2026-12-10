@@ -11,6 +11,7 @@ import graphics.assets.Sprites;
 import items.weapons.Weapon;
 import java.util.Set;
 import java.util.function.Consumer;
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -40,6 +41,9 @@ public class ExplorationPanel extends StackPane {
     private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size
     private static final double BOOK_DOWN_PIXELS = 11;   // how many of the player's pixels tall the book lying in the dungeon is
     private static final double OMNIS_RIGHT = 14;         // from the player's center to Omnis's, in her sprite's pixels
+    private static final double OMNIS_FOLLOW = 5;         // how quickly Omnis catches up with the player. Smaller trails further behind
+    private static final double OMNIS_BOB = 1.5;          // how far Omnis floats up and down, in the player's sprite pixels
+    private static final double OMNIS_BOB_TIME = 2;       // seconds for one float up and back down
     private static final double OMNIS_BOTTOM = 8;         // the row of her sprite where Omnis's bottom is, near the top of her head
 
     private final Pane world = new Pane();
@@ -51,6 +55,24 @@ public class ExplorationPanel extends StackPane {
     private ImageView elowen;
     private boolean talking = false;
     private final ImageView omnis = new ImageView(Sprites.loadUnscaled("omnis/world"));
+    private double omnisX;  // where Omnis is heading, next to the player
+    private double omnisY;
+    private double omnisFloorY; // where Omnis is without the floating, as it catches up
+    private final AnimationTimer omnisFollow = new AnimationTimer() {
+        private long lastFrame = 0;
+
+        @Override
+        public void handle(long now) {
+            double seconds = lastFrame == 0 ? 0 : (now - lastFrame) / 1e9;
+            lastFrame = now;
+            double step = 1 - Math.exp(-OMNIS_FOLLOW * seconds); // the same speed whatever the frame rate
+            omnis.setLayoutX(omnis.getLayoutX() + (omnisX - omnis.getLayoutX()) * step);
+            omnisFloorY += (omnisY - omnisFloorY) * step;
+            double pixel = player.getFitHeight() / SPRITE_PIXELS;
+            double bob = Math.sin(now / 1e9 * 2 * Math.PI / OMNIS_BOB_TIME) * OMNIS_BOB * pixel;
+            omnis.setLayoutY(omnisFloorY + bob);
+        }
+    };
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
@@ -75,6 +97,7 @@ public class ExplorationPanel extends StackPane {
         // Redraw when the window changes size
         widthProperty().addListener(e -> drawWorld());
         heightProperty().addListener(e -> drawWorld());
+        omnisFollow.start();
     }
 
     public void setOnWeaponChosen(Consumer<Weapon> action) {
@@ -103,6 +126,7 @@ public class ExplorationPanel extends StackPane {
     // Shows the player's HP, Code Blocks and weapons
     public void showPlayer(Player player) {
         playerInfo.showPlayer(player);
+        this.player.showHealth(player);
         inventory.showWeapons(player);
     }
 
@@ -213,6 +237,8 @@ public class ExplorationPanel extends StackPane {
         player.setFitHeight(playerHeight());
         world.getChildren().add(player);
         placePlayer();
+        omnis.relocate(omnisX, omnisY); // a new scene starts with Omnis already in place
+        omnisFloorY = omnisY;
     }
 
     private void addMonster() {
@@ -246,7 +272,8 @@ public class ExplorationPanel extends StackPane {
         double omnisWidth = omnis.getLayoutBounds().getWidth();
         double pixel = size / SPRITE_PIXELS;
         double omnisBottom = player.getLayoutY() + OMNIS_BOTTOM * pixel;
-        omnis.relocate(center + OMNIS_RIGHT * pixel - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
+        omnisX = center + OMNIS_RIGHT * pixel - omnisWidth / 2;
+        omnisY = omnisBottom - omnis.getFitHeight();
         elowen.setLayoutX(center - ELOWEN_GAP * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
     }
 

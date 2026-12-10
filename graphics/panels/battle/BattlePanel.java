@@ -158,6 +158,7 @@ public class BattlePanel extends StackPane {
     // Call this again whenever HP or the monster's variant changes
     public void showFighters(Player player, Monster monster) {
         playerHealth.show(player);
+        playerSprite.showHealth(player);
         playerSprite.hold(player.getEquippedWeapon());
 
         Variant variant = monster.getVariant();
