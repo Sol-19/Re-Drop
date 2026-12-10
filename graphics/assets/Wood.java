@@ -21,13 +21,14 @@ import javafx.scene.paint.Stop;
 /*
 Summary:
 The wooden look shared by the whole game.
-A panel gets it with setStyle(Wood.PANEL_STYLE), a button with Wood.styleButton(button).
+A panel gets it with setStyle(Wood.PANEL_STYLE) or Wood.WHITE_PANEL_STYLE, a button with Wood.styleButton(button).
  */
 public class Wood {
+    private static final String DARK_TEXT = "#3b2014"; // readable on light wood
+
     // For setStyle(). The last color is the one every label inside the panel uses
-    public static final String PANEL_STYLE = "-fx-background-image: url('file:graphics/assets/ui/dark-wood.png');"
-            + "-fx-background-repeat: repeat; -fx-border-color: #1c0f09; -fx-border-width: 3;"
-            + "-fx-text-background-color: white;";
+    public static final String PANEL_STYLE = panelStyle("dark-wood", "white");
+    public static final String WHITE_PANEL_STYLE = panelStyle("white-wood", DARK_TEXT);
 
     // The picture is only the frame: its corners never stretch. The middle is the button's background
     private static final BorderWidths FRAME_EDGES = new BorderWidths(40, 44, 52, 40); // in button.png
@@ -36,7 +37,7 @@ public class Wood {
             FRAME_EDGES_SHOWN, Insets.EMPTY, FRAME_EDGES, false, BorderRepeat.STRETCH, BorderRepeat.STRETCH));
     private static final Insets MIDDLE = new Insets(19, 21, 25, 19); // 1 pixel under the frame, so there's no gap
     private static final Insets TEXT_PADDING = new Insets(-4, 6, -4, 6); // the frame already leaves space around the text
-    private static final Color TEXT_COLOR = Color.web("#3b2014");
+    private static final Color TEXT_COLOR = Color.web(DARK_TEXT);
 
     private static final Background NORMAL = middle(twoTones("#e4c664", "#d2a24e"));
     private static final Background HOVERED = middle(twoTones("#f3dc8c", "#e4b660"));
@@ -45,6 +46,13 @@ public class Wood {
 
     private Wood() {
         // only has constants and static methods, never created
+    }
+
+    // The picture is one in the ui folder
+    private static String panelStyle(String picture, String textColor) {
+        return "-fx-background-image: url('file:graphics/assets/ui/" + picture + ".png');"
+                + "-fx-background-repeat: repeat; -fx-border-color: #1c0f09; -fx-border-width: 3;"
+                + "-fx-text-background-color: " + textColor + ";";
     }
 
     // Gives the button its frame, and a middle that changes while it's hovered, pressed or selected
