@@ -8,6 +8,7 @@ import graphics.assets.HealthBar;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
 import graphics.assets.Projectile;
+import graphics.assets.Sprites;
 import items.weapons.Weapon;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
@@ -15,7 +16,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -39,6 +42,7 @@ public class BattlePanel extends StackPane {
 
     private final HealthBar playerHealth = new HealthBar();
     private final Label monsterName = new Label();
+    private final ImageView elementSymbol = new ImageView();
     private final HealthBar monsterHealth = new HealthBar();
     private final PlayerSprite playerSprite = new PlayerSprite();
     private final Projectile projectile = new Projectile();
@@ -61,6 +65,9 @@ public class BattlePanel extends StackPane {
         message.setOpacity(0); // hidden until there's a message
         messageFade.setDelay(MESSAGE_TIME);
         messageFade.setToValue(0);
+
+        monsterName.setGraphic(elementSymbol);
+        monsterName.setContentDisplay(ContentDisplay.RIGHT); // the symbol goes after the name
 
         VBox top = new VBox(8, skipButton, message);
         top.setAlignment(Pos.TOP_CENTER);
@@ -149,7 +156,8 @@ public class BattlePanel extends StackPane {
         playerSprite.hold(player.getEquippedWeapon());
 
         Variant variant = monster.getVariant();
-        monsterName.setText(variant.getName() + " (" + monster.getElement() + ")");
+        monsterName.setText(variant.getName());
+        elementSymbol.setImage(Sprites.loadUnscaled("elements/" + monster.getElement().name().toLowerCase()));
         monsterHealth.show(monster);
         monsterSprite.show(variant, monster.isGlitched());
         placeFighters(); // the new monster may be a different size
