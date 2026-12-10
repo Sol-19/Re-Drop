@@ -19,7 +19,7 @@ public class Act2 {
     private static final double GOLEM = 0.6;
     private static final double EXIT = 0.9;
 
-    public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "forest", "forest", "FOREST PATH", true, false, START, List.of(
+    public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "forest", "forest", true, false, START, List.of(
         new StoryStep(ELOWEN, "ELOWEN", null, List.of(
             new Line("Player", "Nakalabas din! Where are we?"),
             new Line("Omnis", "I don't know, hindi ako mapa, 'no! Knowledge ang meron ako, hindi GPS."),
@@ -43,7 +43,7 @@ public class Act2 {
         new Scenery("scenery/bush1_3", 0.62),
         new Scenery("scenery/bush9_4", 0.8));
 
-    public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "forest", "forest", "FOREST PATH", true, false, START, List.of(
+    public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "forest", "forest", true, false, START, List.of(
         new StoryStep(TALK, "", null, List.of(
             new Line("", "*Bushes rustle*"))),
 
@@ -71,7 +71,7 @@ public class Act2 {
         new Scenery("scenery/bush1_4", 0.53),
         new Scenery("scenery/bush10_3", 0.67));
 
-    public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "forest", "forest", "VALTORIA ROAD", true, false, START, List.of(
+    public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "forest", "forest", true, false, START, List.of(
         new StoryStep(TALK, "StormGolem", null, List.of(
             new Line("", "*Loud thuds*"),
             new Line("Player", "Ano 'yon? May nangyayari ata do'n!"),

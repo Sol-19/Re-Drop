@@ -20,7 +20,7 @@ public class Act1 {
     private static final double WOLF = 0.7;
     private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the Air Slime fight
 
-    public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "dungeon", "dungeon", "EXIT", true, false, START, List.of(
+    public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "dungeon", "dungeon", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Omnis", "HOHOHO, be grateful, kid. For I, Omnis will guide you."),
             new Line("Player", "But you're just a book, what can you do?"),
@@ -52,7 +52,7 @@ public class Act1 {
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
 
-    public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "dungeon", "dungeon", "EXIT", true, false, WOLF_ROOM_START, List.of(
+    public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "dungeon", "dungeon", true, false, WOLF_ROOM_START, List.of(
         new StoryStep(WOLF, "GaleWolf", Encounters.E2, List.of(
             new Line("Player", "Nakikita ko na 'yung exit! *WOAH!* Why is there a wolf guarding the entrance?!"),
             new Line("Gale Wolf", "*ROARS*"),
