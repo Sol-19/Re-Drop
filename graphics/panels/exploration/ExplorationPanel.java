@@ -178,6 +178,12 @@ public class ExplorationPanel extends StackPane {
         placePlayer();
     }
 
+    // The player falls asleep on the ground, for the ending
+    public void faint() {
+        playerDown = true;
+        player.lieDown();
+    }
+
     public void stopPlayer() {
         if (!playerDown) { // she stays on the ground until she gets up
             player.stand();

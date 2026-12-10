@@ -158,7 +158,8 @@ public class PlayerSprite extends ImageView {
         death.play();
     }
 
-    private void lieDown() {
+    // Lies on the ground until standUp(), with no animation
+    public void lieDown() {
         showLying();
         setTranslateY(getFitHeight() * LYING_DROP);
     }
