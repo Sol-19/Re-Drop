@@ -11,6 +11,7 @@ Nothing under it can be clicked while it fades.
  */
 public class FadePanel extends Region {
     private static final Duration FADE_TIME = Duration.seconds(0.5);
+    private static final Duration LAST_FADE_TIME = Duration.seconds(2);
 
     public FadePanel() {
         setStyle("-fx-background-color: black;");
@@ -36,6 +37,18 @@ public class FadePanel extends Region {
         setOpacity(0);
         setVisible(true);
         requestFocus(); // so a text box can't be typed in during the fade
+        fadeOut.play();
+    }
+
+    // Waits, then slowly fades to black and stays black
+    public void fadeForever(Duration wait) {
+        FadeTransition fadeOut = new FadeTransition(LAST_FADE_TIME, this);
+        fadeOut.setFromValue(0);
+        fadeOut.setToValue(1);
+        fadeOut.setDelay(wait);
+
+        setOpacity(0);
+        setVisible(true); // counts as fading from now on, even while it waits
         fadeOut.play();
     }
 

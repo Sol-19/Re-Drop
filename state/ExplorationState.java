@@ -147,10 +147,6 @@ public class ExplorationState implements GameState {
     // Shows what's ahead in the story
     private void startStep() {
         StoryStep step = story.getStep();
-        if (step == null) {
-            screen.showAhead("", 0);
-            return;
-        }
         screen.showAhead(step.sprite(), step.spriteX());
         checkStory();
     }
@@ -220,12 +216,16 @@ public class ExplorationState implements GameState {
         }
     }
 
-    // Goes to the next step (through a fade if it has one), or fades to the next scene after the last step
+    // Goes to the next step (through a fade if it has one). After the last step, fades to the next scene or ends the game
     private void finishStep() {
         story.nextStep();
-        if (story.getStep() == null && story.hasNextScene()) {
-            screen.fade(this::startNextScene);
-        } else if (story.getStep() != null && story.getStep().fadesIn()) {
+        if (story.getStep() == null) {
+            if (story.hasNextScene()) {
+                screen.fade(this::startNextScene);
+            } else {
+                screen.showEnding();
+            }
+        } else if (story.getStep().fadesIn()) {
             screen.fade(this::startStep);
         } else {
             startStep();
