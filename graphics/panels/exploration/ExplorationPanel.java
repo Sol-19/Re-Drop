@@ -149,7 +149,7 @@ public class ExplorationPanel extends StackPane {
         switch (aheadSprite) {
             case "" -> { } // nothing ahead
             case "AIR SLIME" -> addSprite(aheadSprite, aheadX, 0.06, 0.08);
-            case "GREAT WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
+            case "GALE WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
             case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster

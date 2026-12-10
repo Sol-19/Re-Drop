@@ -53,10 +53,10 @@ public class Act1 {
     ));
 
     public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "WOLF ROOM BACKGROUND", "dungeon", "EXIT", true, false, WOLF_ROOM_START, List.of(
-        new StoryStep(WOLF, "GREAT WOLF", Encounters.E2, List.of(
+        new StoryStep(WOLF, "GALE WOLF", Encounters.E2, List.of(
             new Line("Player", "Nakikita ko na 'yung exit! *WOAH!* Why is there a wolf guarding the entrance?!"),
-            new Line("Great Wolf", "*ROARS*"),
-            new Line("Omnis", "That's a great wolf, with its thick fur and hide, your dagger is completely useless against it."),
+            new Line("Gale Wolf", "*ROARS*"),
+            new Line("Omnis", "That's a Gale Wolf, Wind element. With its thick fur and hide, your normal dagger is completely useless against it."),
             new Line("Player", "Then, what am I supposed to do?!"),
             new Line("Omnis", "You got some codeblocks, right? Use it."),
             new Line("Player", "Right!"),
