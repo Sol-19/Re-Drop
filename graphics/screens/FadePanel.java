@@ -40,12 +40,13 @@ public class FadePanel extends Region {
         fadeOut.play();
     }
 
-    // Waits, then slowly fades to black and stays black
-    public void fadeForever(Duration wait) {
+    // Waits, then slowly fades to black and stays black. whenBlack runs once it's fully black
+    public void fadeForever(Duration wait, Runnable whenBlack) {
         FadeTransition fadeOut = new FadeTransition(LAST_FADE_TIME, this);
         fadeOut.setFromValue(0);
         fadeOut.setToValue(1);
         fadeOut.setDelay(wait);
+        fadeOut.setOnFinished(e -> whenBlack.run());
 
         setOpacity(0);
         setVisible(true); // counts as fading from now on, even while it waits
