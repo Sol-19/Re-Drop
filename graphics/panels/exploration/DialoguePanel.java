@@ -42,6 +42,7 @@ public class DialoguePanel extends BorderPane {
     private final Label portrait = new Label();
     private final ImageView playerFace = createFace(Sprites.load("player/idle"), HEAD);
     private final ImageView elowenFace = createFace(Sprites.loadUnscaled("people/elowen"), ELOWEN_HEAD);
+    private final ImageView chestPicture = createFace(Sprites.loadUnscaled("chest/closed"), null); // all of it
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -76,7 +77,7 @@ public class DialoguePanel extends BorderPane {
         setRight(hint);
     }
 
-    // Cuts the head out of a standing sprite
+    // Cuts the head out of a sprite. With no head, it shows the whole picture
     private static ImageView createFace(Image sprite, Rectangle2D head) {
         ImageView face = new ImageView(sprite);
         face.setViewport(head);
@@ -90,7 +91,7 @@ public class DialoguePanel extends BorderPane {
     public void showLine(Line line) {
         speaker.setText(line.speaker());
         pitch = switch (line.speaker()) {
-            case "Omnis" -> 0.7;
+            case "Omnis", "Chest" -> 0.7;
             case "Great Wolf" -> 0.6;
             case "Earl" -> 0.85;
             case "Knights" -> 0.9;
@@ -102,6 +103,7 @@ public class DialoguePanel extends BorderPane {
         ImageView picture = switch (line.speaker()) {
             case "Player" -> playerFace;
             case "Elowen", "Female Guide" -> elowenFace;
+            case "Chest" -> chestPicture;
             default -> null; // no art yet
         };
         portrait.setGraphic(picture);
