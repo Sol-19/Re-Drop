@@ -1,5 +1,6 @@
 package graphics.panels.battle;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.assets.Background;
@@ -126,6 +127,10 @@ public class BattlePanel extends StackPane {
         monsterSprite.fitTo(playerHeight);
         double monsterWidth = monsterSprite.getLayoutBounds().getWidth();
         monsterSprite.relocate(arena.getWidth() - SIDE_GAP - monsterWidth, ground - monsterSprite.getFeetY());
+    }
+
+    public void showChimeraPart(ChimeraPart part, Element element) {
+        chimeraSprite.showPart(part, element);
     }
 
     public void setOnSkip(Runnable action) {

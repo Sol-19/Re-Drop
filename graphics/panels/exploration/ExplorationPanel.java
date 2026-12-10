@@ -37,6 +37,11 @@ public class ExplorationPanel extends StackPane {
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
+    private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size
+    private static final double BOOK_DOWN_PIXELS = 11;   // how many of the player's pixels tall the book lying in the dungeon is
+    private static final double OMNIS_RIGHT = 14;         // from the player's center to Omnis's, in her sprite's pixels
+    private static final double OMNIS_BOTTOM = 8;         // the row of her sprite where Omnis's bottom is, near the top of her head
+
     private final Pane world = new Pane();
     private final Background background = new Background();
     private final PlayerSprite player = new PlayerSprite();
@@ -45,7 +50,7 @@ public class ExplorationPanel extends StackPane {
     private MonsterSprite monster = singleMonster;
     private ImageView elowen;
     private boolean talking = false;
-    private Label omnis;
+    private final ImageView omnis = new ImageView(Sprites.loadUnscaled("omnis/world"));
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
@@ -56,6 +61,8 @@ public class ExplorationPanel extends StackPane {
     private double aheadX;
 
     public ExplorationPanel() {
+        omnis.setSmooth(false);
+        omnis.setPreserveRatio(true);
         getChildren().add(world);
         world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
         playerInfo.setOnInventory(this::toggleInventory);
@@ -200,8 +207,9 @@ public class ExplorationPanel extends StackPane {
         setTalking(talking);
 
         // Added last so they're in front of everything
-        omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
+        omnis.setFitHeight(omnis.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * OMNIS_SIZE);
         omnis.setVisible(scene.hasOmnis());
+        world.getChildren().add(omnis);
         player.setFitHeight(playerHeight());
         world.getChildren().add(player);
         placePlayer();
@@ -221,7 +229,7 @@ public class ExplorationPanel extends StackPane {
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
             case "ELOWEN" -> addPicture("people/elowen", aheadX, PLAYER_BODY_PIXELS);
-            case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
+            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, BOOK_DOWN_PIXELS);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
     }
@@ -235,7 +243,10 @@ public class ExplorationPanel extends StackPane {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
-        omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+        double omnisWidth = omnis.getLayoutBounds().getWidth();
+        double pixel = size / SPRITE_PIXELS;
+        double omnisBottom = player.getLayoutY() + OMNIS_BOTTOM * pixel;
+        omnis.relocate(center + OMNIS_RIGHT * pixel - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
         elowen.setLayoutX(center - ELOWEN_GAP * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
     }
 

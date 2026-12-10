@@ -1,17 +1,23 @@
 package graphics.assets;
 
+import entities.ChimeraPart;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.image.Image;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
 import javafx.util.Duration;
 import variants.Element;
 import variants.Variant;
 
 /*
 Summary:
-The Chimera's picture. It's the whole beast whichever part is selected, so the variant is ignored.
+The Chimera's picture: its head, body and tail stitched together, each in its own part's element.
 It attacks from where it stands: it takes the attacking part's element and fires that element's projectile.
  */
 public class ChimeraSprite extends MonsterSprite {
@@ -22,12 +28,24 @@ public class ChimeraSprite extends MonsterSprite {
 
     private final Projectile projectile;
     private final Map<Element, Image> attacks = new EnumMap<>(Element.class);
+    private final Map<ChimeraPart, Map<Element, Image>> pieces = new EnumMap<>(ChimeraPart.class);
+    private final Map<ChimeraPart, Element> elements = new EnumMap<>(Map.of(
+        ChimeraPart.HEAD, Element.FIRE,
+        ChimeraPart.UPPER_BODY, Element.EARTH,
+        ChimeraPart.LOWER_BODY, Element.WIND)); // E5's parts before any edit
+    private final Map<List<Element>, Image> stitched = new HashMap<>();
+    private final Image hurt = Sprites.load(FOLDER + "/hit");
+    private boolean glitched;
 
     public ChimeraSprite(Projectile projectile) {
         this.projectile = projectile;
         for (Element element : Element.values()) {
             String name = element.name().charAt(0) + element.name().substring(1).toLowerCase();
             attacks.put(element, Sprites.load(FOLDER + "/attack" + name));
+            for (ChimeraPart part : ChimeraPart.values()) {
+                pieces.computeIfAbsent(part, p -> new EnumMap<>(Element.class))
+                      .put(element, Sprites.load(FOLDER + "/parts/" + pieceName(part) + "_" + name));
+            }
         }
     }
 
@@ -37,8 +55,15 @@ public class ChimeraSprite extends MonsterSprite {
     }
 
     public void show(boolean glitched) {
+        this.glitched = glitched;
         setScale(CHIMERA_SCALE);
-        load(FOLDER, glitched, GAP, FEET, false);
+        load(new Image[] {picture()}, hurt, glitched, GAP, FEET, false);
+    }
+
+    // Redraws one part in its new element
+    public void showPart(ChimeraPart part, Element element) {
+        elements.put(part, element);
+        show(glitched);
     }
 
     // Rears up in the element's colors and fires its projectile. Runs onHit when it lands and onFinished after
@@ -55,5 +80,38 @@ public class ChimeraSprite extends MonsterSprite {
             new KeyFrame(Duration.seconds(2.3), e -> onFinished.run())
         );
         attack.play();
+    }
+
+    private static String pieceName(ChimeraPart part) {
+        return switch (part) {
+            case HEAD -> "head";
+            case UPPER_BODY -> "body";
+            case LOWER_BODY -> "tail";
+        };
+    }
+
+    private Image picture() {
+        return stitched.computeIfAbsent(List.copyOf(elements.values()), key -> stitch());
+    }
+
+    // Copies each part's visible pixels onto one picture
+    private Image stitch() {
+        Image head = pieces.get(ChimeraPart.HEAD).get(elements.get(ChimeraPart.HEAD));
+        int width = (int) head.getWidth();
+        int height = (int) head.getHeight();
+        WritableImage picture = new WritableImage(width, height);
+        PixelWriter writer = picture.getPixelWriter();
+        for (ChimeraPart part : ChimeraPart.values()) {
+            PixelReader reader = pieces.get(part).get(elements.get(part)).getPixelReader();
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    int argb = reader.getArgb(x, y);
+                    if (argb >>> 24 != 0) {
+                        writer.setArgb(x, y, argb);
+                    }
+                }
+            }
+        }
+        return picture;
     }
 }

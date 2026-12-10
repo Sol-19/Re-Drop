@@ -23,8 +23,9 @@ public class Act0 {
     ));
 
     public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "dungeon", "dungeon", false, true, START, List.of(
-        new StoryStep(START, "", null, List.of(
-            new Line("Player", "*grunts* Nasan ako? I remember slipping sa stairs nung pababa na ako ng Colsec... What the hell happened? This looks like a cave, so dark and nakakatakot!"))),
+        new StoryStep(START, "ENCYCLOPEDIA", null, List.of(
+            new Line("Player", "*grunts* Nasan ako? I remember slipping sa stairs nung pababa na ako ng Colsec... What the hell happened? This looks like a cave, so dark and nakakatakot!")))
+            .withSpriteAt(BOOK + StoryStep.SPRITE_GAP),
 
         new StoryStep(BOOK, "ENCYCLOPEDIA", null, List.of(
             new Line("Player", "Huh? Ano 'to? Why is there an Encyclopedia here..."),

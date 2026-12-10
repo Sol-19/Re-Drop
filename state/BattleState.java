@@ -1,12 +1,14 @@
 package state;
 
 import abilities.Ability;
+import battle.ChimeraBattle;
 import battle.Fight;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
 import controller.GameController;
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
@@ -45,10 +47,16 @@ public class BattleState implements GameState, BattleListener {
     public void startFight(Encounter encounter, String background) {
         battle = encounter.startFight(player);
         monsterSound = battle.getEnemyName();
+        screen.meetEnemy(battle.getEnemyName());
         Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
         screen.showBackground(background);
         screen.useChimeraSprite(battle.canSelectTarget());
+        if (battle instanceof ChimeraBattle chimeraBattle) {
+            for (ChimeraPart part : ChimeraPart.values()) {
+                screen.showChimeraPart(part, chimeraBattle.getPart(part).getElement());
+            }
+        }
         screen.showFighters(player, battle.getMonster());
         screen.setMonsterNameClickable(battle.canSelectTarget());
         clearMessages();
@@ -161,6 +169,11 @@ public class BattleState implements GameState, BattleListener {
     @Override
     public void onMonsterChanged(Monster monster) {
         screen.showFighters(player, monster);
+    }
+
+    @Override
+    public void onPartChanged(ChimeraPart part, Monster monster) {
+        screen.showChimeraPart(part, monster.getElement());
     }
 
     @Override

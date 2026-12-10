@@ -237,6 +237,8 @@ public class ExplorationState implements GameState {
         showScene();
         if (story.getScene().startsLyingDown()) {
             gettingUp = true;
+            StoryStep first = story.getStep();
+            screen.showAhead(first.sprite(), first.spriteX());
             screen.getUp(() -> {
                 gettingUp = false;
                 startStep();

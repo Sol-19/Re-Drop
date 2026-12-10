@@ -1,5 +1,6 @@
 package graphics.screens;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.assets.Fonts;
@@ -42,6 +43,11 @@ public class BattleScreen extends StackPane {
                 omnisPagePanel, glitchWarningPanel, battleFailedPanel);
     }
 
+    // Gives Omnis a page for the monster being fought
+    public void meetEnemy(String enemyName) {
+        omnisPagePanel.meet(enemyName);
+    }
+
     public void showFighters(Player player, Monster monster) {
         battlePanel.showFighters(player, monster);
         playerControlPanel.showFighters(player, monster);
@@ -65,6 +71,10 @@ public class BattleScreen extends StackPane {
 
     public void useChimeraSprite(boolean chimera) {
         battlePanel.useChimeraSprite(chimera);
+    }
+
+    public void showChimeraPart(ChimeraPart part, Element element) {
+        battlePanel.showChimeraPart(part, element);
     }
 
     private void lock() {

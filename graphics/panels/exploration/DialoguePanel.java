@@ -36,6 +36,11 @@ public class DialoguePanel extends BorderPane {
     // Their heads, cut out of their standing sprites
     private static final Rectangle2D HEAD = new Rectangle2D(
             22 * Sprites.SCALE, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
+    // The Omnis book's cover, without the empty space around it
+    private static final Rectangle2D BOOK = new Rectangle2D(
+            7 * Sprites.SCALE, 19 * Sprites.SCALE, 53 * Sprites.SCALE, 69 * Sprites.SCALE);
+    private static final int BOOK_PIXELS_TALL = 88;
+    private static final double BOOK_SIZE = 0.95; // how much of the portrait's height the book fills
 
     private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(
             3 * Sprites.SCALE, 0, 24 * Sprites.SCALE, 18 * Sprites.SCALE);
@@ -48,6 +53,7 @@ public class DialoguePanel extends BorderPane {
     private final ImageView playerFace = createFace(Sprites.load("player/idle"), HEAD);
     private final ImageView elowenFace = createFace(Sprites.load("people/elowen", ELOWEN_HEIGHT), ELOWEN_HEAD);
     private final ImageView chestPicture = createFace(Sprites.load("chest/closed", CHEST_HEIGHT), null); // all of it
+    private final ImageView book = new ImageView(Sprites.load("omnis/closed", BOOK_PIXELS_TALL));
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -60,6 +66,9 @@ public class DialoguePanel extends BorderPane {
         getStyleClass().add("dark-wood");
         setPadding(new Insets(12));
 
+        book.setViewport(BOOK);
+        book.setPreserveRatio(true);
+        book.fitHeightProperty().bind(portrait.heightProperty().multiply(BOOK_SIZE));
         portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4; -fx-text-fill: black;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);
@@ -96,7 +105,7 @@ public class DialoguePanel extends BorderPane {
     public void showLine(Line line) {
         speaker.setText(line.speaker());
         pitch = switch (line.speaker()) {
-            case "Omnis", "Chest" -> 0.7;
+            case "Omnis", "Encyclopedia", "Chest" -> 0.7;
             case "Great Wolf" -> 0.6;
             case "Earl" -> 0.85;
             case "Knights" -> 0.9;
@@ -109,6 +118,7 @@ public class DialoguePanel extends BorderPane {
             case "Player" -> playerFace;
             case "Elowen", "Female Guide" -> elowenFace;
             case "Chest" -> chestPicture;
+            case "Omnis", "Encyclopedia" -> book;
             default -> null; // no art yet
         };
         portrait.setGraphic(picture);
