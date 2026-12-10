@@ -40,6 +40,7 @@ public class BattlePanel extends StackPane {
     private static final double SPRITE_SIZE = 0.55; // the player's sprite's height, as part of the arena's height
     private static final double SIDE_GAP = 150;     // keeps the fighters away from the edges
     private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the player's height
+    private static final Insets INFO_PADDING = new Insets(6, 12, 10, 12);
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
 
     private final HealthBar playerHealth = new HealthBar();
@@ -110,10 +111,11 @@ public class BattlePanel extends StackPane {
         placeFighters();
     }
 
-    // White, so it's readable over the arena
+    // White wood, so it's readable over the arena
     private VBox infoBox(Node... contents) {
         VBox box = new VBox(contents);
-        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10;");
+        box.setStyle(Wood.WHITE_PANEL_STYLE);
+        box.setPadding(INFO_PADDING);
         box.setMaxHeight(Region.USE_PREF_SIZE); // only as tall as what's inside
         return box;
     }
