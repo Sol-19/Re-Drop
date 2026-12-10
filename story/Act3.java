@@ -18,11 +18,10 @@ public class Act3 {
 
     public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "VALTORIA BACKGROUND", "valtoria", "END", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
-            new Line("Earl", "We're here..."),
-            new Line("Misha", "Earl, what's happening?"),
-            new Line("Earl", "I don't know, let's go check it out."),
-            new Line("Elowen", "Let's follow them!"),
-            new Line("MC", "Okay..."))),
+            new Line("Elowen", "We're here..."),
+            new Line("", "*Distant screams*"),
+            new Line("Elowen", "Let's go over there!"),
+            new Line("Player", "Okay..."))),
 
         new StoryStep(CHIMERA, "CHIMERA", Encounters.E5, List.of(
             new Line("Elowen", "Is that a..."),
