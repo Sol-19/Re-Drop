@@ -9,6 +9,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
@@ -36,8 +37,11 @@ public class DialoguePanel extends BorderPane {
     private static final Rectangle2D HEAD = new Rectangle2D(
             22 * Sprites.SCALE, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
 
+    private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(3, 0, 24, 18);
+
     private final Label portrait = new Label();
-    private final ImageView face = new ImageView(Sprites.load("player/idle"));
+    private final ImageView playerFace = createFace(Sprites.load("player/idle"), HEAD);
+    private final ImageView elowenFace = createFace(Sprites.loadUnscaled("people/elowen"), ELOWEN_HEAD);
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -50,10 +54,6 @@ public class DialoguePanel extends BorderPane {
         setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
         setPadding(new Insets(12));
 
-        face.setViewport(HEAD);
-        face.setPreserveRatio(true);
-        face.setFitWidth(FACE_WIDTH);
-        face.setScaleX(-1); // looks toward the words
         portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);
@@ -76,6 +76,17 @@ public class DialoguePanel extends BorderPane {
         setRight(hint);
     }
 
+    // Cuts the head out of a standing sprite
+    private static ImageView createFace(Image sprite, Rectangle2D head) {
+        ImageView face = new ImageView(sprite);
+        face.setViewport(head);
+        face.setSmooth(false); // keeps the pixels sharp
+        face.setPreserveRatio(true);
+        face.setFitWidth(FACE_WIDTH);
+        face.setScaleX(-1); // looks toward the words
+        return face;
+    }
+
     public void showLine(Line line) {
         speaker.setText(line.speaker());
         pitch = switch (line.speaker()) {
@@ -89,7 +100,8 @@ public class DialoguePanel extends BorderPane {
         };
         lettersSpoken = 0;
         ImageView picture = switch (line.speaker()) {
-            case "Player" -> face;
+            case "Player" -> playerFace;
+            case "Elowen", "Female Guide" -> elowenFace;
             default -> null; // no art yet
         };
         portrait.setGraphic(picture);
