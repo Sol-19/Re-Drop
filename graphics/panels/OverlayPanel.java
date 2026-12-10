@@ -21,7 +21,7 @@ public class OverlayPanel extends StackPane {
         closeButton.setOnAction(e -> setVisible(false));
         StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
 
-        box.setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: 18;");
+        box.setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: 22;");
         box.setPadding(new Insets(12));
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // doesn't stretch to the whole screen
         box.getChildren().add(closeButton);

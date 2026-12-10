@@ -1,5 +1,6 @@
 package graphics.panels.exploration;
 
+import graphics.assets.Fonts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -22,7 +23,7 @@ and a Continue button. It only shows what the Quiz says; whoever opens it decide
 public class QuizPanel extends VBox {
     private static final int SPACING = 12;
     private static final int PADDING = 16;
-    private static final int TEXT_SIZE = 18;
+    private static final int TEXT_SIZE = 20;
     private static final int MAX_WIDTH = 700;
     private static final String RIGHT_STYLE = "-fx-background-color: #66bb6a;";
     private static final String WRONG_STYLE = "-fx-background-color: #ef5350;";
@@ -49,7 +50,9 @@ public class QuizPanel extends VBox {
         choices.setAlignment(Pos.CENTER);
         continueButton.setFocusTraversable(false); // Z, Space and Enter go to the game, not the button
         continueButton.setOnAction(e -> close());
-        getChildren().addAll(new Label("CHEST QUIZ"), prompt, choices, result, reward, continueButton);
+        Label title = new Label("Chest Quiz");
+        title.setStyle(Fonts.HEADING_STYLE);
+        getChildren().addAll(title, prompt, choices, result, reward, continueButton);
         setVisible(false);
     }
 
@@ -60,7 +63,7 @@ public class QuizPanel extends VBox {
         this.onAnswered = onAnswered;
         this.onClosed = onClosed;
 
-        prompt.setText(question.prompt());
+        prompt.setText(question.prompt().strip()); // an empty last line would hide the line before it
         choices.getChildren().clear();
         choiceButtons.clear();
         for (int i = 0; i < question.choices().size(); i++) {

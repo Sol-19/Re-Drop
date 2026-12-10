@@ -23,6 +23,11 @@ public record Question(String prompt, List<String> choices, int correctIndex) {
         choices = List.copyOf(choices);
     }
 
+    // The prompt's rows, to say them one at a time
+    public List<String> promptRows() {
+        return prompt.strip().lines().toList();
+    }
+
     public boolean isCorrect(int choice) {
         return choice == correctIndex;
     }

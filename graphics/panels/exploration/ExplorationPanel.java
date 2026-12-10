@@ -28,14 +28,17 @@ public class ExplorationPanel extends StackPane {
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
     private static final double PLAYER_HEIGHT = 0.2;  // part of the screen's height. Everything else is drawn to match her
 
+    private static final double ELOWEN_GAP = 0.065;   // how far behind the player Elowen stands, as part of the screen's width
+
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
+    private static final double PLAYER_BODY_PIXELS = 56; // without the empty space around her. Elowen is as tall
 
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size
-    private static final double BOOK_DOWN_SIZE = 2.0 / 3; // the same for the book lying in the dungeon
+    private static final double BOOK_DOWN_PIXELS = 11;   // how many of the player's pixels tall the book lying in the dungeon is
     private static final double OMNIS_RIGHT = 14;         // from the player's center to Omnis's, in her sprite's pixels
     private static final double OMNIS_BOTTOM = 8;         // the row of her sprite where Omnis's bottom is, near the top of her head
 
@@ -45,6 +48,8 @@ public class ExplorationPanel extends StackPane {
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
     private MonsterSprite monster = singleMonster;
+    private ImageView elowen;
+    private boolean talking = false;
     private final ImageView omnis = new ImageView(Sprites.loadUnscaled("omnis/world"));
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
@@ -112,6 +117,12 @@ public class ExplorationPanel extends StackPane {
         drawWorld();
     }
 
+    // Elowen only shows while there's dialogue
+    public void setTalking(boolean talking) {
+        this.talking = talking;
+        elowen.setVisible(scene.hasElowen() && talking);
+    }
+
     // Runs to x. A direction of -1 faces left and 1 faces right
     public void movePlayer(double x, int direction) {
         playerX = x;
@@ -172,7 +183,7 @@ public class ExplorationPanel extends StackPane {
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
-        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
+        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10;");
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         StackPane.setAlignment(box, position);
         StackPane.setMargin(box, new Insets(top, 12, 0, 12));
@@ -189,6 +200,10 @@ public class ExplorationPanel extends StackPane {
         } else {
             addAheadBox();
         }
+
+        elowen = addPicture("people/elowen", 0, PLAYER_BODY_PIXELS);
+        elowen.setScaleX(-1); // looks the same way as the player
+        setTalking(talking);
 
         // Added last so they're in front of everything
         omnis.setFitHeight(omnis.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * OMNIS_SIZE);
@@ -212,7 +227,8 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, BOOK_DOWN_SIZE);
+            case "ELOWEN" -> addPicture("people/elowen", aheadX, PLAYER_BODY_PIXELS);
+            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, BOOK_DOWN_PIXELS);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
     }
@@ -221,7 +237,7 @@ public class ExplorationPanel extends StackPane {
         return PLAYER_HEIGHT * getHeight();
     }
 
-    // Moves the player, and Omnis with them, without redrawing the rest of the world
+    // Moves the player, with Omnis and Elowen, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
@@ -230,21 +246,23 @@ public class ExplorationPanel extends StackPane {
         double pixel = size / SPRITE_PIXELS;
         double omnisBottom = player.getLayoutY() + OMNIS_BOTTOM * pixel;
         omnis.relocate(center + OMNIS_RIGHT * pixel - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
+        elowen.setLayoutX(center - ELOWEN_GAP * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
-    private void addPicture(String sprite, double x) {
-        addPicture(sprite, x, 1);
+    private ImageView addPicture(String sprite, double x) {
+        return addPicture(sprite, x, Sprites.loadUnscaled(sprite).getHeight());
     }
 
-    // A picture standing on the ground, with its pixels size times as big as the player's
-    private void addPicture(String sprite, double x, double size) {
+    // A picture standing on the ground, drawn as tall as this many of the player's pixels
+    private ImageView addPicture(String sprite, double x, double pixels) {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
-        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * size);
+        picture.setFitHeight(pixels * playerHeight() / SPRITE_PIXELS);
         picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
+        return picture;
     }
 
     // A box standing on the ground

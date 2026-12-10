@@ -49,7 +49,7 @@ public class MonsterSprite extends ImageView {
         String folder = "monsters/" + species + "/" + variant.getName();
         attacking = Sprites.load(folder + "/attack");
         windUp = species == Species.GOLEM ? Sprites.load(folder + "/windup") : null;
-        scale = species == Species.GOLEM ? GOLEM_SCALE : 1;
+        setScale(species == Species.GOLEM ? GOLEM_SCALE : 1);
         double feet = switch (species) {
             case SLIME -> SLIME_FEET;
             case GOLEM -> GOLEM_FEET;
@@ -78,6 +78,11 @@ public class MonsterSprite extends ImageView {
         resumeIdle();
     }
 
+    // How many times bigger than the player's sprite it's drawn. fitTo() uses it
+    protected void setScale(double scale) {
+        this.scale = scale;
+    }
+
     public void faceLeft() {
         setScaleX(drawnFacingRight ? -1 : 1);
     }
@@ -86,7 +91,7 @@ public class MonsterSprite extends ImageView {
         setScaleX(drawnFacingRight ? 1 : -1);
     }
 
-    // Sizes the monster next to a player whose sprite is this tall. Call this again after show(), since a golem is bigger
+    // Sizes the monster next to a player whose sprite is this tall. Call this again after show(), since some monsters are bigger
     public void fitTo(double playerHeight) {
         setFitHeight(playerHeight * scale);
     }

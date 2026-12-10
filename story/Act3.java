@@ -14,7 +14,8 @@ The Chimera's fight is Encounters.E5: three parts fought as one boss (see Chimer
 public class Act3 {
     private static final double START = 0.1;
     private static final double TALK = 0.5; // the talk ends here, so the player can still change weapons
-    private static final double CHIMERA = 0.65;
+    private static final double CHIMERA = 0.6; // where the player stops, in front of it
+    private static final double CHIMERA_SPRITE = 0.75;
     private static final double EXIT = 0.9;
     private static final int OMNIS_CODE_BLOCKS = 10; // Omnis's gift before the Chimera fight
 
@@ -37,10 +38,10 @@ public class Act3 {
             new Line("Player", "Elowen!"),
             new Line("", "*Something awakens in you. A blast of wind knocks the paw away!*"),
             new Line("Player", "OMNISSSSS! Get ready to kill that monster."),
-            new Line("Omnis", "Isang weapon lang ang pwede mong gamitin sa laban na 'to, so pumili ka na ngayon. Bawat parte may sariling element at ability."))).withSpriteAt(CHIMERA + StoryStep.SPRITE_GAP),
+            new Line("Omnis", "Isang weapon lang ang pwede mong gamitin sa laban na 'to, so pumili ka na ngayon. Bawat parte may sariling element at ability."))).withSpriteAt(CHIMERA_SPRITE),
 
         new StoryStep(CHIMERA, "Chimera", Encounters.E5, List.of(
-            new Line("Omnis", "This kid... Looks like you had some balls after all. Here, take these code blocks!", OMNIS_CODE_BLOCKS))),
+            new Line("Omnis", "This kid... Looks like you had some balls after all. Here, take these code blocks!", OMNIS_CODE_BLOCKS))).withSpriteAt(CHIMERA_SPRITE),
 
         new StoryStep(CHIMERA, "", null, List.of(
             new Line("Player", "HAHHH... HAHH... gg puga ez..."),
@@ -52,5 +53,5 @@ public class Act3 {
             new Line("", "To be continued..."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    ));
+    )).withElowen();
 }
