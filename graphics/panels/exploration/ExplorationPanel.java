@@ -168,7 +168,12 @@ public class ExplorationPanel extends StackPane {
         this.talking = talking;
         boolean wasShown = elowen.isVisible();
         showElowen();
-        if (elowen.isVisible() != wasShown) {
+        if (elowen.isVisible() == wasShown) {
+            return;
+        }
+        if (elowen.isVisible() && elowenPuff.isStarting()) {
+            elowenPuff.stop(); // the next line came right away, so she never really left
+        } else {
             elowenPuff.play(wasShown ? Puff.SMOKE : Puff.SPARKLE, elowen);
         }
     }

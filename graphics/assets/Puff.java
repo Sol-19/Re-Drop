@@ -38,4 +38,14 @@ public class Puff extends ImageView {
         setVisible(true);
         fade.playFromStart();
     }
+
+    // True right after play(), before the first frame of it is drawn
+    public boolean isStarting() {
+        return isVisible() && fade.getCurrentTime().equals(Duration.ZERO);
+    }
+
+    public void stop() {
+        fade.stop();
+        setVisible(false);
+    }
 }
