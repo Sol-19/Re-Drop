@@ -16,6 +16,7 @@ import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 import quiz.Quiz;
 import story.Line;
+import story.StoryEffect;
 import story.StoryScene;
 
 /*
@@ -108,6 +109,15 @@ public class ExplorationScreen extends StackPane {
         dialoguePanel.setVisible(true);
         explorationPanel.setTalking(true);
         explorationPanel.setInventoryEnabled(false);
+    }
+
+    // A line's effect. newPlayerX is where the player ends up, as part of the screen's width
+    public void playEffect(StoryEffect effect, double newPlayerX) {
+        explorationPanel.playEffect(effect, newPlayerX);
+    }
+
+    public boolean isPlayingEffect() {
+        return explorationPanel.isPlayingEffect();
     }
 
     public void hideDialogue() {

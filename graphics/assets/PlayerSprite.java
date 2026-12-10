@@ -33,6 +33,10 @@ public class PlayerSprite extends ImageView {
     private static final Duration BREATH_TIME = Duration.millis(500); // the same tempo as the monsters' idle
     private static final double LOW_HEALTH = 0.3;       // at or below this part of her max HP, she's hurt
     private static final double ARROW_RAISE = -3.0 / 64; // the arrow on her bow is 3 pixels above the middle of arrow.png
+    private static final double FLIGHT_HEIGHT = 0.3;    // how high she flies when she's thrown, as part of her height
+    private static final Duration HURT_TIME = Duration.seconds(0.2);   // the hurt sprite before she's thrown
+    private static final Duration LYING_TIME = Duration.seconds(2);    // how long she lies there before getting up
+    private static final Duration RISING_TIME = Duration.seconds(0.7); // the hurt sprite while she gets up
 
     private static final Image LYING = Sprites.load("player/defeat");
     private static final Map<String, Image> SPRITES = new HashMap<>(); // loaded once each
@@ -155,10 +159,26 @@ public class PlayerSprite extends ImageView {
     }
 
     private void lieDown() {
+        showLying();
+        setTranslateY(getFitHeight() * LYING_DROP);
+    }
+
+    private void showLying() {
         breathing.stop();
         shown = null;
         setImage(LYING);
-        setTranslateY(getFitHeight() * LYING_DROP);
+    }
+
+    // Hit hard: she's hurt for a moment, then flies distance across (negative is left) and lands lying down.
+    // Runs onLanded once she's on the ground; she stays there until standUp()
+    public void knockBack(double distance, Runnable onLanded) {
+        still("hit");
+        PauseTransition hurt = new PauseTransition(HURT_TIME);
+        hurt.setOnFinished(e -> {
+            showLying();
+            Knockback.fly(this, distance, getFitHeight() * FLIGHT_HEIGHT, getFitHeight() * LYING_DROP, onLanded);
+        });
+        hurt.play();
     }
 
     // The hammer's attack sprites are 84 pixels tall instead of 64, so they're shown bigger to keep her the same size
@@ -167,8 +187,18 @@ public class PlayerSprite extends ImageView {
         setScaleX(Math.copySign(scale, getScaleX())); // keeps the side she's facing
         setScaleY(scale);
         shown = sprite;
-        String name = "player/" + (lowHealth ? "low-health-" : "") + sprite;
-        setImage(SPRITES.computeIfAbsent(name, Sprites::load));
+        setImage(picture(sprite));
+    }
+
+    // The bandaged picture at low HP. A sprite without one (like the dagger's) stays as it is
+    private Image picture(String sprite) {
+        if (lowHealth) {
+            Image bandaged = SPRITES.computeIfAbsent("player/low-health-" + sprite, Sprites::load);
+            if (!bandaged.isError()) {
+                return bandaged;
+            }
+        }
+        return SPRITES.computeIfAbsent("player/" + sprite, Sprites::load);
     }
 
     // Switches between the running sprites as x (a part of the screen's width) changes
@@ -192,17 +222,20 @@ public class PlayerSprite extends ImageView {
     // She lies on the ground for a moment, then gets up. Runs onFinished once she's standing
     public void getUp(Runnable onFinished) {
         lieDown();
+        PauseTransition lying = new PauseTransition(LYING_TIME);
+        lying.setOnFinished(e -> standUp(onFinished));
+        lying.play();
+    }
 
-        Timeline gettingUp = new Timeline(
-            new KeyFrame(Duration.seconds(2), e -> {
-                still("hit");
-                setTranslateY(0);
-            }),
-            new KeyFrame(Duration.seconds(2.7), e -> {
-                stand();
-                onFinished.run();
-            })
-        );
-        gettingUp.play();
+    // From lying down to standing, through the hurt sprite. Runs onFinished once she's standing
+    public void standUp(Runnable onFinished) {
+        still("hit");
+        setTranslateY(0);
+        PauseTransition rising = new PauseTransition(RISING_TIME);
+        rising.setOnFinished(e -> {
+            stand();
+            onFinished.run();
+        });
+        rising.play();
     }
 }

@@ -11,6 +11,7 @@ import quiz.Quiz;
 import rewards.Chest;
 import sounds.Sounds;
 import story.Line;
+import story.StoryEffect;
 import story.StoryProgress;
 import story.StoryStep;
 
@@ -19,6 +20,7 @@ Summary:
 Walking through the story. Holding Left/Right or A/D walks, and Z, Space or Enter skips to the next line of dialogue.
 I opens and closes the inventory, and Esc closes it.
 At a chest, its quiz opens; after the answer, Z, Space or Enter (or Continue) goes on.
+A line's effect (like the Chimera throwing the player back) has to finish before the next line.
  */
 public class ExplorationState implements GameState {
     private static final double SPEED = 0.24; // how far the player walks each second, as part of the screen's width
@@ -81,7 +83,7 @@ public class ExplorationState implements GameState {
             screen.toggleInventory();
             return;
         }
-        if (skips && screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen()) {
+        if (skips && screen.isTalking() && !screen.isFading() && !screen.isInventoryOpen() && !screen.isPlayingEffect()) {
             skipDialogue(game);
         }
     }
@@ -160,8 +162,17 @@ public class ExplorationState implements GameState {
         if (step.lines().isEmpty()) {
             finishStep();
         } else {
-            screen.showLine(story.getLine());
+            showLine(story.getLine());
         }
+    }
+
+    // Shows the line and starts its effect. A throw moves the player back, but never off the screen
+    private void showLine(Line line) {
+        screen.showLine(line);
+        if (line.effect() == StoryEffect.PLAYER_THROWN) {
+            playerX = Math.max(0, playerX - line.effect().getDistance());
+        }
+        screen.playEffect(line.effect(), playerX);
     }
 
     // The first press shows the whole line, the second one goes to the next line
@@ -178,7 +189,7 @@ public class ExplorationState implements GameState {
         giveCodeBlocks(story.getLine());
         story.nextLine();
         if (story.getLine() != null) {
-            screen.showLine(story.getLine());
+            showLine(story.getLine());
             return;
         }
         screen.hideDialogue();
