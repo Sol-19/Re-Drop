@@ -6,6 +6,7 @@ import entities.Player;
 import graphics.assets.Fonts;
 import graphics.panels.battle.BattleFailedPanel;
 import graphics.panels.battle.BattlePanel;
+import graphics.panels.battle.ErrorSpam;
 import graphics.panels.battle.GlitchWarningPanel;
 import graphics.panels.battle.OmnisPagePanel;
 import graphics.panels.battle.PlayerControlPanel;
@@ -20,8 +21,8 @@ import variants.Element;
 /*
 Summary:
 The battle screen. The arena takes most of the height, and the bottom row
-holds Decisions, Terminal and Omnis side by side. The Omnis page, the glitch warning
-and the battle failed screen show on top of everything.
+holds Decisions, Terminal and Omnis side by side. The Omnis page, the glitch warning,
+the battle failed screen and the error windows show on top of everything.
  */
 public class BattleScreen extends StackPane {
     private static final double ARENA_HEIGHT = 0.6; // part of the screen's height
@@ -31,6 +32,7 @@ public class BattleScreen extends StackPane {
     private final OmnisPagePanel omnisPagePanel = new OmnisPagePanel();
     private final GlitchWarningPanel glitchWarningPanel = new GlitchWarningPanel();
     private final BattleFailedPanel battleFailedPanel = new BattleFailedPanel();
+    private final ErrorSpam errorSpam = new ErrorSpam();
 
     public BattleScreen() {
         setStyle(Fonts.TEXT_STYLE); // everything inside uses this font and size unless it sets its own
@@ -40,7 +42,7 @@ public class BattleScreen extends StackPane {
         playerControlPanel.setOnOpenOmnis(omnisPagePanel::open);
 
         getChildren().addAll(new VBox(battlePanel, playerControlPanel),
-                omnisPagePanel, glitchWarningPanel, battleFailedPanel);
+                omnisPagePanel, glitchWarningPanel, battleFailedPanel, errorSpam);
     }
 
     // Gives Omnis a page for the monster being fought
@@ -102,6 +104,11 @@ public class BattleScreen extends StackPane {
     // Asks before an edit that would glitch the monster. Runs onProceed only if the player goes ahead
     public void askToGlitch(Runnable onProceed) {
         glitchWarningPanel.ask(onProceed);
+    }
+
+    // A broken edit went through: error windows pile up over the battle
+    public void showErrors() {
+        errorSpam.spam();
     }
 
     public void setOnAttack(Runnable action) {

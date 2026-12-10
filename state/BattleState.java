@@ -121,7 +121,8 @@ public class BattleState implements GameState, BattleListener {
                 screen.askToGlitch(() -> tryEdit(change, message)); // trying it again glitches the monster
             }
             case GLITCHED -> {
-                Sounds.play("error");
+                Sounds.play("glitch");
+                screen.showErrors();
                 onMessage("The spell breaks, and the monster is corrupted!");
                 finishTurn();
             }
