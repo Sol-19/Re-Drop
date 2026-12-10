@@ -16,7 +16,10 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderImage;
 import javafx.scene.layout.BorderRepeat;
+import javafx.scene.layout.BorderStroke;
+import javafx.scene.layout.BorderStrokeStyle;
 import javafx.scene.layout.BorderWidths;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -42,6 +45,8 @@ public class TerminalPanel extends StackPane {
     private static final Color WINDOW_COLOR = Color.web("#C0C0C0"); // the same gray as in terminal.png (the trash can's gray)
     private static final Insets CODE_PADDING = new Insets(62, 16, 10, 16); // starts below the title bar
 
+    private static final BorderWidths SIDES = new BorderWidths(0, 8, 0, 8); // only on the left and right
+
     private final TextFlow codeArea = new TextFlow();
 
     private Consumer<String> onVariantTyped;
@@ -55,6 +60,9 @@ public class TerminalPanel extends StackPane {
         codeArea.setPadding(CODE_PADDING);
         codeArea.setMinHeight(0);
         getChildren().addAll(window, codeArea);
+
+        // Separates it from the panels next to it
+        setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, SIDES)));
 
         // The row decides its size, so long code never squeezes the other panels
         setMinHeight(0);

@@ -10,8 +10,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 import quiz.Quiz;
 import story.Line;
 import story.StoryScene;
@@ -20,11 +22,17 @@ import story.StoryScene;
 Summary:
 The exploration screen. The world fills the screen and the dialogue box
 sits on top of it at the bottom. A chest's quiz shows in the middle, over everything.
+So does the ending's text, before the screen goes black for good.
  */
 public class ExplorationScreen extends StackPane {
+    private static final Duration ENDING_TIME = Duration.seconds(3); // how long the ending's text shows before the fade
+    private static final String ENDING_STYLE = "-fx-font-family: '" + Fonts.TITLE + "'; -fx-font-size: 64; -fx-text-fill: white;"
+            + "-fx-effect: dropshadow(one-pass-box, black, 8, 1, 0, 0);"; // a black outline, so it's readable on any background
+
     private final ExplorationPanel explorationPanel = new ExplorationPanel();
     private final DialoguePanel dialoguePanel = new DialoguePanel();
     private final QuizPanel quizPanel = new QuizPanel();
+    private final Label ending = new Label("To be continued...");
     private final FadePanel black = new FadePanel();
 
     public ExplorationScreen() {
@@ -36,13 +44,22 @@ public class ExplorationScreen extends StackPane {
         StackPane.setMargin(dialoguePanel, new Insets(0, 0, 10, 0));
 
         dialoguePanel.setVisible(false);
+        ending.setStyle(ENDING_STYLE);
+        ending.setVisible(false);
 
-        getChildren().addAll(explorationPanel, dialoguePanel, quizPanel, black);
+        getChildren().addAll(explorationPanel, dialoguePanel, quizPanel, ending, black);
     }
 
     // Fades to black, runs whenBlack while nothing can be seen, then fades back in
     public void fade(Runnable whenBlack) {
         black.fade(whenBlack);
+    }
+
+    // The story is over: the text shows in the middle, then everything fades to black and stays black
+    public void showEnding() {
+        ending.setVisible(true);
+        explorationPanel.setTalking(true); // so Elowen doesn't disappear
+        black.fadeForever(ENDING_TIME);
     }
 
     public boolean isFading() {

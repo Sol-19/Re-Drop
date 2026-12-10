@@ -8,7 +8,7 @@ How far the player is in the story: the scene, the step and the line of dialogue
  */
 public class StoryProgress {
     private static final List<StoryScene> SCENES = List.of(Act0.CAS, Act0.DUNGEON, Act1.SLIME_ROOM, Act1.WOLF_ROOM,
-        Act2.FOREST, Act2.GHOUL_PATH, Act2.GOLEM_PATH, Act3.VALTORIA);
+        Act2.FOREST, Act2.GHOUL_PATH, Act2.GOLEM_PATH, Act3.PARK, Act3.CATHEDRAL);
 
     private int scene = 0;
     private int step = 0;

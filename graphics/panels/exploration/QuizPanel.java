@@ -1,6 +1,7 @@
 package graphics.panels.exploration;
 
 import graphics.assets.Fonts;
+import graphics.assets.Sprites;
 import graphics.assets.Wood;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderImage;
+import javafx.scene.layout.BorderRepeat;
+import javafx.scene.layout.BorderWidths;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -18,16 +23,19 @@ import quiz.Quiz;
 
 /*
 Summary:
-A chest's quiz: the question and one button per choice. It can't be closed before
+A chest's quiz on a scroll: the question and one button per choice. It can't be closed before
 the player answers. After the answer it shows whether it was right, what the chest gave,
 and a Continue button. It only shows what the Quiz says; whoever opens it decides what the chest gives.
  */
 public class QuizPanel extends VBox {
     private static final int SPACING = 12;
     private static final int ROW_SPACING = 2; // between the choices, so the quiz fits in small windows
-    private static final int PADDING = 16;
+    private static final int PADDING = 8;
     private static final int TEXT_SIZE = 20;
-    private static final int MAX_WIDTH = 700;
+    private static final int MAX_WIDTH = 800;
+    private static final String TEXT_COLOR = "#3b2014"; // dark, so it's readable on the scroll
+    // The parts of scroll.png that never stretch: the rolled sides and the torn edges
+    private static final BorderWidths SCROLL_EDGES = new BorderWidths(20, 36, 24, 36);
     private static final Color RIGHT_COLOR = Color.web("#66bb6a");
     private static final Color WRONG_COLOR = Color.web("#ef5350");
 
@@ -44,12 +52,15 @@ public class QuizPanel extends VBox {
     private Runnable onClosed;
 
     public QuizPanel() {
-        setStyle(Wood.PANEL_STYLE + "-fx-font-size: " + TEXT_SIZE + ";");
+        setStyle("-fx-font-size: " + TEXT_SIZE + "; -fx-text-background-color: " + TEXT_COLOR + ";");
+        setBorder(new Border(new BorderImage(Sprites.loadUnscaled("ui/scroll"),
+                SCROLL_EDGES, Insets.EMPTY, SCROLL_EDGES, true, BorderRepeat.STRETCH, BorderRepeat.STRETCH)));
         setSpacing(SPACING);
         setPadding(new Insets(PADDING));
         setAlignment(Pos.CENTER);
         setMaxSize(MAX_WIDTH, Region.USE_PREF_SIZE); // only as big as what's inside
         prompt.setWrapText(true);
+        result.setWrapText(true);
         choices.setAlignment(Pos.CENTER);
         Wood.styleButton(continueButton);
         continueButton.setFocusTraversable(false); // Z, Space and Enter go to the game, not the button

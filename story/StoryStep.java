@@ -18,6 +18,7 @@ A step has a fight or a chest, not both: the chest a monster drops is the next s
 public record StoryStep(double x, String sprite, double spriteX, boolean fadesIn, Encounter fight, Chest chest,
                         List<Line> lines) {
     public static final double SPRITE_GAP = 0.1; // how far past x the sprite stands, so the player stops in front of it
+    public static final double EXIT = 0.95; // where the player leaves an area, almost at the right side of the screen
 
     public StoryStep {
         if (fight != null && chest != null) {

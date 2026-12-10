@@ -15,7 +15,6 @@ public class Act1 {
     private static final double START = 0.25; // where the player found Omnis in Act 0
     private static final double SLIME = 0.45;
     private static final double BEHIND = 0.33; // the slime sneaks up behind the player
-    private static final double EXIT = 0.85;
     private static final double WOLF_ROOM_START = 0.1;
     private static final double WOLF = 0.7;
     private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the Air Slime fight
@@ -49,7 +48,7 @@ public class Act1 {
             new Line("Omnis", "Did you get some good stuff? Kung oo, bilisan mo na at lumabas na tayo dito, ang dilim dilim..."),
             new Line("Player", "Oo na, eto na..."))).withSpriteAt(BEHIND),
 
-        new StoryStep(EXIT, "", null, List.of()) // walk to the exit
+        new StoryStep(StoryStep.EXIT, "", null, List.of()) // walk to the exit
     ));
 
     public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "dungeon", "dungeon", true, false, WOLF_ROOM_START, List.of(
@@ -71,6 +70,6 @@ public class Act1 {
             new Line("Player", "A water bow and some codeblocks..."),
             new Line("Omnis", "If you're done let's get out of here."))),
 
-        new StoryStep(EXIT, "", null, List.of()) // walk to the exit
+        new StoryStep(StoryStep.EXIT, "", null, List.of()) // walk to the exit
     ));
 }
