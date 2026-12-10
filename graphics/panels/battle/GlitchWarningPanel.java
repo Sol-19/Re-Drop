@@ -18,6 +18,7 @@ public class GlitchWarningPanel extends OverlayPanel {
     private final Button cancelButton = new Button("Cancel");
 
     public GlitchWarningPanel() {
+        box.setStyle(Wood.PANEL_STYLE + "-fx-font-size: 22;"); // wooden like the other panels
         Wood.styleButton(castButton);
         Wood.styleButton(cancelButton);
         cancelButton.setOnAction(e -> setVisible(false));
