@@ -12,6 +12,7 @@ import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
+import sounds.Sounds;
 
 /*
 Summary:
@@ -27,6 +28,8 @@ public class PlayerSprite extends ImageView {
     private static final Image HURT = Sprites.load("player/hit");
     private static final Image IDLE = Sprites.load("player/idle");
     private static final Image[] RUN = {Sprites.load("player/run1"), Sprites.load("player/run2")};
+
+    private int lastRunFrame = -1;
 
     public PlayerSprite() {
         setPreserveRatio(true);
@@ -104,7 +107,12 @@ public class PlayerSprite extends ImageView {
 
     // Switches between the running sprites as x (a part of the screen's width) changes
     public void run(double x) {
-        setImage(RUN[(int) (x / STRIDE) % RUN.length]);
+        int frame = (int) (x / STRIDE);
+        if (frame != lastRunFrame) {
+            Sounds.play("footstep");
+            lastRunFrame = frame;
+        }
+        setImage(RUN[frame % RUN.length]);
     }
 
     public void faceLeft() {
