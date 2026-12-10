@@ -18,6 +18,7 @@ import variants.Variant;
 /*
 Summary:
 The Chimera's picture: its head, body and tail stitched together, each in its own part's element.
+Both idle frames are stitched, so it moves like the other monsters.
 It attacks from where it stands: it takes the attacking part's element and fires that element's projectile.
  */
 public class ChimeraSprite extends MonsterSprite {
@@ -28,12 +29,12 @@ public class ChimeraSprite extends MonsterSprite {
 
     private final Projectile projectile;
     private final Map<Element, Image> attacks = new EnumMap<>(Element.class);
-    private final Map<ChimeraPart, Map<Element, Image>> pieces = new EnumMap<>(ChimeraPart.class);
+    private final Map<ChimeraPart, Map<Element, Image[]>> pieces = new EnumMap<>(ChimeraPart.class); // one per idle frame
     private final Map<ChimeraPart, Element> elements = new EnumMap<>(Map.of(
         ChimeraPart.HEAD, Element.FIRE,
         ChimeraPart.UPPER_BODY, Element.EARTH,
         ChimeraPart.LOWER_BODY, Element.WIND)); // E5's parts before any edit
-    private final Map<List<Element>, Image> stitched = new HashMap<>();
+    private final Map<List<Element>, Image[]> stitched = new HashMap<>();
     private final Image hurt = Sprites.load(FOLDER + "/hit");
     private boolean glitched;
 
@@ -43,8 +44,9 @@ public class ChimeraSprite extends MonsterSprite {
             String name = element.name().charAt(0) + element.name().substring(1).toLowerCase();
             attacks.put(element, Sprites.load(FOLDER + "/attack" + name));
             for (ChimeraPart part : ChimeraPart.values()) {
+                String piece = FOLDER + "/parts/" + pieceName(part) + "_" + name;
                 pieces.computeIfAbsent(part, p -> new EnumMap<>(Element.class))
-                      .put(element, Sprites.load(FOLDER + "/parts/" + pieceName(part) + "_" + name));
+                      .put(element, new Image[] {Sprites.load(piece), Sprites.load(piece + "2")});
             }
         }
     }
@@ -57,7 +59,7 @@ public class ChimeraSprite extends MonsterSprite {
     public void show(boolean glitched) {
         this.glitched = glitched;
         setScale(CHIMERA_SCALE);
-        load(new Image[] {picture()}, hurt, glitched, GAP, FEET, false);
+        load(pictures(), hurt, glitched, GAP, FEET, false);
     }
 
     // Redraws one part in its new element
@@ -90,19 +92,19 @@ public class ChimeraSprite extends MonsterSprite {
         };
     }
 
-    private Image picture() {
-        return stitched.computeIfAbsent(List.copyOf(elements.values()), key -> stitch());
+    private Image[] pictures() {
+        return stitched.computeIfAbsent(List.copyOf(elements.values()), key -> new Image[] {stitch(0), stitch(1)});
     }
 
-    // Copies each part's visible pixels onto one picture
-    private Image stitch() {
-        Image head = pieces.get(ChimeraPart.HEAD).get(elements.get(ChimeraPart.HEAD));
+    // Copies each part's visible pixels in one idle frame onto one picture
+    private Image stitch(int frame) {
+        Image head = pieces.get(ChimeraPart.HEAD).get(elements.get(ChimeraPart.HEAD))[frame];
         int width = (int) head.getWidth();
         int height = (int) head.getHeight();
         WritableImage picture = new WritableImage(width, height);
         PixelWriter writer = picture.getPixelWriter();
         for (ChimeraPart part : ChimeraPart.values()) {
-            PixelReader reader = pieces.get(part).get(elements.get(part)).getPixelReader();
+            PixelReader reader = pieces.get(part).get(elements.get(part))[frame].getPixelReader();
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int argb = reader.getArgb(x, y);
