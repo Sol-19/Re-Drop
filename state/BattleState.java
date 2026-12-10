@@ -40,6 +40,7 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnVariantTyped(this::changeVariant);
         screen.setOnAbilityTyped(this::changeAbility);
         screen.setOnAbilityTrashed(this::removeAbility);
+        screen.setOnMonsterNameClicked(this::selectNextPart);
     }
 
     // Starts a fight with the monster the player met
@@ -49,7 +50,14 @@ public class BattleState implements GameState, BattleListener {
         Sounds.playMusic(encounter.isChimera() ? "boss" : "battle");
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
+        screen.setMonsterNameClickable(encounter.isChimera());
         clearMessages();
+    }
+
+    private void selectNextPart() {
+        if (battle instanceof ChimeraBattle chimera && !battle.isOver()) {
+            chimera.selectNextPart();
+        }
     }
 
     // ---- The player's turn: attack, or edit the monster ----
