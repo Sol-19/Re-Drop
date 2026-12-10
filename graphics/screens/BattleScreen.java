@@ -1,5 +1,6 @@
 package graphics.screens;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.panels.battle.BattleFailedPanel;
@@ -58,6 +59,10 @@ public class BattleScreen extends StackPane {
 
     public void useChimeraSprite(boolean chimera) {
         battlePanel.useChimeraSprite(chimera);
+    }
+
+    public void showChimeraPart(ChimeraPart part, Element element) {
+        battlePanel.showChimeraPart(part, element);
     }
 
     private void lock() {

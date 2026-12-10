@@ -1,5 +1,6 @@
 package graphics.panels.battle;
 
+import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.assets.ChimeraSprite;
@@ -77,6 +78,10 @@ public class BattlePanel extends BorderPane {
     public void useChimeraSprite(boolean chimera) {
         monsterSprite = chimera ? chimeraSprite : singleMonsterSprite;
         fighters.setRight(monsterSprite);
+    }
+
+    public void showChimeraPart(ChimeraPart part, Element element) {
+        chimeraSprite.showPart(part, element);
     }
 
     public void setOnSkip(Runnable action) {

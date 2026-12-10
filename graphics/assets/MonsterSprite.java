@@ -56,14 +56,21 @@ public class MonsterSprite extends ImageView {
         load(folder, glitched, species == Species.SLIME ? SLIME_GAP : 0, feet, species == Species.WOLF);
     }
 
-    // Loads the idle and hit frames from a folder and starts idling
+    // Loads the idle and hit frames from a folder
     protected void load(String folder, boolean glitched, double gap, double feet, boolean drawnFacingRight) {
+        Image[] idleFrames = {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
+        load(idleFrames, Sprites.load(folder + "/hit"), glitched, gap, feet, drawnFacingRight);
+    }
+
+    // Starts idling through the given frames
+    protected void load(Image[] idleFrames, Image hurt, boolean glitched, double gap, double feet,
+                        boolean drawnFacingRight) {
         this.glitched = glitched;
         this.gap = gap;
         this.feet = feet;
         this.drawnFacingRight = drawnFacingRight;
-        hurt = Sprites.load(folder + "/hit");
-        frames = new Image[] {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
+        this.hurt = hurt;
+        frames = idleFrames;
         faceLeft();
         resumeIdle();
     }
