@@ -1,6 +1,7 @@
 package graphics.screens;
 
 import entities.Player;
+import graphics.assets.Fonts;
 import graphics.panels.exploration.DialoguePanel;
 import graphics.panels.exploration.ExplorationPanel;
 import graphics.panels.exploration.QuizPanel;
@@ -31,6 +32,7 @@ public class ExplorationScreen extends StackPane {
     private final Region black = new Region(); // covers the screen during a fade
 
     public ExplorationScreen() {
+        setStyle(Fonts.TEXT_STYLE);
         dialoguePanel.prefWidthProperty().bind(widthProperty().multiply(0.9));
         dialoguePanel.prefHeightProperty().bind(heightProperty().multiply(0.16));
         dialoguePanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
