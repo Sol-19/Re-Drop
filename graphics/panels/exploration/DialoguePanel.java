@@ -1,5 +1,6 @@
 package graphics.panels.exploration;
 
+import graphics.assets.Fonts;
 import graphics.assets.Sprites;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -27,7 +28,7 @@ streamed one letter at a time.
 public class DialoguePanel extends BorderPane {
     private static final int PORTRAIT_WIDTH = 130;
     private static final int FACE_WIDTH = 110;
-    private static final int TEXT_SIZE = 18;
+    private static final int TEXT_SIZE = 22;
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller streams faster
     private static final int BLIP_EVERY = 2;
 
@@ -58,16 +59,16 @@ public class DialoguePanel extends BorderPane {
         portrait.setMinWidth(PORTRAIT_WIDTH);
         portrait.setMaxHeight(Double.MAX_VALUE); // lets it stretch to the box's height
 
-        speaker.setStyle("-fx-font-weight: bold; -fx-font-size: 16;");
-        streamedText.setFont(Font.font(TEXT_SIZE));
-        hiddenText.setFont(Font.font(TEXT_SIZE));
+        speaker.setStyle("-fx-font-weight: bold;");
+        streamedText.setFont(Font.font(Fonts.TEXT, TEXT_SIZE));
+        hiddenText.setFont(Font.font(Fonts.TEXT, TEXT_SIZE));
         hiddenText.setFill(Color.TRANSPARENT);
         streaming.setCycleCount(Animation.INDEFINITE); // repeats until the line is finished
 
         VBox words = new VBox(6, speaker, new TextFlow(streamedText, hiddenText));
         words.setPadding(new Insets(0, 12, 0, 12));
 
-        Label hint = new Label("Z: next");
+        Label hint = new Label("Space: next"); // Z works too, but the font's Z looks like a 2
         BorderPane.setAlignment(hint, Pos.BOTTOM_RIGHT);
 
         setLeft(portrait);

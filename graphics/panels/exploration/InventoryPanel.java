@@ -1,6 +1,7 @@
 package graphics.panels.exploration;
 
 import entities.Player;
+import graphics.assets.Fonts;
 import graphics.assets.PlayerSprite;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
@@ -29,7 +30,9 @@ public class InventoryPanel extends VBox {
         setPadding(new Insets(12));
         setAlignment(Pos.CENTER);
         setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
-        getChildren().addAll(new Label("INVENTORY"), weapons, new Label("I or Esc: close"));
+        Label title = new Label("Inventory");
+        title.setStyle(Fonts.HEADING_STYLE);
+        getChildren().addAll(title, weapons, new Label("I or Esc: close"));
     }
 
     // The action gets the weapon the player clicked

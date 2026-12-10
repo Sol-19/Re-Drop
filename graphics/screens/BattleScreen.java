@@ -2,6 +2,7 @@ package graphics.screens;
 
 import entities.Monster;
 import entities.Player;
+import graphics.assets.Fonts;
 import graphics.panels.battle.BattleFailedPanel;
 import graphics.panels.battle.BattlePanel;
 import graphics.panels.battle.GlitchWarningPanel;
@@ -31,7 +32,7 @@ public class BattleScreen extends StackPane {
     private final BattleFailedPanel battleFailedPanel = new BattleFailedPanel();
 
     public BattleScreen() {
-        setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
+        setStyle(Fonts.TEXT_STYLE); // everything inside uses this font and size unless it sets its own
         battlePanel.prefHeightProperty().bind(heightProperty().multiply(ARENA_HEIGHT));
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);

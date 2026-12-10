@@ -20,7 +20,8 @@ public class HealthBar extends VBox {
 
     // Call this again whenever the HP changes
     public void show(Entity entity) {
-        text.setText("HP: " + entity.getHealthPoints() + " / " + entity.getMaxHealthPoints());
+        // Lowercase, because the font's H looks like an X
+        text.setText("hp: " + entity.getHealthPoints() + " / " + entity.getMaxHealthPoints());
         // The bar needs a number from 0.0 (empty) to 1.0 (full)
         bar.setProgress((double) entity.getHealthPoints() / entity.getMaxHealthPoints());
     }
