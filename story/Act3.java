@@ -42,13 +42,13 @@ public class Act3 {
             new Line("Omnis", "This kid... Looks like you had some balls after all."))),
 
         new StoryStep(CHIMERA, "", null, List.of(
-            new Line("MC", "HAHHH... HAHH... gg puga ez..."),
-            new Line("Earl", "Are you okay?"),
-            new Line("Knights", "Help them! Evacuate the citizens!"),
-            new Line("Elowen", "What happened? Did you defeat the chimera? How?"),
-            new Line("MC", "*stomach growls* I'm hungry..."),
+            new Line("Player", "HAHHH... HAHH... gg puga ez..."),
+            new Line("Knights", "Help them! I-evacuate ang mga citizen!"),
+            new Line("Elowen", "*wakes up* What happened? Natalo mo ba ang chimera? Paano?"),
+            new Line("Player", "*stomach growls* I'm hungry..."),
             new Line("Elowen", "Of course you are..."),
-            new Line("MC", "*faints* ... To be continued..."))),
+            new Line("Player", "*faints*"),
+            new Line("", "To be continued..."))),
 
         new StoryStep(EXIT, "", null, List.of())
     ));
