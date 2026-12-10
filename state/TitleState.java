@@ -16,6 +16,7 @@ public class TitleState implements GameState {
     @Override
     public void handleKey(KeyCode key, GameController game) {
         if (key == KeyCode.ENTER) {
+            screen.stop();
             game.showExploration();
         }
     }
