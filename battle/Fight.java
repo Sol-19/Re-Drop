@@ -30,7 +30,7 @@ public abstract class Fight {
     The details are asked of the classes that own them, one folder per job:
     - combat/     DamageCalculator: how much damage a hit does (BR-9, BR-10)
     - edits/      EditRules: whether an edit is applied, refused, warned or glitched (BR-20 to BR-25)
-    - encounters/ Encounter: the scripted fight and its special rule (E1's attack lock)
+    - encounters/ Encounter: the scripted fight, and which kind of Fight it starts
     - events/     BattleEvents: telling the listeners what happened (Observer)
 
     A Fight is what the rest of the game (the GUI, the console) should call.
@@ -96,12 +96,6 @@ public abstract class Fight {
     // ChimeraBattle when the player selects a part), so always ask the fight for it.
     public abstract Monster getMonster();
 
-    // False when the attack is locked (E1's floating slime). The menu hides Attack then.
-    public abstract boolean canAttack();
-
-    // True when the player can't attack and has no Code Blocks left to change that
-    public abstract boolean isStuck();
-
     // True when the player can pick which enemy the attack and the edits go to (the Chimera's parts)
     public abstract boolean canSelectTarget();
 
@@ -116,9 +110,6 @@ public abstract class Fight {
     // Hit getMonster() with the fight's weapon (BR-9). Returns the damage of the hit.
     public final int playerAttack() {
         checkTurn(true);
-        if (!canAttack()) {
-            throw new IllegalStateException("It's floating out of reach!"); // E1's lock, the only time canAttack() is false
-        }
         Monster target = getMonster();
         Effectiveness effectiveness = DamageCalculator.effectiveness(weapon, target);
         int damage = DamageCalculator.playerDamage(player, weapon, target, effectiveness);

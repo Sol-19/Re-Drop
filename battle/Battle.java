@@ -13,7 +13,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
     Fight runs the turns (see Fight for how a fight is driven); Battle only fills in
     what's different about a single monster:
     - a fresh monster from the encounter on every attempt
-    - E1's lock: Attack is off while the slime floats (EncounterRule.FLOATING)
     - the monster's own start-of-turn effects and its full-damage hit (BR-7, BR-8, BR-10)
     - a glitch wraps the monster in a GlitchDecorator (BR-25)
      */
@@ -32,18 +31,6 @@ public final class Battle extends Fight { // final: the constructor calls startA
     @Override
     public Monster getMonster() {
         return monster;
-    }
-
-    // False while E1's monster is still floating (EncounterRule.FLOATING)
-    @Override
-    public boolean canAttack() {
-        return !encounter.isAttackLocked(monster);
-    }
-
-    // True when the monster is out of reach and there are no Code Blocks left to change it
-    @Override
-    public boolean isStuck() {
-        return !canAttack() && getPlayer().getCodeBlocks() == 0;
     }
 
     @Override

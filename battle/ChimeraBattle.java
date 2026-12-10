@@ -110,16 +110,6 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
 
     // ---- State ----
 
-    @Override
-    public boolean canAttack() {
-        return true; // there is always a living part to hit while the fight is on
-    }
-
-    @Override
-    public boolean isStuck() {
-        return false; // out of Code Blocks, the player can still attack
-    }
-
     // A fresh Chimera for each attempt, with the Head selected
     @Override
     protected void createEnemies() {
