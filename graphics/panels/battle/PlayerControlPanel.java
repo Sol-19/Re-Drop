@@ -39,6 +39,11 @@ public class PlayerControlPanel extends HBox {
         omnisPanel.setOnOpen(action);
     }
 
+    // Omnis got a new page: its book shines until it's opened
+    public void shineOmnis() {
+        omnisPanel.startShining();
+    }
+
     public void setOnVariantTyped(Consumer<String> action) {
         terminalPanel.setOnVariantTyped(action);
     }
