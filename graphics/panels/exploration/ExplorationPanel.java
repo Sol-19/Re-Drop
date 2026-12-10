@@ -18,7 +18,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import story.Scenery;
 import story.StoryScene;
 
 /*
@@ -178,7 +177,7 @@ public class ExplorationPanel extends StackPane {
     private void drawWorld() {
         world.getChildren().clear();
         addBackground();
-        scene.scenery().forEach(this::addScenery);
+        scene.scenery().forEach(scenery -> addPicture(scenery.sprite(), scenery.x()));
         if (MONSTERS.contains(aheadSprite)) {
             addMonster();
         } else {
@@ -218,7 +217,8 @@ public class ExplorationPanel extends StackPane {
     private void addAheadBox() {
         switch (aheadSprite) {
             case "" -> { } // nothing ahead
-            case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
+            case "CHEST" -> addPicture("chest/closed", aheadX);
+            case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
@@ -232,12 +232,13 @@ public class ExplorationPanel extends StackPane {
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
     }
 
-    private void addScenery(Scenery scenery) {
-        ImageView picture = new ImageView(Sprites.loadUnscaled(scenery.sprite()));
+    // A picture standing on the ground, with its pixels as big as the player's
+    private void addPicture(String sprite, double x) {
+        ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
         picture.setFitHeight(picture.getImage().getHeight() * PIXEL * getHeight());
-        picture.relocate(scenery.x() * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
+        picture.relocate(x * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
     }
 
