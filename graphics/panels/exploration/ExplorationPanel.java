@@ -2,6 +2,7 @@ package graphics.panels.exploration;
 
 import entities.MonsterFactory;
 import entities.Player;
+import graphics.assets.Background;
 import graphics.assets.ChimeraSprite;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
@@ -13,7 +14,6 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -25,7 +25,6 @@ Summary:
 The side-view level. Anything without a sprite yet is a box with its name.
  */
 public class ExplorationPanel extends StackPane {
-    private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
 
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
@@ -35,7 +34,7 @@ public class ExplorationPanel extends StackPane {
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private final Pane world = new Pane();
-    private final ImageView background = new ImageView();
+    private final Background background = new Background();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
@@ -101,7 +100,7 @@ public class ExplorationPanel extends StackPane {
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
-        background.setImage(Sprites.loadUnscaled("backgrounds/" + scene.background()));
+        background.show(scene.background());
         drawWorld();
     }
 
@@ -174,7 +173,8 @@ public class ExplorationPanel extends StackPane {
 
     private void drawWorld() {
         world.getChildren().clear();
-        addBackground();
+        background.fill(getWidth(), getHeight());
+        world.getChildren().add(background);
         scene.scenery().forEach(scenery -> addPicture(scenery.sprite(), scenery.x()));
         if (MONSTERS.contains(aheadSprite)) {
             addMonster();
@@ -190,24 +190,11 @@ public class ExplorationPanel extends StackPane {
         placePlayer();
     }
 
-    // Fills the screen without stretching, and cuts off the same amount on the left and right.
-    // Every picture's ground is at GROUND_HEIGHT too, so it's lined up with the player's feet
-    private void addBackground() {
-        Image picture = background.getImage();
-        double scale = Math.max(getWidth() / picture.getWidth(), getHeight() / picture.getHeight());
-        double width = picture.getWidth() * scale;
-        double height = picture.getHeight() * scale;
-        background.setFitWidth(width);
-        background.setFitHeight(height);
-        background.relocate((getWidth() - width) / 2, (1 - GROUND_HEIGHT) * (getHeight() - height));
-        world.getChildren().add(background);
-    }
-
     private void addMonster() {
         monster.fitTo(playerHeight());
         double center = (aheadX + MONSTER_WIDTH / 2) * getWidth();
         double width = monster.getLayoutBounds().getWidth();
-        monster.relocate(center - width / 2, (1 - GROUND_HEIGHT) * getHeight() - monster.getFeetY());
+        monster.relocate(center - width / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - monster.getFeetY());
         world.getChildren().add(monster);
     }
 
@@ -229,7 +216,7 @@ public class ExplorationPanel extends StackPane {
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
-        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - player.getFeetY());
+        player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
     }
 
@@ -239,13 +226,13 @@ public class ExplorationPanel extends StackPane {
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
         picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
-        picture.relocate(x * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
+        picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
     }
 
     // A box standing on the ground
     private void addSprite(String name, double x, double width, double height) {
-        addBox(name, x, 1 - GROUND_HEIGHT - height, width, height);
+        addBox(name, x, 1 - Background.GROUND_HEIGHT - height, width, height);
     }
 
     // Positions and sizes are parts of the screen, so 0.5 is half of it
