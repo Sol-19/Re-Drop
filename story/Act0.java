@@ -18,7 +18,7 @@ public class Act0 {
         new StoryStep(0.4, "", null, List.of(
             new Line("Player", "Bilis bilis bilis..."))),
 
-        new StoryStep(0.85, "", null, List.of(
+        new StoryStep(StoryStep.EXIT, "", null, List.of(
             new Line("Player", "Woah woah!!!!")))
     ));
 
