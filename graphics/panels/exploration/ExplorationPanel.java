@@ -29,7 +29,6 @@ public class ExplorationPanel extends StackPane {
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
 
     private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
-    private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
     private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
 
     private static final String CHIMERA = "Chimera";
@@ -228,7 +227,7 @@ public class ExplorationPanel extends StackPane {
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
-        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
+        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - player.getFeetY());
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
     }
 
