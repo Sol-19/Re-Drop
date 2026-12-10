@@ -28,8 +28,7 @@ public class ExplorationPanel extends StackPane {
     private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
 
-    private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
-    private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
+    private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
 
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
@@ -186,7 +185,7 @@ public class ExplorationPanel extends StackPane {
         // Added last so they're in front of everything
         omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
         omnis.setVisible(scene.hasOmnis());
-        player.setFitHeight(PLAYER_SIZE * getHeight());
+        player.setFitHeight(playerHeight());
         world.getChildren().add(player);
         placePlayer();
     }
@@ -205,7 +204,7 @@ public class ExplorationPanel extends StackPane {
     }
 
     private void addMonster() {
-        monster.fitTo(PLAYER_SIZE * getHeight());
+        monster.fitTo(playerHeight());
         double center = (aheadX + MONSTER_WIDTH / 2) * getWidth();
         double width = monster.getLayoutBounds().getWidth();
         monster.relocate(center - width / 2, (1 - GROUND_HEIGHT) * getHeight() - monster.getFeetY());
@@ -222,6 +221,10 @@ public class ExplorationPanel extends StackPane {
         }
     }
 
+    private double playerHeight() {
+        return scene.playerSize() * getHeight();
+    }
+
     // Moves the player, and Omnis with them, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
@@ -235,7 +238,7 @@ public class ExplorationPanel extends StackPane {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
-        picture.setFitHeight(picture.getImage().getHeight() * PIXEL * getHeight());
+        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
         picture.relocate(x * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
     }
