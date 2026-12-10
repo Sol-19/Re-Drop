@@ -31,6 +31,7 @@ public class ExplorationPanel extends StackPane {
     private static final double ELOWEN_GAP = 0.065;   // how far behind the player Elowen stands, as part of the screen's width
 
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
+    private static final double PLAYER_BODY_PIXELS = 56; // without the empty space around her. Elowen is as tall
 
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
@@ -193,7 +194,7 @@ public class ExplorationPanel extends StackPane {
             addAheadBox();
         }
 
-        elowen = addPicture("people/elowen", 0);
+        elowen = addPicture("people/elowen", 0, PLAYER_BODY_PIXELS);
         elowen.setScaleX(-1); // looks the same way as the player
         setTalking(talking);
 
@@ -218,7 +219,7 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ELOWEN" -> addPicture("people/elowen", aheadX);
+            case "ELOWEN" -> addPicture("people/elowen", aheadX, PLAYER_BODY_PIXELS);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
@@ -239,10 +240,15 @@ public class ExplorationPanel extends StackPane {
 
     // A picture standing on the ground, with its pixels as big as the player's
     private ImageView addPicture(String sprite, double x) {
+        return addPicture(sprite, x, Sprites.loadUnscaled(sprite).getHeight());
+    }
+
+    // A picture standing on the ground, drawn as tall as this many of the player's pixels
+    private ImageView addPicture(String sprite, double x, double pixels) {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
-        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
+        picture.setFitHeight(pixels * playerHeight() / SPRITE_PIXELS);
         picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
         return picture;
