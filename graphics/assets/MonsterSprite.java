@@ -20,12 +20,14 @@ public class MonsterSprite extends ImageView {
     private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
     private static final double SLIME_GAP = 0.4; // the empty space in front of a slime, as part of its sprite's height
     private static final double SLIME_FEET = 63.0 / 64; // where the sprite touches the ground, as part of its height
+    private static final double GOLEM_FEET = 61.0 / 69;
     private static final double OTHER_FEET = 60.0 / 64;
     private static final int SHAKES = 8; // even, so it ends where it started
 
     private Image[] frames;
     private Image hurt;
     private Image attacking;
+    private Image windUp; // shown during the lunge, or null to keep idling
     private double gap; // the empty space in front of this monster
     private double feet;
     private boolean drawnFacingRight;
@@ -44,15 +46,14 @@ public class MonsterSprite extends ImageView {
         String folder = "monsters/" + variant.getSpecies() + "/" + variant.getName();
         hurt = Sprites.load(folder + "/hit");
         attacking = Sprites.load(folder + "/attack");
-        Image idle1 = Sprites.load(folder + "/idle1");
-        Image idle2 = Sprites.load(folder + "/idle2");
-        if (variant.getSpecies() == Species.SLIME) {
-            frames = new Image[] {idle1, idle2, Sprites.load(folder + "/idle3"), idle2}; // squashes down, then back up
-        } else {
-            frames = new Image[] {idle1, idle2};
-        }
+        windUp = variant.getSpecies() == Species.GOLEM ? Sprites.load(folder + "/windup") : null;
+        frames = new Image[] {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
         gap = variant.getSpecies() == Species.SLIME ? SLIME_GAP : 0;
-        feet = variant.getSpecies() == Species.SLIME ? SLIME_FEET : OTHER_FEET;
+        feet = switch (variant.getSpecies()) {
+            case SLIME -> SLIME_FEET;
+            case GOLEM -> GOLEM_FEET;
+            default -> OTHER_FEET;
+        };
         drawnFacingRight = variant.getSpecies() == Species.WOLF; // only the wolves' sprites face right
         faceLeft();
         nextFrame();
@@ -95,7 +96,7 @@ public class MonsterSprite extends ImageView {
     // Waits a moment, lunges at the player, then goes back. Runs onHit when it lands and onFinished once it's back
     public void attack(double distance, Runnable onHit, Runnable onFinished) {
         Timeline attack = new Timeline(
-            new KeyFrame(Duration.seconds(1.2), new KeyValue(translateXProperty(), 0)),
+            new KeyFrame(Duration.seconds(1.2), e -> windUp(), new KeyValue(translateXProperty(), 0)),
             new KeyFrame(Duration.seconds(1.5), e -> {
                 onHit.run();
                 idle.stop();
@@ -108,6 +109,13 @@ public class MonsterSprite extends ImageView {
             new KeyFrame(Duration.seconds(2.3), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
         );
         attack.play();
+    }
+
+    private void windUp() {
+        if (windUp != null) {
+            idle.stop();
+            showFrame(windUp);
+        }
     }
 
     private void nextFrame() {

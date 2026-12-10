@@ -154,6 +154,7 @@ public class BattleState implements GameState, BattleListener {
 
     private void tryAgain() {
         clearMessages();
+        Sounds.restartMusic();
         battle.retry();
     }
 
