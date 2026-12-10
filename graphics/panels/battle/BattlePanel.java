@@ -176,7 +176,7 @@ public class BattlePanel extends StackPane {
 
     // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
     public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
-        playerSprite.attack(weapon, attackDistance(), () -> {
+        playerSprite.attack(weapon, attackDistance(), projectile, () -> {
             onHit.run();
             monsterSprite.hit();
         }, onFinished);
