@@ -12,6 +12,7 @@ aren't here, since they belong to the battle screen.
 public class Act2 {
     private static final double START = 0.1;
     private static final double ELOWEN = 0.35;
+    private static final double TALK = 0.45; // talks before a fight end here, so the player can still change weapons
     private static final double GHOUL = 0.6;
     private static final double GOLEM = 0.6;
     private static final double EARL = 0.8;
@@ -39,16 +40,24 @@ public class Act2 {
     ));
 
     public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
+        new StoryStep(TALK, "GHOUL", null, List.of(
+            new Line("", "*Bushes rustle*"),
+            new Line("Elowen", "A ghoul! Get behind me."),
+            new Line("Player", "Tsk, another enemy. Let me use my earth hammer..."),
+            new Line("Omnis", "Wait lang! That's a Grave Ghoul, Earth element. Earth din ang hammer mo, so walang advantage laban sa armor niya. Tumingin ka sa entry ng Grave Ghoul para malaman kung anong p'wedeng i-edit sa kan'ya."),
+            new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL + StoryStep.SPRITE_GAP),
+
         new StoryStep(GHOUL, "GHOUL", Encounters.E3, List.of(
-            new Line("Elowen", "A ghoul! Get behind me, kid."),
-            new Line("MC", "Tsk, another enemy, let me use my earth hammer..."),
-            new Line("Omnis", "That's a ghoul, it is strong against blunt weapons because of its armor. But using your code blocks, you can change its attributes to match the weapons you got earlier."))),
+            new Line("Player", "Okay, ready na ako!"))),
 
         new StoryStep(GHOUL, "CHEST", null, Chests.GHOUL, List.of(
-            new Line("Elowen", "I got it!... I killed it!"),
-            new Line("MC", "Let's open the chest... of course a quiz again..."),
+            new Line("Player", "It worked! I won!"),
+            new Line("Elowen", "Ang galing mo!"),
+            new Line("Player", "Let's open the chest... of course, quiz na naman..."))),
+
+        new StoryStep(GHOUL, "CHEST", null, List.of( // after the quiz
             new Line("Elowen", "A windcharged gauntlet!"),
-            new Line("MC", "And some codeblocks, nice! Let's move further so we can find her brother."))),
+            new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))),
 
         new StoryStep(EXIT, "", null, List.of())
     ));
