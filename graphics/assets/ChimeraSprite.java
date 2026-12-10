@@ -18,6 +18,7 @@ public class ChimeraSprite extends MonsterSprite {
     private static final String FOLDER = "monsters/Chimera";
     private static final double GAP = 20.0 / 64;  // the empty space in front of it, as part of its sprite's height
     private static final double FEET = 61.0 / 64;
+    private static final double CHIMERA_SCALE = 1.5; // how many times bigger it's drawn than the player's sprite
 
     private final Projectile projectile;
     private final Map<Element, Image> attacks = new EnumMap<>(Element.class);
@@ -36,6 +37,7 @@ public class ChimeraSprite extends MonsterSprite {
     }
 
     public void show(boolean glitched) {
+        setScale(CHIMERA_SCALE);
         load(FOLDER, glitched, GAP, FEET, false);
     }
 
