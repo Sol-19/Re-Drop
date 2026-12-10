@@ -19,6 +19,11 @@ public class Sprites {
         return new Image("file:graphics/assets/" + name + ".png", 0, HEIGHT, true, false);
     }
 
+    // For a sprite that isn't 64 pixels tall
+    public static Image load(String name, int pixelsTall) {
+        return new Image("file:graphics/assets/" + name + ".png", 0, pixelsTall * SCALE, true, false);
+    }
+
     public static Image loadUnscaled(String name) {
         return new Image("file:graphics/assets/" + name + ".png");
     }
