@@ -8,12 +8,10 @@ import graphics.panels.exploration.QuizPanel;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.util.Duration;
 import quiz.Quiz;
 import story.Line;
 import story.StoryScene;
@@ -24,12 +22,10 @@ The exploration screen. The world fills the screen and the dialogue box
 sits on top of it at the bottom. A chest's quiz shows in the middle, over everything.
  */
 public class ExplorationScreen extends StackPane {
-    private static final Duration FADE_TIME = Duration.seconds(0.5);
-
     private final ExplorationPanel explorationPanel = new ExplorationPanel();
     private final DialoguePanel dialoguePanel = new DialoguePanel();
     private final QuizPanel quizPanel = new QuizPanel();
-    private final Region black = new Region(); // covers the screen during a fade
+    private final FadePanel black = new FadePanel();
 
     public ExplorationScreen() {
         setStyle(Fonts.TEXT_STYLE);
@@ -41,35 +37,16 @@ public class ExplorationScreen extends StackPane {
 
         dialoguePanel.setVisible(false);
 
-        black.setStyle("-fx-background-color: black;");
-        black.setVisible(false);
-
         getChildren().addAll(explorationPanel, dialoguePanel, quizPanel, black);
     }
 
     // Fades to black, runs whenBlack while nothing can be seen, then fades back in
     public void fade(Runnable whenBlack) {
-        FadeTransition fadeOut = new FadeTransition(FADE_TIME, black);
-        fadeOut.setFromValue(0);
-        fadeOut.setToValue(1);
-
-        FadeTransition fadeIn = new FadeTransition(FADE_TIME, black);
-        fadeIn.setFromValue(1);
-        fadeIn.setToValue(0);
-
-        fadeOut.setOnFinished(e -> {
-            whenBlack.run();
-            fadeIn.play();
-        });
-        fadeIn.setOnFinished(e -> black.setVisible(false));
-
-        black.setOpacity(0);
-        black.setVisible(true);
-        fadeOut.play();
+        black.fade(whenBlack);
     }
 
     public boolean isFading() {
-        return black.isVisible();
+        return black.isFading();
     }
 
     public void showPlayer(Player player) {
