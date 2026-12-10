@@ -39,7 +39,7 @@ public class OmnisPanel extends StackPane {
             "-fx-font-family: '" + Fonts.TITLE + "'; -fx-font-size: 28; -fx-text-fill: gold;";
     private static final double NEW_TAG_TILT = 15; // degrees, clockwise
     private static final double NEW_TAG_EDGE = 4;  // the dark edge around its letters, so it reads on wood
-    private static final String NEW_ENTRY_SOUND = "page"; // until it has a sound of its own
+    private static final String NEW_ENTRY_SOUND = "new-entry";
 
     private final ImageView book = new ImageView(CLOSED);
     private final Button openButton = new Button();
