@@ -6,13 +6,14 @@ import java.util.List;
 /*
 Summary:
 Act 3 (Valtoria), in order: arriving at the city, then the Chimera.
-The lines are from the team's script. Lines the MC says during the fight
-aren't here, since they belong to the battle screen.
+The lines are from the team's script. The fight starts once the player walks up to the Chimera
+after the talk, so she can change her weapon in between. A line with no speaker tells what happens.
 
 The Chimera's fight is Encounters.E5: three parts fought as one boss (see ChimeraBattle).
  */
 public class Act3 {
     private static final double START = 0.1;
+    private static final double TALK = 0.5; // the talk ends here, so the player can still change weapons
     private static final double CHIMERA = 0.65;
     private static final double EXIT = 0.9;
 
@@ -23,16 +24,21 @@ public class Act3 {
             new Line("Elowen", "Let's go over there!"),
             new Line("Player", "Okay..."))),
 
-        new StoryStep(CHIMERA, "CHIMERA", Encounters.E5, List.of(
+        new StoryStep(TALK, "CHIMERA", null, List.of(
             new Line("Elowen", "Is that a..."),
-            new Line("Omnis", "Chimera, no weaknesses, extremely powerful, and on par with some of the strongest armies in strength."),
+            new Line("Omnis", "That's a Chimera. No single weakness, kasi each part has a different element."),
             new Line("Elowen", "Why is it here..."),
-            new Line("MC", "Kids, be careful!"),
-            new Line("MC", "Omnis, let me edit the chime-"),
+            new Line("", "*You strike with the Wind Gauntlet. The Chimera is furious!*"),
+            new Line("Player", "Omnis, let me edit the chime-"),
+            new Line("", "*Its paw slaps you into a wall!*"),
             new Line("Elowen", "NO!"),
-            new Line("MC", "Elowen!"),
-            new Line("MC", "Earl! Misha!"),
-            new Line("MC", "OMNISSSSS! Get ready to kill that monster."),
+            new Line("", "*Its tail knocks Elowen down. The Chimera raises its paw over her...*"),
+            new Line("Player", "Elowen!"),
+            new Line("", "*Something awakens in you. A blast of wind knocks the paw away!*"),
+            new Line("Player", "OMNISSSSS! Get ready to kill that monster."),
+            new Line("Omnis", "Isang weapon lang ang pwede mong gamitin sa laban na 'to, so pumili ka na ngayon. Bawat parte may sariling element at ability."))).withSpriteAt(CHIMERA + StoryStep.SPRITE_GAP),
+
+        new StoryStep(CHIMERA, "CHIMERA", Encounters.E5, List.of(
             new Line("Omnis", "This kid... Looks like you had some balls after all."))),
 
         new StoryStep(CHIMERA, "", null, List.of(
