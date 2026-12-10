@@ -18,7 +18,7 @@ A monster's picture, with its idle, hit and attack animations. It faces left, to
 A glitched monster flickers in black and purple.
  */
 public class MonsterSprite extends ImageView {
-    private static final Duration FRAME_TIME = Duration.millis(350); // smaller moves faster
+    private static final Duration FRAME_TIME = Duration.millis(500); // smaller moves faster
     private static final double SLIME_GAP = 0.4; // the empty space in front of a slime, as part of its sprite's height
     private static final double SLIME_FEET = 63.0 / 64; // where the sprite touches the ground, as part of its height
     private static final double GOLEM_FEET = 61.0 / 69;
