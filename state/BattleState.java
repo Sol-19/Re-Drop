@@ -46,6 +46,7 @@ public class BattleState implements GameState, BattleListener {
     public void startFight(Encounter encounter) {
         battle = encounter.isChimera() ? new ChimeraBattle(player, encounter) : new Battle(player, encounter);
         monsterSound = encounter.isChimera() ? "Chimera" : battle.getMonster().getSpecies().toString();
+        Sounds.playMusic(encounter.isChimera() ? "boss" : "battle");
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
         clearMessages();
