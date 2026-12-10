@@ -26,7 +26,6 @@ public class PlayerControlPanel extends HBox {
 
     public void showFighters(Player player, Monster monster) {
         decisionsPanel.showCodeBlocks(player.getCodeBlocks());
-        decisionsPanel.showWeapons(player.getEquippedWeapon().toString());
         terminalPanel.showMonster(monster);
     }
 
