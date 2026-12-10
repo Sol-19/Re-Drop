@@ -43,6 +43,11 @@ public class BattleScreen extends StackPane {
                 omnisPagePanel, glitchWarningPanel, battleFailedPanel);
     }
 
+    // Gives Omnis a page for the monster being fought
+    public void meetEnemy(String enemyName) {
+        omnisPagePanel.meet(enemyName);
+    }
+
     public void showFighters(Player player, Monster monster) {
         battlePanel.showFighters(player, monster);
         playerControlPanel.showFighters(player, monster);

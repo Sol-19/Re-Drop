@@ -47,6 +47,7 @@ public class BattleState implements GameState, BattleListener {
     public void startFight(Encounter encounter, String background) {
         battle = encounter.startFight(player);
         monsterSound = battle.getEnemyName();
+        screen.meetEnemy(battle.getEnemyName());
         Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
         screen.showBackground(background);
