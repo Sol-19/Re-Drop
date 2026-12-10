@@ -14,10 +14,10 @@ import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderImage;
 import javafx.scene.layout.BorderRepeat;
 import javafx.scene.layout.BorderWidths;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.TextAlignment;
 import quiz.Question;
 import quiz.Quiz;
 
@@ -40,7 +40,7 @@ public class QuizPanel extends VBox {
     private static final Color WRONG_COLOR = Color.web("#ef5350");
 
     private final Label prompt = new Label();
-    private final FlowPane choices = new FlowPane(SPACING, ROW_SPACING);
+    private final VBox choices = new VBox(ROW_SPACING);
     private final Label result = new Label();
     private final Label reward = new Label();
     private final Button continueButton = new Button("Continue");
@@ -60,8 +60,9 @@ public class QuizPanel extends VBox {
         setAlignment(Pos.CENTER);
         setMaxSize(MAX_WIDTH, Region.USE_PREF_SIZE); // only as big as what's inside
         prompt.setWrapText(true);
+        prompt.setTextAlignment(TextAlignment.CENTER);
         result.setWrapText(true);
-        choices.setAlignment(Pos.CENTER);
+        result.setTextAlignment(TextAlignment.CENTER);
         Wood.styleButton(continueButton);
         continueButton.setFocusTraversable(false); // Z, Space and Enter go to the game, not the button
         continueButton.setOnAction(e -> close());
@@ -85,6 +86,7 @@ public class QuizPanel extends VBox {
             int choice = i; // the lambda needs a variable that doesn't change
             Button button = new Button(question.choices().get(i));
             Wood.styleButton(button);
+            button.setMaxWidth(Double.MAX_VALUE); // as wide as the scroll, so every choice is the same size
             button.setFocusTraversable(false);
             button.setOnAction(e -> answer(choice));
             choiceButtons.add(button);
