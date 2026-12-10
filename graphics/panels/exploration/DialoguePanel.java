@@ -43,10 +43,10 @@ public class DialoguePanel extends BorderPane {
     private static final double BOOK_SIZE = 0.95; // how much of the portrait's height the book fills
 
     private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(
-            3 * Sprites.SCALE, 0, 24 * Sprites.SCALE, 18 * Sprites.SCALE);
+            7 * Sprites.SCALE, 0, 24 * Sprites.SCALE, 18 * Sprites.SCALE);
 
     // How many pixels tall their sprites are
-    private static final int ELOWEN_HEIGHT = 46;
+    private static final int ELOWEN_HEIGHT = 56;
     private static final int CHEST_HEIGHT = 20;
 
     private final Label portrait = new Label();
