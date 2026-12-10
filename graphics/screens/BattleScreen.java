@@ -45,9 +45,12 @@ public class BattleScreen extends StackPane {
                 omnisPagePanel, glitchWarningPanel, battleFailedPanel, errorSpam);
     }
 
-    // Gives Omnis a page for the monster being fought
+    // Gives Omnis a page for the monster being fought. A new page makes the book shine
     public void meetEnemy(String enemyName) {
-        omnisPagePanel.meet(enemyName);
+        boolean isNewEntry = omnisPagePanel.meet(enemyName);
+        if (isNewEntry) {
+            playerControlPanel.shineOmnis();
+        }
     }
 
     // The class name is how the terminal names the monster
