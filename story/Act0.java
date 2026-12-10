@@ -9,6 +9,7 @@ The lines are from the team's script.
  */
 public class Act0 {
     private static final double START = 0.1;
+    private static final double STAIRS = 0.88; // the middle of the stairs in cas.png
     private static final double BOOK = 0.25;
 
     public static final StoryScene CAS = new StoryScene("Act 0: CAS", "cas", "menu", false, false, false, START, List.of(
@@ -18,11 +19,11 @@ public class Act0 {
         new StoryStep(0.4, "", null, List.of(
             new Line("Player", "Bilis bilis bilis..."))),
 
-        new StoryStep(StoryStep.EXIT, "", null, List.of(
+        new StoryStep(STAIRS, "", null, List.of(
             new Line("Player", "Woah woah!!!!")))
     ));
 
-    public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "dungeon", "dungeon", false, true, START, List.of(
+    public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "dungeon-rubble", "dungeon", false, true, START, List.of(
         new StoryStep(START, "ENCYCLOPEDIA", null, List.of(
             new Line("Player", "*grunts* Nasan ako? I remember slipping sa stairs nung pababa na ako ng Colsec... What the hell happened? This looks like a cave, so dark and nakakatakot!")))
             .withSpriteAt(BOOK + StoryStep.SPRITE_GAP),
