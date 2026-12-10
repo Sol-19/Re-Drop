@@ -52,15 +52,18 @@ public class Act1 {
     ));
 
     public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "dungeon-archway", "dungeon", true, false, WOLF_ROOM_START, List.of(
-        new StoryStep(WOLF, "GaleWolf", Encounters.E2, List.of(
-            new Line("Player", "Nakikita ko na 'yung exit! *WOAH!* Why is there a wolf guarding the entrance?!"),
+        new StoryStep(WOLF, "", null, List.of(
+            new Line("Player", "Nakikita ko na 'yung exit!"))),
+
+        new StoryStep(WOLF, "GaleWolf", Encounters.E2, List.of( // it shows up after the fade
+            new Line("Player", "Hala! Why is there a wolf guarding the entrance?!"),
             new Line("Gale Wolf", "*ROARS*"),
             new Line("Omnis", "That's a Gale Wolf, Wind element. With its thick fur and hide, your normal dagger is completely useless against it."),
             new Line("Player", "Then, what am I supposed to do?!"),
             new Line("Omnis", "You got some codeblocks, right? Use it."),
             new Line("Player", "Right!"),
             new Line("Omnis", "Take a look at the entries I contain, there should be a hint on what to turn the wolf into. Some elements are extremely effective against other types."),
-            new Line("Player", "Gamit ang earth hammer na nakuha ko, perfect for this match!"))),
+            new Line("Player", "Gamit ang earth hammer na nakuha ko, perfect for this match!"))).fadingIn(),
 
         new StoryStep(WOLF, "CHEST", null, Chests.WOLF, List.of(
             new Line("Player", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
