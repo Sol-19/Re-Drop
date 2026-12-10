@@ -33,8 +33,7 @@ public class MovieScreen extends StackPane {
     private static final Duration PAN_TIME = Duration.seconds(14); // one place, from its left edge to its right
     private static final Duration CUT_TIME = Duration.seconds(1); // the fade from and to black
 
-    protected static final String CREAM = "#F3E3B5"; // the text's color, also for CSS
-    private static final Color TEXT_COLOR = Color.web(CREAM);
+    private static final Color TEXT_COLOR = Color.web("#F3E3B5");
     private static final Color OUTLINE_COLOR = Color.web("#1A1410");
     private static final double SHADOW_RADIUS = 16;
 
