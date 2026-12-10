@@ -26,6 +26,7 @@ The side-view level. Anything without a sprite yet is a box with its name.
  */
 public class ExplorationPanel extends StackPane {
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
+    private static final double PLAYER_HEIGHT = 0.2;  // part of the screen's height. Everything else is drawn to match her
 
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
 
@@ -209,7 +210,7 @@ public class ExplorationPanel extends StackPane {
     }
 
     private double playerHeight() {
-        return scene.playerSize() * getHeight();
+        return PLAYER_HEIGHT * getHeight();
     }
 
     // Moves the player, and Omnis with them, without redrawing the rest of the world
