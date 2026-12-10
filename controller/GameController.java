@@ -1,6 +1,8 @@
 package controller;
 
 import battle.encounters.Encounter;
+import graphics.assets.Sprites;
+import javafx.scene.ImageCursor;
 import javafx.scene.Scene;
 import sounds.Sounds;
 import state.BattleState;
@@ -27,6 +29,7 @@ public class GameController {
 
     public GameController() {
         scene = new Scene(current.getScreen(), WIDTH, HEIGHT);
+        scene.setCursor(new ImageCursor(Sprites.loadUnscaled("cursor"))); // stays when the screen changes
         scene.setOnKeyPressed(e -> current.handleKey(e.getCode(), this));
         scene.setOnKeyReleased(e -> current.handleKeyRelease(e.getCode()));
         Sounds.playMusic("menu");
@@ -42,8 +45,8 @@ public class GameController {
         changeState(exploration);
     }
 
-    public void showBattle(Encounter encounter) {
-        battle.startFight(encounter);
+    public void showBattle(Encounter encounter, String background) {
+        battle.startFight(encounter, background);
         changeState(battle);
     }
 

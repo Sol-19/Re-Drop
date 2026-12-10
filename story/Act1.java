@@ -44,7 +44,7 @@ public class Act1 {
             new Line("Omnis", "Seems like you haven't learned your lesson yet. Whatever, take a look at the chest that the slime dropped, it should help you with your journey."),
             new Line("Player", "Whatever... What?! A quiz... Ugh, I hate this..."))).withSpriteAt(BEHIND),
 
-        new StoryStep(SLIME, "CHEST", null, List.of( // after the quiz
+        new StoryStep(SLIME, "OPEN_CHEST", null, List.of( // after the quiz
             new Line("Player", "Earth hammer? And more codeblocks! Nice!"),
             new Line("Omnis", "Did you get some good stuff? Kung oo, bilisan mo na at lumabas na tayo dito, ang dilim dilim..."),
             new Line("Player", "Oo na, eto na..."))).withSpriteAt(BEHIND),
@@ -67,7 +67,7 @@ public class Act1 {
             new Line("Player", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
             new Line("Player", "Great... another quiz..."))),
 
-        new StoryStep(WOLF, "CHEST", null, List.of( // after the quiz
+        new StoryStep(WOLF, "OPEN_CHEST", null, List.of( // after the quiz
             new Line("Player", "A water bow and some codeblocks..."),
             new Line("Omnis", "If you're done let's get out of here."))),
 

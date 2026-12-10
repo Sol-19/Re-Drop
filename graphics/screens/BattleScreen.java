@@ -18,11 +18,13 @@ import variants.Element;
 
 /*
 Summary:
-The battle screen. The arena takes the top half, and the bottom row
+The battle screen. The arena takes most of the height, and the bottom row
 holds Decisions, Terminal and Omnis side by side. The Omnis page, the glitch warning
 and the battle failed screen show on top of everything.
  */
 public class BattleScreen extends StackPane {
+    private static final double ARENA_HEIGHT = 0.6; // part of the screen's height
+
     private final BattlePanel battlePanel = new BattlePanel();
     private final PlayerControlPanel playerControlPanel = new PlayerControlPanel();
     private final OmnisPagePanel omnisPagePanel = new OmnisPagePanel();
@@ -31,7 +33,7 @@ public class BattleScreen extends StackPane {
 
     public BattleScreen() {
         setStyle("-fx-font-size: 16;"); // everything inside uses this size unless it sets its own
-        battlePanel.prefHeightProperty().bind(heightProperty().divide(2));
+        battlePanel.prefHeightProperty().bind(heightProperty().multiply(ARENA_HEIGHT));
 
         VBox.setVgrow(playerControlPanel, Priority.ALWAYS);
         playerControlPanel.setOnOpenOmnis(omnisPagePanel::open);
@@ -55,6 +57,10 @@ public class BattleScreen extends StackPane {
     public void playMonsterAttack(Player player, Element element, Runnable onHit, Runnable onFinished) {
         lock();
         battlePanel.playMonsterAttack(player, element, onHit, () -> unlock(onFinished));
+    }
+
+    public void showBackground(String name) {
+        battlePanel.showBackground(name);
     }
 
     public void useChimeraSprite(boolean chimera) {

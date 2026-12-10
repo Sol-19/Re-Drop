@@ -61,7 +61,7 @@ public class Act2 {
             new Line("Elowen", "Ang galing mo!"),
             new Line("Player", "Let's open the chest... of course, quiz na naman..."))).withSpriteAt(GHOUL_SPRITE),
 
-        new StoryStep(GHOUL, "CHEST", null, List.of( // after the quiz
+        new StoryStep(GHOUL, "OPEN_CHEST", null, List.of( // after the quiz
             new Line("Elowen", "A windcharged gauntlet!"),
             new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))).withSpriteAt(GHOUL_SPRITE),
 
@@ -88,7 +88,7 @@ public class Act2 {
             new Line("Elowen", "You did it! Natalo mo ang golem!"),
             new Line("Player", "Hahh... Right... Let me open the chest... Sana maganda 'to, ang hirap ng laban na 'yon."))),
 
-        new StoryStep(GOLEM, "CHEST", null, List.of( // after the quiz
+        new StoryStep(GOLEM, "OPEN_CHEST", null, List.of( // after the quiz
             new Line("Player", "AHH! NO WEAPONS?! MALAS!"),
             new Line("Elowen", "Okay lang 'yan, at least may codeblocks. Tara na sa Valtoria."),
             new Line("Player", "Yeah..."))),

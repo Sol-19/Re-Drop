@@ -3,35 +3,59 @@ package graphics.panels.battle;
 import abilities.Ability;
 import entities.Monster;
 import graphics.assets.CodeBlock;
+import graphics.assets.Sprites;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.TextField;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderImage;
+import javafx.scene.layout.BorderRepeat;
+import javafx.scene.layout.BorderWidths;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 
 /*
 Summary:
-Shows the monster as a Java class: its variant after "extends", its abilities after "implements",
+A terminal window that shows the monster as a Java class: its variant after "extends", its abilities after "implements",
 and its element, HP and attack as fields.
 The underlined parts are the ones the player can edit. Dropping a Code Block on one
 turns it into a text box for the new name. The abilities can also be dragged to the trash.
  */
-public class TerminalPanel extends TextFlow {
+public class TerminalPanel extends StackPane {
     private static final Font CODE_FONT = Font.font("Monospaced", 22);
     private static final String OPEN_SLOT = "___";
+
+    // The parts of terminal.png that never stretch: the title bar, the buttons on its right, and the corners
+    private static final BorderWidths WINDOW_EDGES = new BorderWidths(112, 232, 32, 32);
+    // The same parts on the screen, at half their size
+    private static final BorderWidths WINDOW_EDGES_SHOWN = new BorderWidths(56, 116, 16, 16);
+    private static final Color WINDOW_COLOR = Color.web("#13104A"); // the same as in terminal.png
+    private static final Insets CODE_PADDING = new Insets(62, 16, 10, 16); // starts below the title bar
+
+    private final TextFlow codeArea = new TextFlow();
 
     private Consumer<String> onVariantTyped;
     private BiConsumer<Integer, String> onAbilityTyped;
 
     public TerminalPanel() {
-        setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
-        setPadding(new Insets(10));
+        // The window is behind the code, so the code can use the space under the buttons
+        Region window = new Region();
+        window.setBorder(new Border(new BorderImage(Sprites.loadUnscaled("terminal"),
+                WINDOW_EDGES_SHOWN, Insets.EMPTY, WINDOW_EDGES, true, BorderRepeat.STRETCH, BorderRepeat.STRETCH)));
+        codeArea.setPadding(CODE_PADDING);
+        codeArea.setMinHeight(0);
+        getChildren().addAll(window, codeArea);
+
         // The row decides its size, so long code never squeezes the other panels
         setMinHeight(0);
         setPrefSize(0, 0);
@@ -51,7 +75,7 @@ public class TerminalPanel extends TextFlow {
     public void showMonster(Monster monster) {
         String variant = monster.getVariant().getName();
 
-        getChildren().clear();
+        codeArea.getChildren().clear();
         addCode("class " + monster.getSpecies() + "_01 extends ");
         acceptCodeBlock(addEditable(variant), name -> onVariantTyped.accept(name));
         addCode("\n        implements");
@@ -85,21 +109,21 @@ public class TerminalPanel extends TextFlow {
 
     // Swaps the code for a text box. Enter sends the new name, Esc cancels
     private void typeName(Text code, Consumer<String> onTyped) {
-        int position = getChildren().indexOf(code);
+        int position = codeArea.getChildren().indexOf(code);
         TextField input = new TextField();
         input.setFont(CODE_FONT);
         input.setOnAction(e -> {
-            getChildren().set(position, code);
+            codeArea.getChildren().set(position, code);
             if (!input.getText().isBlank()) {
                 onTyped.accept(input.getText().trim());
             }
         });
         input.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
-                getChildren().set(position, code);
+                codeArea.getChildren().set(position, code);
             }
         });
-        getChildren().set(position, input);
+        codeArea.getChildren().set(position, input);
         input.requestFocus();
     }
 
@@ -128,7 +152,9 @@ public class TerminalPanel extends TextFlow {
     private void makeDraggable(Text ability, int slot) {
         ability.setOnDragDetected(e -> {
             Dragboard drag = ability.startDragAndDrop(TransferMode.MOVE);
-            drag.setDragView(ability.snapshot(null, null)); // the picture that follows the mouse
+            SnapshotParameters picture = new SnapshotParameters();
+            picture.setFill(WINDOW_COLOR); // so the white code is readable outside the terminal
+            drag.setDragView(ability.snapshot(picture, null)); // the picture that follows the mouse
             ClipboardContent content = new ClipboardContent();
             content.putString(String.valueOf(slot));
             drag.setContent(content);
@@ -144,7 +170,8 @@ public class TerminalPanel extends TextFlow {
     private Text addCode(String code) {
         Text text = new Text(code);
         text.setFont(CODE_FONT);
-        getChildren().add(text);
+        text.setFill(Color.WHITE);
+        codeArea.getChildren().add(text);
         return text;
     }
 }

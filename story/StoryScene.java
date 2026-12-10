@@ -13,7 +13,6 @@ The scenery (bushes and such) stays on the ground for the whole scene.
 public record StoryScene(String name, String background, String music, boolean hasInventory,
                          boolean hasOmnis, boolean startsLyingDown, double startX, List<StoryStep> steps,
                          List<Scenery> scenery) {
-
     public StoryScene(String name, String background, String music, boolean hasInventory,
                       boolean hasOmnis, boolean startsLyingDown, double startX, List<StoryStep> steps) {
         this(name, background, music, hasInventory, hasOmnis, startsLyingDown, startX, steps, List.of());
