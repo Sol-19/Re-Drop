@@ -22,6 +22,7 @@ and a Continue button. It only shows what the Quiz says; whoever opens it decide
  */
 public class QuizPanel extends VBox {
     private static final int SPACING = 12;
+    private static final int ROW_SPACING = 2; // between the choices, so the quiz fits in small windows
     private static final int PADDING = 16;
     private static final int TEXT_SIZE = 20;
     private static final int MAX_WIDTH = 700;
@@ -29,7 +30,7 @@ public class QuizPanel extends VBox {
     private static final String WRONG_STYLE = "-fx-background-color: #ef5350;";
 
     private final Label prompt = new Label();
-    private final FlowPane choices = new FlowPane(SPACING, SPACING);
+    private final FlowPane choices = new FlowPane(SPACING, ROW_SPACING);
     private final Label result = new Label();
     private final Label reward = new Label();
     private final Button continueButton = new Button("Continue");
@@ -41,7 +42,8 @@ public class QuizPanel extends VBox {
     private Runnable onClosed;
 
     public QuizPanel() {
-        setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3; -fx-font-size: " + TEXT_SIZE + ";");
+        getStyleClass().add("dark-wood");
+        setStyle("-fx-font-size: " + TEXT_SIZE + ";");
         setSpacing(SPACING);
         setPadding(new Insets(PADDING));
         setAlignment(Pos.CENTER);

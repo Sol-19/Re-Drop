@@ -176,7 +176,8 @@ public class ExplorationPanel extends StackPane {
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
-        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10;");
+        box.getStyleClass().add("dark-wood");
+        box.setStyle("-fx-padding: 4 10;");
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         StackPane.setAlignment(box, position);
         StackPane.setMargin(box, new Insets(top, 12, 0, 12));
