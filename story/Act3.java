@@ -52,5 +52,5 @@ public class Act3 {
             new Line("", "To be continued..."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    ));
+    )).withElowen();
 }

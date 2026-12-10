@@ -28,6 +28,8 @@ public class ExplorationPanel extends StackPane {
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
     private static final double PLAYER_HEIGHT = 0.2;  // part of the screen's height. Everything else is drawn to match her
 
+    private static final double ELOWEN_GAP = 0.065;   // how far behind the player Elowen stands, as part of the screen's width
+
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
 
     private static final String CHIMERA = "Chimera";
@@ -40,6 +42,8 @@ public class ExplorationPanel extends StackPane {
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
     private MonsterSprite monster = singleMonster;
+    private ImageView elowen;
+    private boolean talking = false;
     private Label omnis;
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
@@ -103,6 +107,12 @@ public class ExplorationPanel extends StackPane {
         area.setText(scene.name());
         background.show(scene.background());
         drawWorld();
+    }
+
+    // Elowen only shows while there's dialogue
+    public void setTalking(boolean talking) {
+        this.talking = talking;
+        elowen.setVisible(scene.hasElowen() && talking);
     }
 
     // Runs to x. A direction of -1 faces left and 1 faces right
@@ -183,6 +193,10 @@ public class ExplorationPanel extends StackPane {
             addAheadBox();
         }
 
+        elowen = addPicture("people/elowen", 0);
+        elowen.setScaleX(-1); // looks the same way as the player
+        setTalking(talking);
+
         // Added last so they're in front of everything
         omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
         omnis.setVisible(scene.hasOmnis());
@@ -214,22 +228,24 @@ public class ExplorationPanel extends StackPane {
         return PLAYER_HEIGHT * getHeight();
     }
 
-    // Moves the player, and Omnis with them, without redrawing the rest of the world
+    // Moves the player, with Omnis and Elowen, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+        elowen.setLayoutX(center - ELOWEN_GAP * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
-    private void addPicture(String sprite, double x) {
+    private ImageView addPicture(String sprite, double x) {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
         picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
         picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
+        return picture;
     }
 
     // A box standing on the ground

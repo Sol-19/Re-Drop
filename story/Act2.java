@@ -68,7 +68,7 @@ public class Act2 {
             new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))).withSpriteAt(GHOUL_SPRITE),
 
         new StoryStep(EXIT, "", null, List.of())
-    )).withScenery(
+    )).withElowen().withScenery(
         new Scenery("scenery/bush9_4", 0.2),
         new Scenery("scenery/bush1_4", 0.53),
         new Scenery("scenery/bush10_3", 0.67));
@@ -96,7 +96,7 @@ public class Act2 {
             new Line("Player", "Yeah..."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    )).withScenery(
+    )).withElowen().withScenery(
         new Scenery("scenery/bush9_3", 0.25),
         new Scenery("scenery/bush10_4", 0.55),
         new Scenery("scenery/bush1_3", 0.78));
