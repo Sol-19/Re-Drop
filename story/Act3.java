@@ -25,7 +25,7 @@ public class Act3 {
             new Line("Elowen", "Let's go over there!"),
             new Line("Player", "Okay..."))),
 
-        new StoryStep(TALK, "CHIMERA", null, List.of(
+        new StoryStep(TALK, "Chimera", null, List.of(
             new Line("Elowen", "Is that a..."),
             new Line("Omnis", "That's a Chimera. No single weakness, kasi each part has a different element."),
             new Line("Elowen", "Why is it here..."),
@@ -39,7 +39,7 @@ public class Act3 {
             new Line("Player", "OMNISSSSS! Get ready to kill that monster."),
             new Line("Omnis", "Isang weapon lang ang pwede mong gamitin sa laban na 'to, so pumili ka na ngayon. Bawat parte may sariling element at ability."))).withSpriteAt(CHIMERA + StoryStep.SPRITE_GAP),
 
-        new StoryStep(CHIMERA, "CHIMERA", Encounters.E5, List.of(
+        new StoryStep(CHIMERA, "Chimera", Encounters.E5, List.of(
             new Line("Omnis", "This kid... Looks like you had some balls after all. Here, take these code blocks!", OMNIS_CODE_BLOCKS))),
 
         new StoryStep(CHIMERA, "", null, List.of(

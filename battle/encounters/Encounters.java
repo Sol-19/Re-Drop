@@ -11,14 +11,10 @@ public final class Encounters {
     E1 is the exception: the Dagger can always hit the slime, and editing its
     abilities (Fortify) is what makes the fight easier.
      */
-    public static final MonsterEncounter E1 = new MonsterEncounter("E1: Air Slime", EncounterRule.NONE,
-            "AirSlime", "Fortify");
-    public static final MonsterEncounter E2 = new MonsterEncounter("E2: Gale Wolf", EncounterRule.NONE,
-            "GaleWolf", "Berserk", "Fortify", "Glass");
-    public static final MonsterEncounter E3 = new MonsterEncounter("E3: Ghoul", EncounterRule.NONE,
-            "GraveGhoul", "Regeneration", "LowPower");
-    public static final MonsterEncounter E4 = new MonsterEncounter("E4: Golem", EncounterRule.NONE,
-            "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
+    public static final MonsterEncounter E1 = new MonsterEncounter("E1: Air Slime", "AirSlime", "Fortify");
+    public static final MonsterEncounter E2 = new MonsterEncounter("E2: Gale Wolf", "GaleWolf", "Berserk", "Fortify", "Glass");
+    public static final MonsterEncounter E3 = new MonsterEncounter("E3: Ghoul", "GraveGhoul", "Regeneration", "LowPower");
+    public static final MonsterEncounter E4 = new MonsterEncounter("E4: Golem", "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
     /*
     E5: the Chimera, in Act 3. Three parts fought as one boss (see ChimeraBattle).
@@ -27,9 +23,9 @@ public final class Encounters {
     so it has to be edited.
      */
     public static final ChimeraEncounter E5 = new ChimeraEncounter("E5: Chimera",
-            new MonsterEncounter("EmberGhoul", "Regeneration", "Ravenous"),
-            new MonsterEncounter("GraniteGolem", "Stoneform", "Fortify"),
-            new MonsterEncounter("GaleWolf", "Berserk"));
+            new MonsterEncounter("E5: Chimera's Head", "EmberGhoul", "Regeneration", "Ravenous"),
+            new MonsterEncounter("E5: Chimera's Upper body", "GraniteGolem", "Stoneform", "Fortify"),
+            new MonsterEncounter("E5: Chimera's Lower body", "GaleWolf", "Berserk"));
 
     public static final List<MonsterEncounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
 

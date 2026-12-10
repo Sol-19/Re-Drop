@@ -47,6 +47,7 @@ public class BattleState implements GameState, BattleListener {
         monsterSound = battle.getEnemyName();
         Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
+        screen.useChimeraSprite(battle.canSelectTarget());
         screen.showFighters(player, battle.getMonster());
         screen.setMonsterNameClickable(battle.canSelectTarget());
         clearMessages();
@@ -62,10 +63,6 @@ public class BattleState implements GameState, BattleListener {
 
     private void attack() {
         clearMessages();
-        if (!battle.canAttack()) {
-            onMessage("It floats beyond your reach! Change its form with a Code Block.");
-            return;
-        }
         screen.playAttack(player.getEquippedWeapon(), this::playerHit, this::finishTurn);
     }
 
@@ -110,10 +107,7 @@ public class BattleState implements GameState, BattleListener {
     private void tryEdit(Supplier<EditResult> change, String message) {
         clearMessages();
         switch (change.get()) {
-            case APPLIED -> {
-                onMessage(message);
-                checkResult(); // still the player's turn, unless she's stuck now
-            }
+            case APPLIED -> onMessage(message); // still the player's turn
             case WARNED -> {
                 Sounds.play("error");
                 screen.askToGlitch(() -> tryEdit(change, message)); // trying it again glitches the monster
@@ -132,7 +126,7 @@ public class BattleState implements GameState, BattleListener {
         if (battle.isOver()) {
             checkResult();
         } else {
-            screen.playMonsterAttack(player, this::monsterHit, this::checkResult);
+            screen.playMonsterAttack(player, battle.getAttacker().getElement(), this::monsterHit, this::checkResult);
         }
     }
 
@@ -145,7 +139,7 @@ public class BattleState implements GameState, BattleListener {
     private void checkResult() {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
-        } else if (battle.isOver() || battle.isStuck()) {
+        } else if (battle.isOver()) {
             screen.showBattleFailed();
         }
     }

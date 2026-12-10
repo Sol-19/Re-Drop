@@ -96,8 +96,7 @@ public class ConsoleGame {
                 System.out.println("\n=== " + encounter.getTitle() + " (retry) ===");
             }
             showState(battle);
-            String attack = battle.canAttack() ? "1) Attack" : "1) Attack (out of reach)";
-            int choice = askNumber(attack + "  2) Edit  3) Omnis  4) Retry  5) Quit", 1, 5);
+            int choice = askNumber("1) Attack  2) Edit  3) Omnis  4) Retry  5) Quit", 1, 5);
             switch (choice) {
                 case 1 -> attack(battle);
                 case 2 -> edit(battle);
@@ -111,10 +110,6 @@ public class ConsoleGame {
     }
 
     private void attack(Battle battle) {
-        if (!battle.canAttack()) {
-            System.out.println("  It's floating out of reach! Omnis might know a way...");
-            return;
-        }
         battle.playerAttack();
         if (!battle.isOver()) {
             battle.monsterTurn();

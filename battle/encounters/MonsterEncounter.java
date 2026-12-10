@@ -12,7 +12,7 @@ import exceptions.InvalidMonsterException;
 public final class MonsterEncounter extends Encounter { // final: the constructor calls createMonster() (see code-review R12)
     /*
     Summary:
-    A fight against one monster: its special rule, and the monster's variant and starting
+    A fight against one monster: its title, and the monster's variant and starting
     abilities, kept as names. createMonster() builds a fresh monster with new ability
     objects every time, so a retry always starts from a clean slate (BR-30).
 
@@ -22,21 +22,14 @@ public final class MonsterEncounter extends Encounter { // final: the constructo
      */
     private static final String MUSIC = "battle";
 
-    private final EncounterRule rule;
     private final String variantName;
     private final String[] abilityNames;
 
-    // A plain fight with no special rule, titled by its variant
-    public MonsterEncounter(String variantName, String... abilityNames) {
-        this(variantName, EncounterRule.NONE, variantName, abilityNames);
-    }
-
-    public MonsterEncounter(String title, EncounterRule rule, String variantName, String... abilityNames) {
+    public MonsterEncounter(String title, String variantName, String... abilityNames) {
         super(title, MUSIC);
-        if (rule == null || abilityNames == null) {
-            throw new IllegalArgumentException("Bad encounter: the rule and ability list can't be null");
+        if (abilityNames == null) {
+            throw new IllegalArgumentException("Bad encounter: the ability list can't be null");
         }
-        this.rule = rule;
         this.variantName = variantName;
         this.abilityNames = abilityNames.clone();
         try {
@@ -57,20 +50,5 @@ public final class MonsterEncounter extends Encounter { // final: the constructo
             abilities[i] = AbilityFactory.create(abilityNames[i]);
         }
         return MonsterFactory.createMonster(variantName, abilities);
-    }
-
-    public EncounterRule getRule() {
-        return rule;
-    }
-
-    // The variant the monster starts as (E1's lock lasts while it still is this one)
-    public String getVariantName() {
-        return variantName;
-    }
-
-    // E1's lock (EncounterRule.FLOATING): Attack is locked while the monster
-    // is still its starting variant. Editing its variant unlocks it.
-    public boolean isAttackLocked(Monster monster) {
-        return rule == EncounterRule.FLOATING && monster.getVariant().getName().equals(variantName);
     }
 }

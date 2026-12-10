@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import variants.Element;
 
 /*
 Summary:
@@ -49,9 +50,14 @@ public class BattleScreen extends StackPane {
         battlePanel.playAttack(weapon, onHit, () -> unlock(onFinished));
     }
 
-    public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
+    // The element is the attacker's
+    public void playMonsterAttack(Player player, Element element, Runnable onHit, Runnable onFinished) {
         lock();
-        battlePanel.playMonsterAttack(player, onHit, () -> unlock(onFinished));
+        battlePanel.playMonsterAttack(player, element, onHit, () -> unlock(onFinished));
+    }
+
+    public void useChimeraSprite(boolean chimera) {
+        battlePanel.useChimeraSprite(chimera);
     }
 
     private void lock() {
