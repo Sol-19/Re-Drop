@@ -116,10 +116,10 @@ public class ExplorationPanel extends StackPane {
         });
     }
 
-    // Shows a monster or chest a little past x, so the player stops in front of it. "" shows nothing
+    // Shows a monster, person or chest at x. "" shows nothing
     public void showAhead(String sprite, double x) {
         aheadSprite = sprite;
-        aheadX = x + 0.1;
+        aheadX = x;
         drawWorld();
     }
 

@@ -151,7 +151,7 @@ public class ExplorationState implements GameState {
             screen.showAhead("", 0);
             return;
         }
-        screen.showAhead(step.sprite(), step.x());
+        screen.showAhead(step.sprite(), step.spriteX());
         checkStory();
     }
 
