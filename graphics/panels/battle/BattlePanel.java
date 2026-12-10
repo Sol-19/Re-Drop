@@ -2,6 +2,7 @@ package graphics.panels.battle;
 
 import entities.Monster;
 import entities.Player;
+import graphics.assets.Background;
 import graphics.assets.ChimeraSprite;
 import graphics.assets.HealthBar;
 import graphics.assets.MonsterSprite;
@@ -12,10 +13,13 @@ import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import variants.Element;
@@ -26,9 +30,10 @@ Summary:
 The arena. Shows the player and their HP on the left, and the monster with its name, element and HP on the right.
 Messages pop up at the top and fade away.
  */
-public class BattlePanel extends BorderPane {
-    private static final double SPRITE_SIZE = 0.55; // the sprites' height, as part of the arena's height
-    private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the sprites' height
+public class BattlePanel extends StackPane {
+    private static final double SPRITE_SIZE = 0.55; // the player's sprite's height, as part of the arena's height
+    private static final double SIDE_GAP = 150;     // keeps the fighters away from the edges
+    private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the player's height
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
 
     private final HealthBar playerHealth = new HealthBar();
@@ -39,16 +44,14 @@ public class BattlePanel extends BorderPane {
     private final MonsterSprite singleMonsterSprite = new MonsterSprite();
     private final ChimeraSprite chimeraSprite = new ChimeraSprite(projectile);
     private MonsterSprite monsterSprite = singleMonsterSprite;
-    private final BorderPane fighters = new BorderPane();
+    private final Pane arena = new Pane();
     private final Button skipButton = new Button("SKIP BATTLE");
     private final Label message = new Label();
     private final FadeTransition messageFade = new FadeTransition(Duration.seconds(0.5), message);
 
     public BattlePanel() {
         setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
-        setPadding(new Insets(10));
-        setLeft(new VBox(new Label("Player"), playerHealth));
-        setRight(new VBox(monsterName, monsterHealth));
+        setMinHeight(0); // so a long message never makes the arena taller
 
         skipButton.setFocusTraversable(false); // so Space can't skip the battle by accident
         message.setStyle("-fx-background-color: #303030; -fx-text-fill: white; -fx-padding: 6 16;");
@@ -57,26 +60,46 @@ public class BattlePanel extends BorderPane {
         messageFade.setDelay(MESSAGE_TIME);
         messageFade.setToValue(0);
 
-        fighters.setPadding(new Insets(0, 150, 0, 150)); // keeps the fighters away from the edges
-        fighters.setRight(monsterSprite);
-        fighters.setLeft(playerSprite); // added last so she's in front when she attacks
-        fighters.getChildren().add(projectile);
-        setBottom(fighters);
-
         VBox top = new VBox(8, skipButton, message);
         top.setAlignment(Pos.TOP_CENTER);
-        setCenter(top);  // added last so the messages are in front of the fighters
-        setMinHeight(0); // so a long message never makes the arena taller
+        BorderPane info = new BorderPane(top);
+        info.setPadding(new Insets(10));
+        info.setLeft(infoBox(new Label("Player"), playerHealth));
+        info.setRight(infoBox(monsterName, monsterHealth));
 
-        playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        singleMonsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        chimeraSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        useChimeraSprite(false);
+        getChildren().addAll(arena, info); // the info is added last so it's in front of the fighters
+
+        // Place the fighters again when the window changes size
+        arena.widthProperty().addListener(e -> placeFighters());
+        arena.heightProperty().addListener(e -> placeFighters());
     }
 
     // The Chimera is drawn as one beast; every other fight shows its monster
     public void useChimeraSprite(boolean chimera) {
         monsterSprite = chimera ? chimeraSprite : singleMonsterSprite;
-        fighters.setRight(monsterSprite);
+        arena.getChildren().setAll(monsterSprite, playerSprite, projectile); // the player is in front when she attacks
+    }
+
+    // White, so it's readable over the arena
+    private VBox infoBox(Node... contents) {
+        VBox box = new VBox(contents);
+        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10;");
+        box.setMaxHeight(Region.USE_PREF_SIZE); // only as tall as what's inside
+        return box;
+    }
+
+    // Both fighters stand on the same ground, whatever their size
+    private void placeFighters() {
+        double ground = (1 - Background.GROUND_HEIGHT) * arena.getHeight();
+        double playerHeight = SPRITE_SIZE * arena.getHeight();
+
+        playerSprite.setFitHeight(playerHeight);
+        playerSprite.relocate(SIDE_GAP, ground - playerSprite.getFeetY());
+
+        monsterSprite.fitTo(playerHeight);
+        double monsterWidth = monsterSprite.getLayoutBounds().getWidth();
+        monsterSprite.relocate(arena.getWidth() - SIDE_GAP - monsterWidth, ground - monsterSprite.getFeetY());
     }
 
     public void setOnSkip(Runnable action) {
@@ -110,6 +133,7 @@ public class BattlePanel extends BorderPane {
         monsterName.setText(variant.getName() + " (" + monster.getElement() + ")");
         monsterHealth.show(monster);
         monsterSprite.show(variant, monster.isGlitched());
+        placeFighters(); // the new monster may be a different size
     }
 
     // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
