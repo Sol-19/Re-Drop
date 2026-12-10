@@ -18,7 +18,7 @@ public class Act2 {
     private static final double EARL = 0.8;
     private static final double EXIT = 0.9;
 
-    public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "FOREST BACKGROUND", "FOREST PATH", true, false, START, List.of(
+    public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
         new StoryStep(ELOWEN, "ELOWEN", null, List.of(
             new Line("MC", "Nakalabas din! Where are we?"),
             new Line("Omnis", "I don't know, I'm not a map, am I?"),
@@ -48,7 +48,7 @@ public class Act2 {
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
 
-    public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "FOREST BACKGROUND", "FOREST PATH", true, false, START, List.of(
+    public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
         new StoryStep(GHOUL, "GHOUL", Encounters.E3, List.of(
             new Line("Elowen", "A ghoul! Get behind me, kid."),
             new Line("MC", "Tsk, another enemy, let me use my earth hammer..."),
@@ -63,7 +63,7 @@ public class Act2 {
         new StoryStep(EXIT, "", null, List.of())
     ));
 
-    public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "VALTORIA ROAD", true, false, START, List.of(
+    public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "forest", "VALTORIA ROAD", true, false, START, List.of(
         new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
             new Line("Kid", "*loud scream*"),
             new Line("Elowen", "Over there!"),
