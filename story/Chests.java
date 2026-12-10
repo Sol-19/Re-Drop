@@ -14,17 +14,19 @@ Every chest of the story, with its question and its reward, in one place.
 The acts only point at these constants, so the questions and the rewards
 are changed here and nowhere else. The questions are placeholders: replace them.
 Each chest asks one multiple-choice Question: (prompt, choices, index of the right choice, starting at 0).
+The chest says the prompt one row at a time, so start a new row for each line of dialogue.
  */
 //QUESTIONS ARE STILL PLACEHOLDERS, REPLACE THEM WITH REAL ONES. LATERRR
 public final class Chests {
     // Slime room: Earth Hammer + 3 Code Blocks
         public static final Chest SLIME = new Chest(
-                new Question("The chest hums, and an old voice speaks: \"A great wyrm sired a "
-                        + "hatchling. The hatchling is born with its father's scales and its "
-                        + "father's fire, and it learns no new trick the father did not "
-                        + "already teach it. Yet it may also breathe frost, which its father "
-                        + "never could. By what law does the blood of the elder pass to the "
-                        + "young?\"",
+                new Question("""
+                        The chest hums, and an old voice speaks:
+                        "A great wyrm sired a hatchling."
+                        "The hatchling is born with its father's scales and its father's fire, and it learns no new trick the father did not already teach it."
+                        "Yet it may also breathe frost, which its father never could."
+                        "By what law does the blood of the elder pass to the young?"
+                        """,
                         List.of("Inheritance: the child receives what the parent has, then adds its own",
                                 "Polymorphism: the child forgets its parent and becomes a new beast",
                                 "Encapsulation: the child hides its blood from the world",
