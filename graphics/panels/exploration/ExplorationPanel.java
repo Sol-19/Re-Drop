@@ -2,14 +2,17 @@ package graphics.panels.exploration;
 
 import entities.Player;
 import graphics.assets.PlayerSprite;
+import graphics.assets.Sprites;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import story.Scenery;
 import story.StoryScene;
 
 /*
@@ -22,6 +25,7 @@ public class ExplorationPanel extends StackPane {
 
     private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
     private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
+    private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
 
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
@@ -146,6 +150,7 @@ public class ExplorationPanel extends StackPane {
         world.getChildren().clear();
         addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
         addSprite(scene.exit(), 0.92, 0.045, 0.25);
+        scene.scenery().forEach(this::addScenery);
         switch (aheadSprite) {
             case "" -> { } // nothing ahead
             case "AIR SLIME" -> addSprite(aheadSprite, aheadX, 0.06, 0.08);
@@ -169,6 +174,15 @@ public class ExplorationPanel extends StackPane {
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+    }
+
+    private void addScenery(Scenery scenery) {
+        ImageView picture = new ImageView(Sprites.loadUnscaled(scenery.sprite()));
+        picture.setSmooth(false);
+        picture.setPreserveRatio(true);
+        picture.setFitHeight(picture.getImage().getHeight() * PIXEL * getHeight());
+        picture.relocate(scenery.x() * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
+        world.getChildren().add(picture);
     }
 
     // A box standing on the ground

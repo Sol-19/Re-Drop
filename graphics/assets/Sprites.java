@@ -18,4 +18,8 @@ public class Sprites {
     public static Image load(String name) {
         return new Image("file:graphics/assets/" + name + ".png", 0, HEIGHT, true, false);
     }
+
+    public static Image loadUnscaled(String name) {
+        return new Image("file:graphics/assets/" + name + ".png");
+    }
 }
