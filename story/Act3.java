@@ -16,7 +16,7 @@ public class Act3 {
     private static final double TALK = 0.5; // the talk ends here, so the player can still change weapons
     private static final double CHIMERA = 0.65;
     private static final double EXIT = 0.9;
-    private static final int OMNIS_CODE_BLOCKS = 20; // Omnis's gift before the Chimera fight
+    private static final int OMNIS_CODE_BLOCKS = 10; // Omnis's gift before the Chimera fight
 
     public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "VALTORIA BACKGROUND", "valtoria", "END", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
