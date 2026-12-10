@@ -6,6 +6,7 @@ import java.util.Map;
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.util.Duration;
 
 /*
 Summary:
@@ -47,6 +48,12 @@ public class Sounds {
             music = null;
         }
         musicName = "";
+    }
+
+    public static void restartMusic() {
+        if (music != null) {
+            music.seek(Duration.ZERO);
+        }
     }
 
     private static String url(String path) {
