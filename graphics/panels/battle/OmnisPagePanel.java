@@ -10,6 +10,7 @@ import javafx.scene.Cursor;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import sounds.Sounds;
 
 /*
 Summary:
@@ -91,6 +92,7 @@ public class OmnisPagePanel extends OverlayPanel {
         int next = shown + direction;
         if (next >= 0 && next < pages.size()) {
             shown = next;
+            Sounds.play("page");
             showPage();
         }
     }
