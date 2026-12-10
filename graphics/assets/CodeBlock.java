@@ -12,7 +12,7 @@ public class CodeBlock extends Label {
 
     public CodeBlock() {
         super("{ }");
-        setStyle("-fx-border-color: #404040;");
+        setStyle("-fx-border-color: #c0c0c0;");
         setAlignment(Pos.CENTER);
         setMinSize(SIZE, SIZE);
     }

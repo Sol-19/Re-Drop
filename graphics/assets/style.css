@@ -1,7 +1,7 @@
 /*
 The looks shared by the whole game. The GameController adds this file to the window,
 so every button gets its picture without any code.
-A panel gets a wood background with getStyleClass().add("light-wood") or ("dark-wood").
+A panel gets a wood background with getStyleClass().add("dark-wood").
 */
 
 /* The picture is only the frame: its corners never stretch. The middle is the background color */
@@ -30,9 +30,17 @@ A panel gets a wood background with getStyleClass().add("light-wood") or ("dark-
     -fx-background-color: #fff3c4;
 }
 
-.light-wood {
-    -fx-background-image: url("ui/light-wood.png");
-    -fx-background-repeat: repeat;
+/* A button that's only a picture, with no wooden frame */
+.button.icon-button {
+    -fx-border-image-source: null;
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+    -fx-text-fill: white;
+}
+
+.button.icon-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-background-insets: 0;
 }
 
 .dark-wood {
