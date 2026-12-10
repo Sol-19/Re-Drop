@@ -20,10 +20,12 @@ public class Act2 {
     private static final double EXIT = 0.9;
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "forest", "forest", true, false, START, List.of(
-        new StoryStep(ELOWEN, "ELOWEN", null, List.of(
+        new StoryStep(ELOWEN, "", null, List.of(
             new Line("Player", "Nakalabas din! Where are we?"),
             new Line("Omnis", "I don't know, hindi ako mapa, 'no! Knowledge ang meron ako, hindi GPS."),
-            new Line("Player", "And you call yourself the book of knowledge..."),
+            new Line("Player", "And you call yourself the book of knowledge..."))),
+
+        new StoryStep(ELOWEN, "ELOWEN", null, List.of( // she shows up when she speaks
             new Line("Female Guide", "Who's there? Sino ka?!"),
             new Line("Player", "Relax! Kakalabas ko lang ng dungeon na 'yon... I'm harmless! *stomach growls*"),
             new Line("Female Guide", "HAHA! Ano 'yon?!"),
@@ -66,7 +68,7 @@ public class Act2 {
             new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))).withSpriteAt(GHOUL_SPRITE),
 
         new StoryStep(EXIT, "", null, List.of())
-    )).withScenery(
+    )).withElowen().withScenery(
         new Scenery("scenery/bush9_4", 0.2),
         new Scenery("scenery/bush1_4", 0.53),
         new Scenery("scenery/bush10_3", 0.67));
@@ -94,7 +96,7 @@ public class Act2 {
             new Line("Player", "Yeah..."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    )).withScenery(
+    )).withElowen().withScenery(
         new Scenery("scenery/bush9_3", 0.25),
         new Scenery("scenery/bush10_4", 0.55),
         new Scenery("scenery/bush1_3", 0.78));

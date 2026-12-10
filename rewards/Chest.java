@@ -29,6 +29,10 @@ public final class Chest {
         this.reward = reward;
     }
 
+    public Question getQuestion() {
+        return question;
+    }
+
     // The quiz that guards this chest, not answered yet
     public Quiz newQuiz() {
         return new Quiz(List.of(question));
