@@ -13,12 +13,8 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -41,11 +37,8 @@ public class ExplorationPanel extends StackPane {
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
-    // The last true is "cover": as small as it can be while still filling the screen
-    private static final BackgroundSize COVER = new BackgroundSize(
-            BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, true);
-
     private final Pane world = new Pane();
+    private final ImageView background = new ImageView();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
@@ -111,15 +104,8 @@ public class ExplorationPanel extends StackPane {
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
-        world.setBackground(pictureOf(scene.background()));
+        background.setImage(Sprites.loadUnscaled("backgrounds/" + scene.background()));
         drawWorld();
-    }
-
-    // Fills the screen without stretching, so the sides are cut off on a narrow window.
-    // Every picture's ground is at GROUND_HEIGHT, where the player's feet are
-    private Background pictureOf(String name) {
-        return new Background(new BackgroundImage(Sprites.loadUnscaled("backgrounds/" + name),
-                BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, COVER));
     }
 
     // Runs to x. A direction of -1 faces left and 1 faces right
@@ -191,6 +177,7 @@ public class ExplorationPanel extends StackPane {
 
     private void drawWorld() {
         world.getChildren().clear();
+        addBackground();
         scene.scenery().forEach(this::addScenery);
         if (MONSTERS.contains(aheadSprite)) {
             addMonster();
@@ -204,6 +191,19 @@ public class ExplorationPanel extends StackPane {
         player.setFitHeight(PLAYER_SIZE * getHeight());
         world.getChildren().add(player);
         placePlayer();
+    }
+
+    // Fills the screen without stretching, and cuts off the same amount on the left and right.
+    // Every picture's ground is at GROUND_HEIGHT too, so it's lined up with the player's feet
+    private void addBackground() {
+        Image picture = background.getImage();
+        double scale = Math.max(getWidth() / picture.getWidth(), getHeight() / picture.getHeight());
+        double width = picture.getWidth() * scale;
+        double height = picture.getHeight() * scale;
+        background.setFitWidth(width);
+        background.setFitHeight(height);
+        background.relocate((getWidth() - width) / 2, (1 - GROUND_HEIGHT) * (getHeight() - height));
+        world.getChildren().add(background);
     }
 
     // As tall as the player's sprite, so their pixels are the same size
