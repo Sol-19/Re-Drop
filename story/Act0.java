@@ -9,7 +9,6 @@ The lines are from the team's script.
  */
 public class Act0 {
     private static final double START = 0.1;
-    private static final double STAIRS = 0.88; // the middle of the stairs in cas.png
     private static final double BOOK = 0.25;
 
     public static final StoryScene CAS = new StoryScene("Act 0: CAS", "cas", "menu", false, false, false, START, List.of(
@@ -19,7 +18,7 @@ public class Act0 {
         new StoryStep(0.4, "", null, List.of(
             new Line("Player", "Bilis bilis bilis..."))),
 
-        new StoryStep(STAIRS, "", null, List.of(
+        new StoryStep(StoryStep.EXIT, "", null, List.of( // the stairs are just past the right side of cas.png
             new Line("Player", "Woah woah!!!!")))
     ));
 

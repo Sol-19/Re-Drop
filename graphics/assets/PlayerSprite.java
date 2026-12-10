@@ -13,6 +13,7 @@ import javafx.animation.RotateTransition;
 import javafx.animation.SequentialTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
+import javafx.geometry.Bounds;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
@@ -31,6 +32,7 @@ public class PlayerSprite extends ImageView {
     private static final double ATTACK_STEP = 0.2;      // seconds before the next attack sprite
     private static final Duration BREATH_TIME = Duration.millis(500); // the same tempo as the monsters' idle
     private static final double LOW_HEALTH = 0.3;       // at or below this part of her max HP, she's hurt
+    private static final double ARROW_RAISE = -3.0 / 64; // the arrow on her bow is 3 pixels above the middle of arrow.png
 
     private static final Image LYING = Sprites.load("player/defeat");
     private static final Map<String, Image> SPRITES = new HashMap<>(); // loaded once each
@@ -93,8 +95,9 @@ public class PlayerSprite extends ImageView {
         show(sprite);
     }
 
-    // She dashes forward, hits, then goes back. Runs onHit when the weapon lands and onFinished once she's back
-    public void attack(Weapon weapon, double distance, Runnable onHit, Runnable onFinished) {
+    // She dashes forward, hits, then goes back. With a bow she stays and shoots the arrow the distance instead.
+    // Runs onHit when the weapon or arrow lands and onFinished once she's back
+    public void attack(Weapon weapon, double distance, Projectile arrow, Runnable onHit, Runnable onFinished) {
         WeaponSprites sprites = WeaponSprites.of(weapon);
         double reach = sprites.ranged() ? 0 : distance;
 
@@ -103,13 +106,24 @@ public class PlayerSprite extends ImageView {
             new KeyFrame(Duration.seconds(ATTACK_STEP), e -> still(sprites.attack().get(1))),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 2), e -> still(sprites.attack().get(2))),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 3), e -> {
-                onHit.run();
+                if (sprites.ranged()) {
+                    shoot(arrow, distance, onHit);
+                } else {
+                    onHit.run();
+                }
                 still(sprites.attack().get(3));
             }, new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 5), e -> hold(weapon), new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 7), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
         );
         attack.play();
+    }
+
+    // The arrow leaves from where it's drawn on her bow, at the same pixel size as her
+    private void shoot(Projectile arrow, double distance, Runnable onHit) {
+        arrow.setFitHeight(getFitHeight());
+        Bounds bounds = getBoundsInParent();
+        arrow.fireArrow(bounds.getMinX(), bounds.getMinY() + ARROW_RAISE * getFitHeight(), distance, onHit);
     }
 
     // Shows that she's hurt for a moment, then runs onFinished

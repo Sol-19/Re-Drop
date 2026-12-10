@@ -42,11 +42,12 @@ public class BattlePanel extends StackPane {
     private static final double OVERLAP = 0.35;     // how far an attacker goes into the other fighter, as part of the player's height
     private static final Insets INFO_PADDING = new Insets(6, 12, 10, 12);
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
+    private static final int HEALTH_BAR_SCALE = 3;
 
-    private final HealthBar playerHealth = new HealthBar();
+    private final HealthBar playerHealth = new HealthBar(HEALTH_BAR_SCALE);
     private final Label monsterName = new Label();
     private final ImageView elementSymbol = new ImageView();
-    private final HealthBar monsterHealth = new HealthBar();
+    private final HealthBar monsterHealth = new HealthBar(HEALTH_BAR_SCALE);
     private final PlayerSprite playerSprite = new PlayerSprite();
     private final Projectile projectile = new Projectile();
     private final MonsterSprite singleMonsterSprite = new MonsterSprite();
@@ -111,10 +112,10 @@ public class BattlePanel extends StackPane {
         placeFighters();
     }
 
-    // White wood, so it's readable over the arena
+    // Wood, so it's readable over the arena
     private VBox infoBox(Node... contents) {
         VBox box = new VBox(contents);
-        box.setStyle(Wood.WHITE_PANEL_STYLE);
+        box.setStyle(Wood.PANEL_STYLE);
         box.setPadding(INFO_PADDING);
         box.setMaxHeight(Region.USE_PREF_SIZE); // only as tall as what's inside
         return box;
@@ -175,7 +176,7 @@ public class BattlePanel extends StackPane {
 
     // The player attacks the monster. Runs onHit when the weapon lands and onFinished once she's back
     public void playAttack(Weapon weapon, Runnable onHit, Runnable onFinished) {
-        playerSprite.attack(weapon, attackDistance(), () -> {
+        playerSprite.attack(weapon, attackDistance(), projectile, () -> {
             onHit.run();
             monsterSprite.hit();
         }, onFinished);
