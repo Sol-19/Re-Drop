@@ -167,8 +167,18 @@ public class PlayerSprite extends ImageView {
         setScaleX(Math.copySign(scale, getScaleX())); // keeps the side she's facing
         setScaleY(scale);
         shown = sprite;
-        String name = "player/" + (lowHealth ? "low-health-" : "") + sprite;
-        setImage(SPRITES.computeIfAbsent(name, Sprites::load));
+        setImage(picture(sprite));
+    }
+
+    // The bandaged picture at low HP. A sprite without one (like the dagger's) stays as it is
+    private Image picture(String sprite) {
+        if (lowHealth) {
+            Image bandaged = SPRITES.computeIfAbsent("player/low-health-" + sprite, Sprites::load);
+            if (!bandaged.isError()) {
+                return bandaged;
+            }
+        }
+        return SPRITES.computeIfAbsent("player/" + sprite, Sprites::load);
     }
 
     // Switches between the running sprites as x (a part of the screen's width) changes
