@@ -56,12 +56,13 @@ public class ExplorationScreen extends StackPane {
         black.fade(whenBlack);
     }
 
-    // The story is over: the text shows in the middle, then everything fades to black and stays black
-    public void showEnding() {
+    // The story is over: the text shows in the middle, then everything fades to black and stays black.
+    // whenBlack runs once it's fully black
+    public void showEnding(Runnable whenBlack) {
         explorationPanel.faint(); // the last line is her fainting
         ending.setVisible(true);
         explorationPanel.setTalking(true); // so Elowen doesn't disappear
-        black.fadeForever(ENDING_TIME);
+        black.fadeForever(ENDING_TIME, whenBlack);
     }
 
     public boolean isFading() {
