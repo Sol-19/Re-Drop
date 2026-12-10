@@ -198,12 +198,12 @@ public abstract class Fight {
         return events;
     }
 
-    // A fresh attempt: new enemies, new edit rules (the warning, the shake) and a full-HP player (BR-1, BR-31).
+    // A fresh attempt: new enemies, new edit rules (the warning) and a full-HP player (BR-1, BR-31).
     // Used at the start and on every retry. Battle and ChimeraBattle are final and call it last in their
     // constructors, so their own fields are ready when createEnemies() runs (code-review R12).
     protected final void startAttempt() {
         createEnemies();
-        editRules = new EditRules(player, encounter.getRule(), events);
+        editRules = new EditRules(player, events);
         glitched = false;
         player.setHealthPoints(player.getMaxHealthPoints());
     }
