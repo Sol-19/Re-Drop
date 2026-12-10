@@ -191,7 +191,6 @@ public class ExplorationPanel extends StackPane {
 
     private void drawWorld() {
         world.getChildren().clear();
-        addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
         addSprite(scene.exit(), 0.92, 0.045, 0.25);
         scene.scenery().forEach(this::addScenery);
         if (MONSTERS.contains(aheadSprite)) {
