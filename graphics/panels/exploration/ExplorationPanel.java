@@ -1,20 +1,26 @@
 package graphics.panels.exploration;
 
+import entities.MonsterFactory;
 import entities.Player;
+import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
+import graphics.assets.Sprites;
 import items.weapons.Weapon;
+import java.util.Set;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import story.Scenery;
 import story.StoryScene;
 
 /*
 Summary:
-The side-view level. Everything except the player is a placeholder until the sprites are ready.
+The side-view level. Anything without a sprite yet is a box with its name.
  */
 public class ExplorationPanel extends StackPane {
     private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
@@ -22,9 +28,14 @@ public class ExplorationPanel extends StackPane {
 
     private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
     private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
+    private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
+
+    private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf"); // the variants met here that have sprites
+    private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
+    private final MonsterSprite monster = new MonsterSprite();
     private Label omnis;
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
@@ -123,7 +134,18 @@ public class ExplorationPanel extends StackPane {
         if (!sprite.isEmpty()) {
             facePoint(x);
         }
+        if (MONSTERS.contains(sprite)) {
+            showMonster(sprite, x);
+        }
         drawWorld();
+    }
+
+    // The monster faces the player, even from behind her
+    private void showMonster(String variant, double x) {
+        monster.show(MonsterFactory.variantByName(variant), false);
+        if (x < playerX) {
+            monster.faceRight();
+        }
     }
 
     private void facePoint(double x) {
@@ -146,13 +168,11 @@ public class ExplorationPanel extends StackPane {
         world.getChildren().clear();
         addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
         addSprite(scene.exit(), 0.92, 0.045, 0.25);
-        switch (aheadSprite) {
-            case "" -> { } // nothing ahead
-            case "AIR SLIME" -> addSprite(aheadSprite, aheadX, 0.06, 0.08);
-            case "GALE WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
-            case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
-            case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
-            default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
+        scene.scenery().forEach(this::addScenery);
+        if (MONSTERS.contains(aheadSprite)) {
+            addMonster();
+        } else {
+            addAheadBox();
         }
 
         // Added last so they're in front of everything
@@ -163,12 +183,39 @@ public class ExplorationPanel extends StackPane {
         placePlayer();
     }
 
+    // As tall as the player's sprite, so their pixels are the same size
+    private void addMonster() {
+        monster.setFitHeight(PLAYER_SIZE * getHeight());
+        double center = (aheadX + MONSTER_WIDTH / 2) * getWidth();
+        double width = monster.getLayoutBounds().getWidth();
+        monster.relocate(center - width / 2, (1 - GROUND_HEIGHT) * getHeight() - monster.getFeetY());
+        world.getChildren().add(monster);
+    }
+
+    private void addAheadBox() {
+        switch (aheadSprite) {
+            case "" -> { } // nothing ahead
+            case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
+            case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
+            default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
+        }
+    }
+
     // Moves the player, and Omnis with them, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+    }
+
+    private void addScenery(Scenery scenery) {
+        ImageView picture = new ImageView(Sprites.loadUnscaled(scenery.sprite()));
+        picture.setSmooth(false);
+        picture.setPreserveRatio(true);
+        picture.setFitHeight(picture.getImage().getHeight() * PIXEL * getHeight());
+        picture.relocate(scenery.x() * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
+        world.getChildren().add(picture);
     }
 
     // A box standing on the ground

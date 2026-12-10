@@ -30,7 +30,7 @@ public class Act1 {
         new StoryStep(SLIME, "", null, List.of(
             new Line("Omnis", "Ganyan na ba ang mga kabataan ngayon? So disrespectful. Speaking of monsters, there's one behind you."))),
 
-        new StoryStep(SLIME, "AIR SLIME", Encounters.E1, List.of(
+        new StoryStep(SLIME, "AirSlime", Encounters.E1, List.of(
             new Line("Player", "Ano?! *screams* AHHH, ANO 'YAN?!"),
             new Line("Omnis", "Air slime. It's weak against sharp objects, but its Fortify makes it tough. Check your inventory, there should be a dagger there."),
             new Line("Player", "Found it! But what am I supposed to do? Ang tigas n'ya, parang hindi tatalab 'tong dagger."),
@@ -53,7 +53,7 @@ public class Act1 {
     ));
 
     public static final StoryScene WOLF_ROOM = new StoryScene("Act 1: Wolf Room", "WOLF ROOM BACKGROUND", "dungeon", "EXIT", true, false, WOLF_ROOM_START, List.of(
-        new StoryStep(WOLF, "GALE WOLF", Encounters.E2, List.of(
+        new StoryStep(WOLF, "GaleWolf", Encounters.E2, List.of(
             new Line("Player", "Nakikita ko na 'yung exit! *WOAH!* Why is there a wolf guarding the entrance?!"),
             new Line("Gale Wolf", "*ROARS*"),
             new Line("Omnis", "That's a Gale Wolf, Wind element. With its thick fur and hide, your normal dagger is completely useless against it."),
@@ -69,6 +69,8 @@ public class Act1 {
 
         new StoryStep(WOLF, "CHEST", null, List.of( // after the quiz
             new Line("Player", "A water bow and some codeblocks..."),
-            new Line("Omnis", "If you're done let's get out of here.")))
+            new Line("Omnis", "If you're done let's get out of here."))),
+
+        new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
 }

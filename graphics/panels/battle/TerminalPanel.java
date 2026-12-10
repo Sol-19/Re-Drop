@@ -17,7 +17,8 @@ import javafx.scene.text.TextFlow;
 
 /*
 Summary:
-Shows the monster as a Java class: its variant after "extends" and its abilities after "implements".
+Shows the monster as a Java class: its variant after "extends", its abilities after "implements",
+and its element, HP and attack as fields.
 The underlined parts are the ones the player can edit. Dropping a Code Block on one
 turns it into a text box for the new name. The abilities can also be dragged to the trash.
  */
@@ -46,7 +47,7 @@ public class TerminalPanel extends TextFlow {
         onAbilityTyped = action;
     }
 
-    // Call this again whenever the monster's variant or abilities change
+    // Call this again whenever the monster's variant, abilities or HP change
     public void showMonster(Monster monster) {
         String variant = monster.getVariant().getName();
 
@@ -55,7 +56,17 @@ public class TerminalPanel extends TextFlow {
         acceptCodeBlock(addEditable(variant), name -> onVariantTyped.accept(name));
         addCode("\n        implements");
         addAbilities(monster);
-        addCode(" {\n\n    // inherited from " + variant + ":\n    // element = " + monster.getElement() + "\n}");
+        addCode(" {\n\n");
+        addFields(monster);
+        addCode("}");
+    }
+
+    // Only for show: the fields have no underline, so the player can't edit them
+    private void addFields(Monster monster) {
+        addCode("    Element element = " + monster.getElement() + ";\n"
+                + "    int maxHp = " + monster.getMaxHealthPoints() + ";\n"
+                + "    int hp = " + monster.getHealthPoints() + ";\n"
+                + "    int attack = " + monster.getAttackPoints() + ";\n");
     }
 
     // Dropping a Code Block on the code lets the player type a new name for it

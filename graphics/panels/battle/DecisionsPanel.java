@@ -6,8 +6,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -19,7 +17,7 @@ import javafx.scene.text.Text;
 
 /*
 Summary:
-The player's choices in battle: attack with a weapon, or use a Code Block to edit the monster.
+The player's choices in battle: attack, or use a Code Block to edit the monster.
  */
 public class DecisionsPanel extends VBox {
     private static final int ATTACK_FONT_SIZE = 28;
@@ -27,7 +25,6 @@ public class DecisionsPanel extends VBox {
     private final Button attackButton = new Button("ATTACK");
     private final Label codeBlocksLabel = new Label();
     private final FlowPane codeBlocks = new FlowPane(5, 5);
-    private final FlowPane weapons = new FlowPane(5, 5);
     private final Label trash = new Label("Trash: drop an ability here");
 
     public DecisionsPanel() {
@@ -44,8 +41,7 @@ public class DecisionsPanel extends VBox {
         trash.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         VBox.setVgrow(trash, Priority.ALWAYS); // fills the rest of the panel, so it's easy to drop on
 
-        getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks,
-                new Label("Attack with"), weapons, trash);
+        getChildren().addAll(attackButton, codeBlocksLabel, codeBlocks, trash);
     }
 
     public void setOnAttack(Runnable action) {
@@ -81,20 +77,5 @@ public class DecisionsPanel extends VBox {
         ClipboardContent content = new ClipboardContent();
         content.putString(block.getText()); // JavaFX cancels the drag if it carries nothing
         drag.setContent(content);
-    }
-
-    // Shows one button per weapon. The first weapon starts selected
-    public void showWeapons(String... names) {
-        ToggleGroup group = new ToggleGroup(); // only one weapon can be selected at a time
-        weapons.getChildren().clear();
-        for (String name : names) {
-            RadioButton weapon = new RadioButton(name);
-            weapon.getStyleClass().setAll("toggle-button"); // looks like a button, not a radio circle
-            weapon.setToggleGroup(group);
-            weapons.getChildren().add(weapon);
-        }
-        if (names.length > 0) {
-            group.selectToggle(group.getToggles().get(0));
-        }
     }
 }
