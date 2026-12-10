@@ -20,6 +20,7 @@ The player's picture and her animations. She starts standing and facing right.
 The panel showing her decides where she is and how big.
  */
 public class PlayerSprite extends ImageView {
+    private static final double FEET = 60.0 / 64;       // the sprite is 64 pixels tall and the feet end at pixel 60
     private static final double STRIDE = 0.04;          // how far she runs before the next running sprite
     private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
     private static final double ATTACK_STEP = 0.2;      // seconds before the next attack sprite
@@ -35,6 +36,11 @@ public class PlayerSprite extends ImageView {
         setPreserveRatio(true);
         stand();
         faceRight();
+    }
+
+    // How far down the sprite her feet are, so she can stand on the ground
+    public double getFeetY() {
+        return getFitHeight() * FEET;
     }
 
     public void stand() {

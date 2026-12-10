@@ -56,6 +56,10 @@ public class BattleScreen extends StackPane {
         battlePanel.playMonsterAttack(player, element, onHit, () -> unlock(onFinished));
     }
 
+    public void showBackground(String name) {
+        battlePanel.showBackground(name);
+    }
+
     public void useChimeraSprite(boolean chimera) {
         battlePanel.useChimeraSprite(chimera);
     }

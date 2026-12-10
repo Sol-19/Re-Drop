@@ -10,6 +10,7 @@ The lines are from the team's script.
 public class Act0 {
     private static final double START = 0.1;
     private static final double BOOK = 0.25;
+    private static final double CAS_PLAYER_SIZE = 0.4; // bigger than usual, to match the doors in the hallway
 
     public static final StoryScene CAS = new StoryScene("Act 0: CAS", "cas", "menu", false, false, false, START, List.of(
         new StoryStep(START, "", null, List.of(
@@ -20,7 +21,7 @@ public class Act0 {
 
         new StoryStep(0.85, "", null, List.of(
             new Line("Player", "Woah woah!!!!")))
-    ));
+    )).withPlayerSize(CAS_PLAYER_SIZE);
 
     public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "dungeon", "dungeon", false, true, START, List.of(
         new StoryStep(START, "", null, List.of(

@@ -2,6 +2,7 @@ package graphics.panels.exploration;
 
 import entities.MonsterFactory;
 import entities.Player;
+import graphics.assets.Background;
 import graphics.assets.ChimeraSprite;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
@@ -13,12 +14,10 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import story.Scenery;
 import story.StoryScene;
 
 /*
@@ -26,19 +25,16 @@ Summary:
 The side-view level. Anything without a sprite yet is a box with its name.
  */
 public class ExplorationPanel extends StackPane {
-    private static final double GROUND_HEIGHT = 0.18; // part of the screen's height
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
 
-    private static final double PLAYER_SIZE = 0.2;    // the sprite's height, as part of the screen's height
-    private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
-    private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
+    private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
 
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private final Pane world = new Pane();
-    private final ImageView background = new ImageView();
+    private final Background background = new Background();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
@@ -104,7 +100,7 @@ public class ExplorationPanel extends StackPane {
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
-        background.setImage(Sprites.loadUnscaled("backgrounds/" + scene.background()));
+        background.show(scene.background());
         drawWorld();
     }
 
@@ -177,8 +173,9 @@ public class ExplorationPanel extends StackPane {
 
     private void drawWorld() {
         world.getChildren().clear();
-        addBackground();
-        scene.scenery().forEach(this::addScenery);
+        background.fill(getWidth(), getHeight());
+        world.getChildren().add(background);
+        scene.scenery().forEach(scenery -> addPicture(scenery.sprite(), scenery.x()));
         if (MONSTERS.contains(aheadSprite)) {
             addMonster();
         } else {
@@ -188,62 +185,54 @@ public class ExplorationPanel extends StackPane {
         // Added last so they're in front of everything
         omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
         omnis.setVisible(scene.hasOmnis());
-        player.setFitHeight(PLAYER_SIZE * getHeight());
+        player.setFitHeight(playerHeight());
         world.getChildren().add(player);
         placePlayer();
     }
 
-    // Fills the screen without stretching, and cuts off the same amount on the left and right.
-    // Every picture's ground is at GROUND_HEIGHT too, so it's lined up with the player's feet
-    private void addBackground() {
-        Image picture = background.getImage();
-        double scale = Math.max(getWidth() / picture.getWidth(), getHeight() / picture.getHeight());
-        double width = picture.getWidth() * scale;
-        double height = picture.getHeight() * scale;
-        background.setFitWidth(width);
-        background.setFitHeight(height);
-        background.relocate((getWidth() - width) / 2, (1 - GROUND_HEIGHT) * (getHeight() - height));
-        world.getChildren().add(background);
-    }
-
-    // As tall as the player's sprite, so their pixels are the same size
     private void addMonster() {
-        monster.setFitHeight(PLAYER_SIZE * getHeight());
+        monster.fitTo(playerHeight());
         double center = (aheadX + MONSTER_WIDTH / 2) * getWidth();
         double width = monster.getLayoutBounds().getWidth();
-        monster.relocate(center - width / 2, (1 - GROUND_HEIGHT) * getHeight() - monster.getFeetY());
+        monster.relocate(center - width / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - monster.getFeetY());
         world.getChildren().add(monster);
     }
 
     private void addAheadBox() {
         switch (aheadSprite) {
             case "" -> { } // nothing ahead
-            case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
+            case "CHEST" -> addPicture("chest/closed", aheadX);
+            case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
+    }
+
+    private double playerHeight() {
+        return scene.playerSize() * getHeight();
     }
 
     // Moves the player, and Omnis with them, without redrawing the rest of the world
     private void placePlayer() {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
-        player.relocate(center - size / 2, (1 - GROUND_HEIGHT) * getHeight() - size * FEET);
+        player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
         omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
     }
 
-    private void addScenery(Scenery scenery) {
-        ImageView picture = new ImageView(Sprites.loadUnscaled(scenery.sprite()));
+    // A picture standing on the ground, with its pixels as big as the player's
+    private void addPicture(String sprite, double x) {
+        ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
-        picture.setFitHeight(picture.getImage().getHeight() * PIXEL * getHeight());
-        picture.relocate(scenery.x() * getWidth(), (1 - GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
+        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
+        picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
     }
 
     // A box standing on the ground
     private void addSprite(String name, double x, double width, double height) {
-        addBox(name, x, 1 - GROUND_HEIGHT - height, width, height);
+        addBox(name, x, 1 - Background.GROUND_HEIGHT - height, width, height);
     }
 
     // Positions and sizes are parts of the screen, so 0.5 is half of it
