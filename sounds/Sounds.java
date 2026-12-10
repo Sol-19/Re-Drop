@@ -10,7 +10,7 @@ import javafx.util.Duration;
 
 /*
 Summary:
-Plays the sounds in this folder. Effects: Sounds.play("attack/Dagger"), a .wav or, if there's none, an .mp3.
+Plays the sounds in this folder. Effects: Sounds.play("attack/Dagger").
 Music: Sounds.playMusic("battle") loops it until another track or stopMusic().
  */
 public class Sounds {
@@ -23,16 +23,11 @@ public class Sounds {
     }
 
     public static void play(String name) {
-        effects.computeIfAbsent(name, Sounds::loadEffect).play();
+        effects.computeIfAbsent(name, n -> new AudioClip(url("sfx/" + n + ".wav"))).play();
     }
 
     public static void play(String name, double rate) {
-        effects.computeIfAbsent(name, Sounds::loadEffect).play(1.0, 0.0, rate, 0.0, 0);
-    }
-
-    private static AudioClip loadEffect(String name) {
-        String wav = "sfx/" + name + ".wav";
-        return new AudioClip(url(new File("sounds/" + wav).exists() ? wav : "sfx/" + name + ".mp3"));
+        effects.computeIfAbsent(name, n -> new AudioClip(url("sfx/" + n + ".wav"))).play(1.0, 0.0, rate, 0.0, 0);
     }
 
     public static void playMusic(String name) {
