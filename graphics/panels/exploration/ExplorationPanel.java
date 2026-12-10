@@ -116,11 +116,22 @@ public class ExplorationPanel extends StackPane {
         });
     }
 
-    // Shows a monster, person or chest at x. "" shows nothing
+    // Shows a monster, person or chest at x, and the player turns to it. "" shows nothing
     public void showAhead(String sprite, double x) {
         aheadSprite = sprite;
         aheadX = x;
+        if (!sprite.isEmpty()) {
+            facePoint(x);
+        }
         drawWorld();
+    }
+
+    private void facePoint(double x) {
+        if (x < playerX) {
+            player.faceLeft();
+        } else {
+            player.faceRight();
+        }
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
