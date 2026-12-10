@@ -38,6 +38,7 @@ public class DialoguePanel extends BorderPane {
     private static final Rectangle2D BOOK = new Rectangle2D(
             7 * Sprites.SCALE, 19 * Sprites.SCALE, 53 * Sprites.SCALE, 69 * Sprites.SCALE);
     private static final int BOOK_PIXELS_TALL = 88;
+    private static final double BOOK_SIZE = 0.95; // how much of the portrait's height the book fills
 
     private final Label portrait = new Label();
     private final ImageView face = new ImageView(Sprites.load("player/idle"));
@@ -60,7 +61,7 @@ public class DialoguePanel extends BorderPane {
         face.setScaleX(-1); // looks toward the words
         book.setViewport(BOOK);
         book.setPreserveRatio(true);
-        book.setFitHeight(face.getFitWidth() * HEAD.getHeight() / HEAD.getWidth()); // as tall as the player's face
+        book.fitHeightProperty().bind(portrait.heightProperty().multiply(BOOK_SIZE));
         portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);

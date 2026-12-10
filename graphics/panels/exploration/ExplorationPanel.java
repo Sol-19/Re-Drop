@@ -34,9 +34,10 @@ public class ExplorationPanel extends StackPane {
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
-    private static final double OMNIS_SIZE = 2.0 / 3;  // how big Omnis's pixels are next to the player's
-    private static final double OMNIS_GAP = 0.045;     // from the player's center to Omnis's, as part of the screen's width
-    private static final double OMNIS_LIFT = 0.12;     // from the ground to Omnis's bottom, as part of the player's height
+    private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size
+    private static final double BOOK_DOWN_SIZE = 2.0 / 3; // the same for the book lying in the dungeon
+    private static final double OMNIS_RIGHT = 14;         // from the player's center to Omnis's, in her sprite's pixels
+    private static final double OMNIS_BOTTOM = 8;         // the row of her sprite where Omnis's bottom is, near the top of her head
 
     private final Pane world = new Pane();
     private final Background background = new Background();
@@ -211,7 +212,7 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, OMNIS_SIZE);
+            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, BOOK_DOWN_SIZE);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
     }
@@ -226,8 +227,9 @@ public class ExplorationPanel extends StackPane {
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
         double omnisWidth = omnis.getLayoutBounds().getWidth();
-        double omnisBottom = (1 - Background.GROUND_HEIGHT) * getHeight() - OMNIS_LIFT * playerHeight();
-        omnis.relocate(center + OMNIS_GAP * getWidth() - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
+        double pixel = size / SPRITE_PIXELS;
+        double omnisBottom = player.getLayoutY() + OMNIS_BOTTOM * pixel;
+        omnis.relocate(center + OMNIS_RIGHT * pixel - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
