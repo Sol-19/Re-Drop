@@ -34,13 +34,17 @@ public class ExplorationPanel extends StackPane {
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
+    private static final double OMNIS_SIZE = 2.0 / 3;  // how big Omnis's pixels are next to the player's
+    private static final double OMNIS_GAP = 0.045;     // from the player's center to Omnis's, as part of the screen's width
+    private static final double OMNIS_LIFT = 0.12;     // from the ground to Omnis's bottom, as part of the player's height
+
     private final Pane world = new Pane();
     private final Background background = new Background();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
     private MonsterSprite monster = singleMonster;
-    private Label omnis;
+    private final ImageView omnis = new ImageView(Sprites.loadUnscaled("omnis/world"));
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
@@ -51,6 +55,8 @@ public class ExplorationPanel extends StackPane {
     private double aheadX;
 
     public ExplorationPanel() {
+        omnis.setSmooth(false);
+        omnis.setPreserveRatio(true);
         getChildren().add(world);
         world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
         playerInfo.setOnInventory(this::toggleInventory);
@@ -184,8 +190,9 @@ public class ExplorationPanel extends StackPane {
         }
 
         // Added last so they're in front of everything
-        omnis = addBox("OMNIS", 0, 0, 0.035, 0.05);
+        omnis.setFitHeight(omnis.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * OMNIS_SIZE);
         omnis.setVisible(scene.hasOmnis());
+        world.getChildren().add(omnis);
         player.setFitHeight(playerHeight());
         world.getChildren().add(player);
         placePlayer();
@@ -204,7 +211,7 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
+            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
     }
@@ -218,7 +225,9 @@ public class ExplorationPanel extends StackPane {
         double size = player.getFitHeight();
         double center = (playerX + PLAYER_WIDTH / 2) * getWidth();
         player.relocate(center - size / 2, (1 - Background.GROUND_HEIGHT) * getHeight() - player.getFeetY());
-        omnis.relocate((playerX + 0.055) * getWidth(), 0.62 * getHeight());
+        double omnisWidth = omnis.getLayoutBounds().getWidth();
+        double omnisBottom = (1 - Background.GROUND_HEIGHT) * getHeight() - OMNIS_LIFT * playerHeight();
+        omnis.relocate(center + OMNIS_GAP * getWidth() - omnisWidth / 2, omnisBottom - omnis.getFitHeight());
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
