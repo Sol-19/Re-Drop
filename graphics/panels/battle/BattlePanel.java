@@ -137,7 +137,7 @@ public class BattlePanel extends StackPane {
     }
 
     public void setMonsterNameClickable(boolean clickable) {
-        monsterName.setCursor(clickable ? Cursor.HAND : Cursor.DEFAULT);
+        monsterName.setCursor(clickable ? Cursor.HAND : null); // null uses the game's own cursor
     }
 
     // An empty text hides it
