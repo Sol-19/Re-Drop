@@ -13,8 +13,8 @@ import javafx.scene.input.KeyEvent;
 
 /*
 Summary:
-The open Omnis book. It has a page for every monster the player has met, in the order of ENTRIES,
-and opens on the one being fought. The arrows or the arrow keys turn the pages.
+The open Omnis book. Its first page explains the abilities. After it, there's a page for every monster
+the player has met, in the order of ENTRIES. It opens on the one being fought. The arrows or the arrow keys turn the pages.
  */
 public class OmnisPagePanel extends OverlayPanel {
     private static final double PAGE_HEIGHT = 0.8;   // part of the screen's height
@@ -22,9 +22,10 @@ public class OmnisPagePanel extends OverlayPanel {
     private static final double ARROW_HEIGHT = 0.12; // part of the page's height
     private static final double ARROW_RATIO = 10.0 / 17; // the arrow's sprite is 10 pixels wide and 17 tall
     private static final double ARROW_GAP = 24;      // from the page's side to the arrow
-    private static final List<String> ENTRIES = List.of("Slime", "Wolf", "Ghoul", "Golem", "Chimera");
+    private static final String ABILITIES = "Abilities"; // always there, even before the first monster
+    private static final List<String> ENTRIES = List.of(ABILITIES, "Slime", "Wolf", "Ghoul", "Golem", "Chimera");
 
-    private final List<String> met = new ArrayList<>();
+    private final List<String> pages = new ArrayList<>(List.of(ABILITIES));
     private final ImageView page = new ImageView();
     private final ImageView previousArrow = createArrow(-1);
     private final ImageView nextArrow = createArrow(1);
@@ -60,15 +61,15 @@ public class OmnisPagePanel extends OverlayPanel {
             return;
         }
         fighting = enemyName;
-        if (!met.contains(enemyName)) {
-            met.add(enemyName);
-            met.sort(Comparator.comparingInt(ENTRIES::indexOf));
+        if (!pages.contains(enemyName)) {
+            pages.add(enemyName);
+            pages.sort(Comparator.comparingInt(ENTRIES::indexOf));
         }
     }
 
     @Override
     public void open() {
-        shown = Math.max(met.indexOf(fighting), 0);
+        shown = Math.max(pages.indexOf(fighting), 0);
         showPage();
         super.open();
     }
@@ -88,18 +89,15 @@ public class OmnisPagePanel extends OverlayPanel {
 
     private void turn(int direction) {
         int next = shown + direction;
-        if (next >= 0 && next < met.size()) {
+        if (next >= 0 && next < pages.size()) {
             shown = next;
             showPage();
         }
     }
 
     private void showPage() {
-        if (met.isEmpty()) {
-            return;
-        }
-        page.setImage(Sprites.loadUnscaled("omnis/entries/" + met.get(shown).toLowerCase()));
+        page.setImage(Sprites.loadUnscaled("omnis/entries/" + pages.get(shown).toLowerCase()));
         previousArrow.setVisible(shown > 0);
-        nextArrow.setVisible(shown < met.size() - 1);
+        nextArrow.setVisible(shown < pages.size() - 1);
     }
 }
