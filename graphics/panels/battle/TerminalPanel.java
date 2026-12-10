@@ -13,13 +13,11 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderImage;
 import javafx.scene.layout.BorderRepeat;
-import javafx.scene.layout.BorderStroke;
-import javafx.scene.layout.BorderStrokeStyle;
 import javafx.scene.layout.BorderWidths;
-import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -45,7 +43,7 @@ public class TerminalPanel extends StackPane {
     private static final Color WINDOW_COLOR = Color.web("#C0C0C0"); // the same gray as in terminal.png (the trash can's gray)
     private static final Insets CODE_PADDING = new Insets(62, 16, 10, 16); // starts below the title bar
 
-    private static final BorderWidths SIDES = new BorderWidths(0, 8, 0, 8); // only on the left and right
+    private static final Insets SIDES = new Insets(0, 8, 0, 8); // the black lines on the left and right
 
     private final TextFlow codeArea = new TextFlow();
 
@@ -61,8 +59,10 @@ public class TerminalPanel extends StackPane {
         codeArea.setMinHeight(0);
         getChildren().addAll(window, codeArea);
 
-        // Separates it from the panels next to it
-        setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, SIDES)));
+        // Black on both sides separates it from the panels next to it. It also goes behind the window,
+        // so it fills the gaps around the rounded corners
+        setBackground(Background.fill(Color.BLACK));
+        setPadding(SIDES);
 
         // The row decides its size, so long code never squeezes the other panels
         setMinHeight(0);
