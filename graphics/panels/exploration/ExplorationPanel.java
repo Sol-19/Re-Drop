@@ -5,6 +5,7 @@ import entities.Player;
 import graphics.assets.Background;
 import graphics.assets.ChimeraSprite;
 import graphics.assets.MonsterSprite;
+import graphics.assets.PersonSprite;
 import graphics.assets.PlayerSprite;
 import graphics.assets.Projectile;
 import graphics.assets.Sprites;
@@ -33,7 +34,6 @@ public class ExplorationPanel extends StackPane {
     private static final double ELOWEN_GAP = 0.065;   // how far behind the player Elowen stands, as part of the screen's width
 
     private static final double SPRITE_PIXELS = 64;   // how many pixels tall the player's sprite is
-    private static final double PLAYER_BODY_PIXELS = 56; // without the empty space around her. Elowen is as tall
 
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
@@ -53,7 +53,9 @@ public class ExplorationPanel extends StackPane {
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
     private MonsterSprite monster = singleMonster;
-    private ImageView elowen;
+    private final PersonSprite elowen = new PersonSprite("elowen"); // traveling behind the player
+    private final PersonSprite elowenAhead = new PersonSprite("elowen"); // when the player first meets her
+    private final PersonSprite knight = new PersonSprite("knight");
     private boolean talking = false;
     private final ImageView omnis = new ImageView(Sprites.loadUnscaled("omnis/world"));
     private double omnisX;  // where Omnis is heading, next to the player
@@ -86,6 +88,7 @@ public class ExplorationPanel extends StackPane {
     public ExplorationPanel() {
         omnis.setSmooth(false);
         omnis.setPreserveRatio(true);
+        elowen.setScaleX(-1); // looks the same way as the player
         getChildren().add(world);
         world.setOnMouseClicked(e -> inventory.setVisible(false)); // clicking outside the inventory closes it
         playerInfo.setOnInventory(this::toggleInventory);
@@ -226,8 +229,7 @@ public class ExplorationPanel extends StackPane {
             addAheadBox();
         }
 
-        elowen = addPicture("people/elowen", 0, PLAYER_BODY_PIXELS);
-        elowen.setScaleX(-1); // looks the same way as the player
+        addPicture(elowen, 0, elowen.getImage().getHeight()); // placePlayer() moves her behind the player
         setTalking(talking);
 
         // Added last so they're in front of everything
@@ -254,7 +256,8 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ELOWEN" -> addPicture("people/elowen", aheadX, PLAYER_BODY_PIXELS);
+            case "ELOWEN" -> addPicture(elowenAhead, aheadX, elowenAhead.getImage().getHeight());
+            case "KNIGHT" -> addPicture(knight, aheadX, knight.getImage().getHeight());
             case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, BOOK_DOWN_PIXELS);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
@@ -278,19 +281,22 @@ public class ExplorationPanel extends StackPane {
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
-    private ImageView addPicture(String sprite, double x) {
-        return addPicture(sprite, x, Sprites.loadUnscaled(sprite).getHeight());
+    private void addPicture(String sprite, double x) {
+        addPicture(sprite, x, Sprites.loadUnscaled(sprite).getHeight());
     }
 
     // A picture standing on the ground, drawn as tall as this many of the player's pixels
-    private ImageView addPicture(String sprite, double x, double pixels) {
+    private void addPicture(String sprite, double x, double pixels) {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
+        addPicture(picture, x, pixels);
+    }
+
+    private void addPicture(ImageView picture, double x, double pixels) {
         picture.setFitHeight(pixels * playerHeight() / SPRITE_PIXELS);
         picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
-        return picture;
     }
 
     // A box standing on the ground

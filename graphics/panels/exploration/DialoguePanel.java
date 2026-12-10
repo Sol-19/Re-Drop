@@ -44,15 +44,23 @@ public class DialoguePanel extends BorderPane {
     private static final double BOOK_SIZE = 0.95; // how much of the portrait's height the book fills
 
     private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(
-            7 * Sprites.SCALE, 0, 24 * Sprites.SCALE, 18 * Sprites.SCALE);
+            3 * Sprites.SCALE, 0, 26 * Sprites.SCALE, 20 * Sprites.SCALE);
+    private static final Rectangle2D KNIGHT_HEAD = new Rectangle2D(
+            0, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
+    private static final Rectangle2D NARRATOR_HEAD = new Rectangle2D(
+            6 * Sprites.SCALE, 0, 50 * Sprites.SCALE, 38 * Sprites.SCALE);
 
     // How many pixels tall their sprites are
-    private static final int ELOWEN_HEIGHT = 56;
+    private static final int ELOWEN_HEIGHT = 54;
+    private static final int KNIGHT_HEIGHT = 56;
+    private static final int NARRATOR_HEIGHT = 69;
     private static final int CHEST_HEIGHT = 20;
 
     private final Label portrait = new Label();
     private final ImageView playerFace = createFace(Sprites.load("player/idle"), HEAD);
-    private final ImageView elowenFace = createFace(Sprites.load("people/elowen", ELOWEN_HEIGHT), ELOWEN_HEAD);
+    private final ImageView elowenFace = createFace(Sprites.load("people/elowen/idle1", ELOWEN_HEIGHT), ELOWEN_HEAD);
+    private final ImageView knightFace = createFace(Sprites.load("people/knight/idle1", KNIGHT_HEIGHT), KNIGHT_HEAD);
+    private final ImageView narratorFace = createFace(Sprites.load("people/narrator", NARRATOR_HEIGHT), NARRATOR_HEAD);
     private final ImageView chestPicture = createFace(Sprites.load("chest/closed", CHEST_HEIGHT), null); // all of it
     private final ImageView book = new ImageView(Sprites.load("omnis/closed", BOOK_PIXELS_TALL));
     private final Label speaker = new Label();
@@ -118,8 +126,10 @@ public class DialoguePanel extends BorderPane {
         ImageView picture = switch (line.speaker()) {
             case "Player" -> playerFace;
             case "Elowen", "Female Guide" -> elowenFace;
+            case "Knights" -> knightFace;
             case "Chest" -> chestPicture;
             case "Omnis", "Encyclopedia" -> book;
+            case "" -> narratorFace; // tells what happens
             default -> null; // no art yet
         };
         portrait.setGraphic(picture);
