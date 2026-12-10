@@ -12,7 +12,11 @@ import graphics.assets.Projectile;
 import graphics.assets.Sprites;
 import graphics.assets.Wood;
 import items.weapons.Weapon;
+import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.PauseTransition;
+import javafx.animation.RotateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -20,8 +24,10 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -35,6 +41,7 @@ import variants.Variant;
 Summary:
 The arena. Shows the player and their HP on the left, and the monster with its name, element and HP on the right.
 Messages pop up at the top and fade away.
+In the Chimera fight, a spinning arrows icon after the name shows that the targeted part can be changed.
  */
 public class BattlePanel extends StackPane {
     private static final double SPRITE_SIZE = 0.55; // the player's sprite's height, as part of the arena's height
@@ -43,10 +50,19 @@ public class BattlePanel extends StackPane {
     private static final Insets INFO_PADDING = new Insets(6, 12, 10, 12);
     private static final Duration MESSAGE_TIME = Duration.seconds(2.5); // before it fades
     private static final int HEALTH_BAR_SCALE = 3;
+    private static final int SWITCH_SCALE = 2; // the switch icon's pixels, as big as the element symbol's
+    private static final double NAME_GAP = 6; // between the name and the switch icon
+    private static final Duration SWITCH_SPIN_TIME = Duration.seconds(4); // one full turn
+    private static final Duration SWITCH_CLICK_TIME = Duration.seconds(0.4); // how long it spins fast after a click
+    private static final double SWITCH_CLICK_RATE = 6; // how many times faster it spins then
+    private static final String SWITCH_TIP = "Click to change the targeted part";
 
     private final HealthBar playerHealth = new HealthBar(HEALTH_BAR_SCALE);
     private final Label monsterName = new Label();
     private final ImageView elementSymbol = new ImageView();
+    private final ImageView targetSwitch = new ImageView(Sprites.loadUnscaled("ui/switch-target"));
+    private final RotateTransition switchSpin = new RotateTransition(SWITCH_SPIN_TIME, targetSwitch);
+    private final PauseTransition switchSlowDown = new PauseTransition(SWITCH_CLICK_TIME);
     private final HealthBar monsterHealth = new HealthBar(HEALTH_BAR_SCALE);
     private final PlayerSprite playerSprite = new PlayerSprite();
     private final Projectile projectile = new Projectile();
@@ -73,13 +89,16 @@ public class BattlePanel extends StackPane {
 
         monsterName.setGraphic(elementSymbol);
         monsterName.setContentDisplay(ContentDisplay.RIGHT); // the symbol goes after the name
+        setUpTargetSwitch();
+        HBox nameRow = new HBox(NAME_GAP, monsterName, targetSwitch);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox top = new VBox(8, skipButton, message);
         top.setAlignment(Pos.TOP_CENTER);
         BorderPane info = new BorderPane(top);
         info.setPadding(new Insets(10));
         info.setLeft(infoBox(new Label("Player"), playerHealth));
-        info.setRight(infoBox(monsterName, monsterHealth));
+        info.setRight(infoBox(nameRow, monsterHealth));
 
         // Hides the parts of the background that are outside the arena
         Rectangle clip = new Rectangle();
@@ -93,6 +112,33 @@ public class BattlePanel extends StackPane {
         // Redraw when the window changes size
         arena.widthProperty().addListener(e -> drawArena());
         arena.heightProperty().addListener(e -> drawArena());
+    }
+
+    // The arrows after the Chimera's name: they spin slowly so they're noticed, and fast for a moment when clicked
+    private void setUpTargetSwitch() {
+        targetSwitch.setFitHeight(targetSwitch.getImage().getHeight() * SWITCH_SCALE);
+        targetSwitch.setPreserveRatio(true);
+        targetSwitch.setSmooth(false); // keeps the pixel art sharp
+        targetSwitch.setCursor(Cursor.HAND);
+        Tooltip tip = new Tooltip(SWITCH_TIP);
+        tip.setShowDelay(Duration.millis(200));
+        Tooltip.install(targetSwitch, tip);
+
+        switchSpin.setByAngle(360);
+        switchSpin.setInterpolator(Interpolator.LINEAR); // the same speed all the way round
+        switchSpin.setCycleCount(Animation.INDEFINITE);
+        switchSlowDown.setOnFinished(e -> switchSpin.setRate(1));
+        showTargetSwitch(false);
+    }
+
+    private void showTargetSwitch(boolean shown) {
+        targetSwitch.setVisible(shown);
+        targetSwitch.setManaged(shown); // takes no space when hidden
+        if (shown) {
+            switchSpin.play();
+        } else {
+            switchSpin.stop();
+        }
     }
 
     // The Chimera is drawn as one beast; every other fight shows its monster
@@ -144,10 +190,16 @@ public class BattlePanel extends StackPane {
 
     public void setOnMonsterNameClicked(Runnable action) {
         monsterName.setOnMouseClicked(e -> action.run());
+        targetSwitch.setOnMouseClicked(e -> {
+            action.run();
+            switchSpin.setRate(SWITCH_CLICK_RATE);
+            switchSlowDown.playFromStart();
+        });
     }
 
     public void setMonsterNameClickable(boolean clickable) {
         monsterName.setCursor(clickable ? Cursor.HAND : null); // null uses the game's own cursor
+        showTargetSwitch(clickable);
     }
 
     // An empty text hides it
