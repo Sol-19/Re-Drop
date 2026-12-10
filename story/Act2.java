@@ -6,8 +6,9 @@ import java.util.List;
 /*
 Summary:
 Act 2 (the forest), in order: meeting Elowen, the ghoul, then the golem.
-The lines are from the team's script. Lines the MC and Elowen say during a fight
-aren't here, since they belong to the battle screen.
+The lines are from the team's script. Each fight is two steps: the talk, then the fight once
+the player walks up to the monster, so she can change her weapon in between.
+Each chest's quiz opens after the last line of its step, and the step after it reacts to what was inside.
  */
 public class Act2 {
     private static final double START = 0.1;
@@ -15,7 +16,6 @@ public class Act2 {
     private static final double TALK = 0.45; // talks before a fight end here, so the player can still change weapons
     private static final double GHOUL = 0.6;
     private static final double GOLEM = 0.6;
-    private static final double EARL = 0.8;
     private static final double EXIT = 0.9;
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
@@ -63,26 +63,26 @@ public class Act2 {
     ));
 
     public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "forest", "VALTORIA ROAD", true, false, START, List.of(
-        new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
-            new Line("Kid", "*loud scream*"),
+        new StoryStep(TALK, "GOLEM", null, List.of(
+            new Line("", "*Loud thuds*"),
+            new Line("Player", "Ano 'yon? May nangyayari ata do'n!"),
             new Line("Elowen", "Over there!"),
-            new Line("MC", "What the hell is that!"),
-            new Line("Omnis", "That's a Golem, no weaknesses found. But it can be turned into an Earth Golem which is weak against wind elements."),
-            new Line("MC", "Perfect time to use the wind gauntlet I got! Let me use the codeblocks!"))),
+            new Line("Player", "Ano 'yan?!"),
+            new Line("Omnis", "That's a Storm Golem, Wind element. Wala sa mga weapon mo ang malakas laban sa Wind. You have to turn it into another variant."),
+            new Line("Player", "Perfect, may mga codeblocks pa ako! I'll use it to edit!"),
+            new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP),
+
+        new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
+            new Line("Player", "Here I go!"))),
 
         new StoryStep(GOLEM, "CHEST", null, Chests.GOLEM, List.of(
-            new Line("Elowen", "You did it! You killed the golem!"),
-            new Line("MC", "Hahh... Right... Let me open the chest... I better get something good considering I almost died."),
-            new Line("MC", "AHH! NO WEAPONS?! MALAS!"),
-            new Line("Elowen", "It's okay, at least you got some codeblocks, let's go to Valtoria now."))),
+            new Line("Elowen", "You did it! Natalo mo ang golem!"),
+            new Line("Player", "Hahh... Right... Let me open the chest... Sana maganda 'to, ang hirap ng laban na 'yon."))),
 
-        new StoryStep(EARL, "EARL", null, List.of(
-            new Line("Kid", "Earl! I was worried about you!"),
-            new Line("Earl", "Thank you for helping me and my sister, this is Misha. I did not mean to eavesdrop but I heard you guys are going to Valtoria, we can guide you there."),
-            new Line("Elowen", "Really?"),
-            new Line("Earl", "Yes, me and my sister are both from Valtoria, consider it as a repayment for saving me."),
-            new Line("Elowen", "Thank you, let's go!"),
-            new Line("MC", "Yeah..."))),
+        new StoryStep(GOLEM, "CHEST", null, List.of( // after the quiz
+            new Line("Player", "AHH! NO WEAPONS?! MALAS!"),
+            new Line("Elowen", "Okay lang 'yan, at least may codeblocks. Tara na sa Valtoria."),
+            new Line("Player", "Yeah..."))),
 
         new StoryStep(EXIT, "", null, List.of())
     ));
