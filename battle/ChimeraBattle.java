@@ -1,7 +1,7 @@
 package battle;
 
 import battle.combat.DamageCalculator;
-import battle.encounters.Encounter;
+import battle.encounters.ChimeraEncounter;
 import entities.Chimera;
 import entities.ChimeraPart;
 import entities.GlitchDecorator;
@@ -36,21 +36,18 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
      */
     public static final double HIT_SCALE = 0.5;
 
+    private final ChimeraEncounter encounter;
     private Chimera chimera;          // these are made again for each attempt
     private ChimeraPart selected;
     private ChimeraPart glitchedPart; // null unless a wrong edit corrupted a part (BR-25)
 
-    public ChimeraBattle(Player player, Encounter encounter) {
-        super(player, requireChimera(encounter));
-        startAttempt();
-    }
-
-    // Checked before Fight's constructor runs, so a wrong encounter changes nothing
-    private static Encounter requireChimera(Encounter encounter) {
-        if (encounter != null && !encounter.isChimera()) {
-            throw new IllegalArgumentException("A Chimera battle needs a Chimera encounter");
+    public ChimeraBattle(Player player, ChimeraEncounter encounter) {
+        super(player);
+        if (encounter == null) {
+            throw new IllegalArgumentException("A Chimera battle needs an encounter");
         }
-        return encounter;
+        this.encounter = encounter;
+        startAttempt();
     }
 
     public Chimera getChimera() {
@@ -82,9 +79,20 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         getEvents().monsterChanged(getMonster());
     }
 
-    public void selectNextPart() {
+    @Override
+    public boolean canSelectTarget() {
+        return true;
+    }
+
+    @Override
+    public void selectNextTarget() {
         List<ChimeraPart> alive = chimera.aliveParts();
         selectPart(alive.get((alive.indexOf(selected) + 1) % alive.size()));
+    }
+
+    @Override
+    public String getEnemyName() {
+        return "Chimera";
     }
 
     @Override
@@ -115,7 +123,7 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
     // A fresh Chimera for each attempt, with the Head selected
     @Override
     protected void createEnemies() {
-        chimera = getEncounter().createChimera();
+        chimera = encounter.createChimera();
         glitchedPart = null;
         selected = chimera.firstAlive();
     }

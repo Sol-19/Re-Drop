@@ -3,7 +3,6 @@ package battle;
 import battle.combat.DamageCalculator;
 import battle.edits.EditResult;
 import battle.edits.EditRules;
-import battle.encounters.Encounter;
 import battle.events.BattleEvents;
 import battle.events.BattleListener;
 import battle.events.BattleResult;
@@ -53,7 +52,6 @@ public abstract class Fight {
     which DamageCalculator and Monster.startTurn read through the three interfaces.
      */
     private final Player player;
-    private final Encounter encounter;
     private final Weapon weapon;          // locked for the whole fight (BR-12)
     private final int startingCodeBlocks; // given back on a retry (BR-30)
     private final BattleEvents events = new BattleEvents();
@@ -63,12 +61,11 @@ public abstract class Fight {
     private boolean glitched = false;     // a wrong edit made the enemy overpowered (BR-25)
 
     // The subclass calls startAttempt() at the end of its own constructor
-    protected Fight(Player player, Encounter encounter) {
-        if (player == null || encounter == null) {
-            throw new IllegalArgumentException("A battle needs a player and an encounter");
+    protected Fight(Player player) {
+        if (player == null) {
+            throw new IllegalArgumentException("A battle needs a player");
         }
         this.player = player;
-        this.encounter = encounter;
         this.weapon = player.getEquippedWeapon();
         this.startingCodeBlocks = player.getCodeBlocks();
     }
@@ -104,6 +101,15 @@ public abstract class Fight {
 
     // True when the player can't attack and has no Code Blocks left to change that
     public abstract boolean isStuck();
+
+    // True when the player can pick which enemy the attack and the edits go to (the Chimera's parts)
+    public abstract boolean canSelectTarget();
+
+    // Moves the attack and the edits to the next living enemy. Does nothing when there's only one
+    public abstract void selectNextTarget();
+
+    // What the fight's enemy is called, like "Slime" or "Chimera"
+    public abstract String getEnemyName();
 
     // ---- The player's turn: attack ----
 
@@ -188,10 +194,6 @@ public abstract class Fight {
 
     protected Player getPlayer() {
         return player;
-    }
-
-    protected Encounter getEncounter() {
-        return encounter;
     }
 
     protected BattleEvents getEvents() {

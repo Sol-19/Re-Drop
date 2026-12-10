@@ -5,7 +5,7 @@ import abilities.AbilityFactory;
 import abilities.Buff;
 import battle.Battle;
 import battle.edits.EditResult;
-import battle.encounters.Encounter;
+import battle.encounters.MonsterEncounter;
 import battle.encounters.Encounters;
 import battle.events.BattleResult;
 import entities.Monster;
@@ -36,7 +36,7 @@ public class ConsoleGame {
     The JavaFX screens (roadmap C) will do the same job with buttons.
      */
     private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before E1
-    private static final List<Encounter> FIGHTS = Encounters.ACTS_1_AND_2;
+    private static final List<MonsterEncounter> FIGHTS = Encounters.ACTS_1_AND_2;
     private static final Reward[] REWARDS = {       // given after each fight (battle-rules §9)
         new Reward(new EarthHammer(), 3),
         new Reward(new WaterBow(), 2),
@@ -80,8 +80,8 @@ public class ConsoleGame {
     // ---- One fight ----
 
     // Plays one encounter until it's won. Returns false if the player quits.
-    private boolean fight(Encounter encounter) {
-        Battle battle = new Battle(player, encounter);
+    private boolean fight(MonsterEncounter encounter) {
+        Battle battle = encounter.startFight(player);
         battle.addListener(new ConsoleListener());
         System.out.println("\n=== " + encounter.getTitle() + " ===");
         while (true) {

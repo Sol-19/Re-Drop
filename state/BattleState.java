@@ -1,8 +1,6 @@
 package state;
 
 import abilities.Ability;
-import battle.Battle;
-import battle.ChimeraBattle;
 import battle.Fight;
 import battle.edits.EditResult;
 import battle.encounters.Encounter;
@@ -19,7 +17,7 @@ import sounds.Sounds;
 
 /*
 Summary:
-Connects the battle screen to the fight: a Battle, or a ChimeraBattle for the Chimera.
+Connects the battle screen to the fight the encounter starts.
 The screen says what the player did, the fight decides what happens,
 and the screen shows the result.
  */
@@ -40,23 +38,23 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnVariantTyped(this::changeVariant);
         screen.setOnAbilityTyped(this::changeAbility);
         screen.setOnAbilityTrashed(this::removeAbility);
-        screen.setOnMonsterNameClicked(this::selectNextPart);
+        screen.setOnMonsterNameClicked(this::selectNextTarget);
     }
 
     // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
-        battle = encounter.isChimera() ? new ChimeraBattle(player, encounter) : new Battle(player, encounter);
-        monsterSound = encounter.isChimera() ? "Chimera" : battle.getMonster().getSpecies().toString();
-        Sounds.playMusic(encounter.isChimera() ? "boss" : "battle");
+        battle = encounter.startFight(player);
+        monsterSound = battle.getEnemyName();
+        Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
-        screen.setMonsterNameClickable(encounter.isChimera());
+        screen.setMonsterNameClickable(battle.canSelectTarget());
         clearMessages();
     }
 
-    private void selectNextPart() {
-        if (battle instanceof ChimeraBattle chimera && !battle.isOver()) {
-            chimera.selectNextPart();
+    private void selectNextTarget() {
+        if (!battle.isOver()) {
+            battle.selectNextTarget();
         }
     }
 
