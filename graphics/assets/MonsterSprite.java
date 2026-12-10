@@ -40,13 +40,7 @@ public class MonsterSprite extends ImageView {
         String folder = "monsters/" + variant.getSpecies() + "/" + variant.getName();
         hurt = Sprites.load(folder + "/hit");
         attacking = Sprites.load(folder + "/attack");
-        Image idle1 = Sprites.load(folder + "/idle1");
-        Image idle2 = Sprites.load(folder + "/idle2");
-        if (variant.getSpecies() == Species.SLIME) {
-            frames = new Image[] {idle1, idle2, Sprites.load(folder + "/idle3"), idle2}; // squashes down, then back up
-        } else {
-            frames = new Image[] {idle1, idle2};
-        }
+        frames = new Image[] {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
         gap = variant.getSpecies() == Species.SLIME ? SLIME_GAP : 0;
         setScaleX(variant.getSpecies() == Species.WOLF ? -1 : 1); // only the wolves' sprites face right
         nextFrame();
