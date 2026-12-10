@@ -8,6 +8,7 @@ import graphics.assets.MonsterSprite;
 import graphics.assets.PersonSprite;
 import graphics.assets.PlayerSprite;
 import graphics.assets.Projectile;
+import graphics.assets.Puff;
 import graphics.assets.Sprites;
 import graphics.assets.Wood;
 import items.weapons.Weapon;
@@ -62,6 +63,7 @@ public class ExplorationPanel extends StackPane {
     private final PersonSprite elowen = new PersonSprite("elowen"); // traveling behind the player
     private boolean elowenFollows = true; // false once she's thrown: she stays where she is for the rest of the scene
     private double elowenX; // her middle, as part of the screen's width
+    private final Puff elowenPuff = new Puff(); // a sparkle when she shows up for dialogue, smoke when she leaves
     private boolean playerDown = false; // thrown and lying on the ground
     private int effectsPlaying = 0;
     private final PersonSprite elowenAhead = new PersonSprite("elowen"); // when the player first meets her
@@ -160,9 +162,19 @@ public class ExplorationPanel extends StackPane {
         drawWorld();
     }
 
-    // Elowen only shows while there's dialogue, or while she stays behind after being thrown
+    // Elowen only shows while there's dialogue, or while she stays behind after being thrown.
+    // She appears in a sparkle and leaves in a puff of smoke
     public void setTalking(boolean talking) {
         this.talking = talking;
+        boolean wasShown = elowen.isVisible();
+        showElowen();
+        if (elowen.isVisible() != wasShown) {
+            elowenPuff.play(wasShown ? Puff.SMOKE : Puff.SPARKLE, elowen);
+        }
+    }
+
+    // Shows or hides Elowen right away, with no sparkle or smoke (when a scene is drawn)
+    private void showElowen() {
         elowen.setVisible(scene.hasElowen() && (talking || !elowenFollows));
     }
 
@@ -253,7 +265,8 @@ public class ExplorationPanel extends StackPane {
         }
 
         addPicture(elowen, 0, elowen.getImage().getHeight()); // placePlayer() moves her behind the player
-        setTalking(talking);
+        showElowen();
+        world.getChildren().add(elowenPuff); // in front of her
 
         // Added last so they're in front of everything
         omnis.setFitHeight(omnis.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * OMNIS_SIZE);
