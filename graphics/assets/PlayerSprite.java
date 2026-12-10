@@ -1,6 +1,10 @@
 package graphics.assets;
 
+import entities.Player;
 import items.weapons.Weapon;
+import java.util.HashMap;
+import java.util.Map;
+import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -18,22 +22,29 @@ import sounds.Sounds;
 Summary:
 The player's picture and her animations. She starts standing and facing right.
 The panel showing her decides where she is and how big.
+While standing she breathes between two frames. At low HP every sprite has a bandage.
  */
 public class PlayerSprite extends ImageView {
     private static final double FEET = 60.0 / 64;       // the sprite is 64 pixels tall and the feet end at pixel 60
     private static final double STRIDE = 0.04;          // how far she runs before the next running sprite
     private static final double LYING_DROP = 20.0 / 64; // moves the lying sprite down 20 pixels, so her body is on the ground
     private static final double ATTACK_STEP = 0.2;      // seconds before the next attack sprite
+    private static final Duration BREATH_TIME = Duration.millis(500); // the same tempo as the monsters' idle
+    private static final double LOW_HEALTH = 0.3;       // at or below this part of her max HP, she's hurt
 
     private static final Image LYING = Sprites.load("player/defeat");
-    private static final Image HURT = Sprites.load("player/hit");
-    private static final Image IDLE = Sprites.load("player/idle");
-    private static final Image[] RUN = {Sprites.load("player/run1"), Sprites.load("player/run2")};
+    private static final Map<String, Image> SPRITES = new HashMap<>(); // loaded once each
 
+    private final Timeline breathing = new Timeline(new KeyFrame(BREATH_TIME, e -> breathe()));
+    private String idleSprite = "idle";
+    private boolean breathedIn = false;
+    private String shown; // the sprite on screen, or null while she's lying down
+    private boolean lowHealth = false;
     private int lastRunFrame = -1;
 
     public PlayerSprite() {
         setPreserveRatio(true);
+        breathing.setCycleCount(Animation.INDEFINITE);
         stand();
         faceRight();
     }
@@ -43,14 +54,43 @@ public class PlayerSprite extends ImageView {
         return getFitHeight() * FEET;
     }
 
+    // Switches to the bandaged sprites at low HP, and back after healing
+    public void showHealth(Player player) {
+        boolean low = player.getHealthPoints() <= LOW_HEALTH * player.getMaxHealthPoints();
+        if (low != lowHealth) {
+            lowHealth = low;
+            if (shown != null) {
+                show(shown);
+            }
+        }
+    }
+
     public void stand() {
-        setImage(IDLE);
+        idle("idle");
     }
 
     // Stands with the weapon in her hands
     public void hold(Weapon weapon) {
         setTranslateY(0); // back up, if she was lying down
-        show(WeaponSprites.of(weapon).idle());
+        idle(WeaponSprites.of(weapon).idle());
+    }
+
+    private void idle(String sprite) {
+        idleSprite = sprite;
+        breathedIn = false;
+        show(sprite);
+        breathing.playFromStart();
+    }
+
+    private void breathe() {
+        breathedIn = !breathedIn;
+        show(breathedIn ? idleSprite + "2" : idleSprite);
+    }
+
+    // Holds one sprite, without breathing
+    private void still(String sprite) {
+        breathing.stop();
+        show(sprite);
     }
 
     // She dashes forward, hits, then goes back. Runs onHit when the weapon lands and onFinished once she's back
@@ -59,12 +99,12 @@ public class PlayerSprite extends ImageView {
         double reach = sprites.ranged() ? 0 : distance;
 
         Timeline attack = new Timeline(
-            new KeyFrame(Duration.ZERO, e -> show(sprites.attack().get(0))),
-            new KeyFrame(Duration.seconds(ATTACK_STEP), e -> show(sprites.attack().get(1))),
-            new KeyFrame(Duration.seconds(ATTACK_STEP * 2), e -> show(sprites.attack().get(2))),
+            new KeyFrame(Duration.ZERO, e -> still(sprites.attack().get(0))),
+            new KeyFrame(Duration.seconds(ATTACK_STEP), e -> still(sprites.attack().get(1))),
+            new KeyFrame(Duration.seconds(ATTACK_STEP * 2), e -> still(sprites.attack().get(2))),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 3), e -> {
                 onHit.run();
-                show(sprites.attack().get(3));
+                still(sprites.attack().get(3));
             }, new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 5), e -> hold(weapon), new KeyValue(translateXProperty(), reach)),
             new KeyFrame(Duration.seconds(ATTACK_STEP * 7), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
@@ -74,7 +114,7 @@ public class PlayerSprite extends ImageView {
 
     // Shows that she's hurt for a moment, then runs onFinished
     public void hit(Runnable onFinished) {
-        show("hit");
+        still("hit");
         PauseTransition hurt = new PauseTransition(Duration.seconds(0.4));
         hurt.setOnFinished(e -> onFinished.run());
         hurt.play();
@@ -82,10 +122,12 @@ public class PlayerSprite extends ImageView {
 
     // She tips forward and falls to the ground. Runs onFinished after a moment
     public void die(Runnable onFinished) {
+        breathing.stop();
         RotateTransition tip = new RotateTransition(Duration.seconds(0.4), this);
         tip.setToAngle(45);
         tip.setOnFinished(e -> {
             setRotate(0); // the lying sprite is already drawn sideways
+            shown = null;
             setImage(LYING);
         });
 
@@ -99,6 +141,8 @@ public class PlayerSprite extends ImageView {
     }
 
     private void lieDown() {
+        breathing.stop();
+        shown = null;
         setImage(LYING);
         setTranslateY(getFitHeight() * LYING_DROP);
     }
@@ -108,7 +152,9 @@ public class PlayerSprite extends ImageView {
         double scale = sprite.startsWith("hammer-attack") ? 84.0 / 64 : 1;
         setScaleX(Math.copySign(scale, getScaleX())); // keeps the side she's facing
         setScaleY(scale);
-        setImage(Sprites.load("player/" + sprite));
+        shown = sprite;
+        String name = "player/" + (lowHealth ? "low-health-" : "") + sprite;
+        setImage(SPRITES.computeIfAbsent(name, Sprites::load));
     }
 
     // Switches between the running sprites as x (a part of the screen's width) changes
@@ -118,7 +164,7 @@ public class PlayerSprite extends ImageView {
             Sounds.play("footstep");
             lastRunFrame = frame;
         }
-        setImage(RUN[frame % RUN.length]);
+        still(frame % 2 == 0 ? "run1" : "run2");
     }
 
     public void faceLeft() {
@@ -135,7 +181,7 @@ public class PlayerSprite extends ImageView {
 
         Timeline gettingUp = new Timeline(
             new KeyFrame(Duration.seconds(2), e -> {
-                setImage(HURT);
+                still("hit");
                 setTranslateY(0);
             }),
             new KeyFrame(Duration.seconds(2.7), e -> {
