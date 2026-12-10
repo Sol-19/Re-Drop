@@ -17,7 +17,6 @@ public class Act2 {
     private static final double GHOUL = 0.6;
     private static final double GHOUL_SPRITE = 0.8;
     private static final double GOLEM = 0.6;
-    private static final double EXIT = 0.9;
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "forest", "forest", true, false, START, List.of(
         new StoryStep(ELOWEN, "", null, List.of(
@@ -39,7 +38,7 @@ public class Act2 {
             new Line("Elowen", "Sumama ka na lang sa akin! Papunta ako sa kingdom of Valtoria, malaki 'yon, I'm pretty sure makikita mo doon lahat ng hinahanap mo!"),
             new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))).fadingIn(),
 
-        new StoryStep(EXIT, "", null, List.of()) // walk to the exit
+        new StoryStep(StoryStep.EXIT, "", null, List.of()) // walk to the exit
     )).withScenery(
         new Scenery("scenery/bush9_3", 0.22),
         new Scenery("scenery/bush1_3", 0.62),
@@ -67,21 +66,23 @@ public class Act2 {
             new Line("Elowen", "A windcharged gauntlet!"),
             new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))).withSpriteAt(GHOUL_SPRITE),
 
-        new StoryStep(EXIT, "", null, List.of())
+        new StoryStep(StoryStep.EXIT, "", null, List.of())
     )).withElowen().withScenery(
         new Scenery("scenery/bush9_4", 0.2),
         new Scenery("scenery/bush1_4", 0.53),
         new Scenery("scenery/bush10_3", 0.67));
 
     public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "forest", "forest", true, false, START, List.of(
-        new StoryStep(TALK, "StormGolem", null, List.of(
+        new StoryStep(TALK, "", null, List.of(
             new Line("", "*Loud thuds*"),
-            new Line("Player", "Ano 'yon? May nangyayari ata do'n!"),
+            new Line("Player", "Ano 'yon? May nangyayari ata do'n!"))),
+
+        new StoryStep(TALK, "StormGolem", null, List.of( // it shows up after the fade
             new Line("Elowen", "Over there!"),
             new Line("Player", "Ano 'yan?!"),
             new Line("Omnis", "That's a Storm Golem, Wind element. Wala sa mga weapon mo ang malakas laban sa Wind. You have to turn it into another variant."),
             new Line("Player", "Perfect, may mga codeblocks pa ako! I'll use it to edit!"),
-            new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP),
+            new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP).fadingIn(),
 
         new StoryStep(GOLEM, "StormGolem", Encounters.E4, List.of(
             new Line("Player", "Here I go!"))),
@@ -95,7 +96,7 @@ public class Act2 {
             new Line("Elowen", "Okay lang 'yan, at least may codeblocks. Tara na sa Valtoria."),
             new Line("Player", "Yeah..."))),
 
-        new StoryStep(EXIT, "", null, List.of())
+        new StoryStep(StoryStep.EXIT, "", null, List.of())
     )).withElowen().withScenery(
         new Scenery("scenery/bush9_3", 0.25),
         new Scenery("scenery/bush10_4", 0.55),
