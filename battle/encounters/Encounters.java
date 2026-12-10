@@ -11,13 +11,13 @@ public final class Encounters {
     E1 is the exception: the Dagger can always hit the slime, and editing its
     abilities (Fortify) is what makes the fight easier.
      */
-    public static final Encounter E1 = new Encounter("E1: Air Slime", EncounterRule.NONE,
+    public static final MonsterEncounter E1 = new MonsterEncounter("E1: Air Slime", EncounterRule.NONE,
             "AirSlime", "Fortify");
-    public static final Encounter E2 = new Encounter("E2: Gale Wolf", EncounterRule.NONE,
+    public static final MonsterEncounter E2 = new MonsterEncounter("E2: Gale Wolf", EncounterRule.NONE,
             "GaleWolf", "Berserk", "Fortify", "Glass");
-    public static final Encounter E3 = new Encounter("E3: Ghoul", EncounterRule.NONE,
+    public static final MonsterEncounter E3 = new MonsterEncounter("E3: Ghoul", EncounterRule.NONE,
             "GraveGhoul", "Regeneration", "LowPower");
-    public static final Encounter E4 = new Encounter("E4: Golem", EncounterRule.NONE,
+    public static final MonsterEncounter E4 = new MonsterEncounter("E4: Golem", EncounterRule.NONE,
             "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
     /*
@@ -26,12 +26,12 @@ public final class Encounters {
     and neutral against the third. The Wolf is Wind: nothing the player owns hits Wind hard,
     so it has to be edited.
      */
-    public static final Encounter E5 = Encounter.chimera("E5: Chimera",
-            new Encounter("EmberGhoul", "Regeneration", "Ravenous"),
-            new Encounter("GraniteGolem", "Stoneform", "Fortify"),
-            new Encounter("GaleWolf", "Berserk"));
+    public static final ChimeraEncounter E5 = new ChimeraEncounter("E5: Chimera",
+            new MonsterEncounter("EmberGhoul", "Regeneration", "Ravenous"),
+            new MonsterEncounter("GraniteGolem", "Stoneform", "Fortify"),
+            new MonsterEncounter("GaleWolf", "Berserk"));
 
-    public static final List<Encounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
+    public static final List<MonsterEncounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
 
     private Encounters() {
         // only holds data, never created
