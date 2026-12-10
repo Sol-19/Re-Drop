@@ -21,7 +21,7 @@ I opens and closes the inventory, and Esc closes it.
 At a chest, its quiz opens; after the answer, Z, Space or Enter (or Continue) goes on.
  */
 public class ExplorationState implements GameState {
-    private static final double STEP = 0.004; // how far the player walks each frame, as part of the screen's width
+    private static final double SPEED = 0.24; // how far the player walks each second, as part of the screen's width
     private static final double FARTHEST_X = 0.965; // the player can't walk past this, so she stays on the screen
 
     private final ExplorationScreen screen = new ExplorationScreen();
@@ -29,12 +29,15 @@ public class ExplorationState implements GameState {
     private double playerX; // the player's left side, as part of the screen's width
     private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
+    private long lastTick = 0;
 
-    // While it's running, JavaFX calls handle() about 60 times a second
+    // While it's running, JavaFX calls handle() once per screen refresh (60, 144... times a second)
     private final AnimationTimer walkTimer = new AnimationTimer() {
         @Override
         public void handle(long now) {
-            walk();
+            double seconds = lastTick == 0 ? 0 : (now - lastTick) / 1_000_000_000.0;
+            lastTick = now;
+            walk(seconds);
         }
     };
 
@@ -103,7 +106,7 @@ public class ExplorationState implements GameState {
         };
     }
 
-    private void walk() {
+    private void walk(double seconds) {
         // If the player switches to another window, the game never hears the key being let go
         if (!screen.getScene().getWindow().isFocused()) {
             stopWalking();
@@ -113,13 +116,14 @@ public class ExplorationState implements GameState {
             stand();
             return; // the player walks again after this if the key is still held
         }
-        playerX = Math.clamp(playerX + direction * STEP, 0, FARTHEST_X);
+        playerX = Math.clamp(playerX + direction * SPEED * seconds, 0, FARTHEST_X);
         screen.movePlayer(playerX, direction);
         checkStory();
     }
 
     private void stopWalking() {
         walkTimer.stop();
+        lastTick = 0;
         direction = 0;
         stand();
     }
