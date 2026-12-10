@@ -24,7 +24,7 @@ public class GlitchWarningPanel extends OverlayPanel {
         VBox text = new VBox(12, new Label("You're about to break the rules of this world."),
                 new Label("Are you sure you want to make this edit?"), buttons);
         text.setAlignment(Pos.CENTER);
-        text.setPadding(new Insets(10, 60, 10, 60)); // keeps the text away from the X
+        text.setPadding(new Insets(10, 80, 10, 80)); // keeps the text away from the X
         setContent(text);
     }
 

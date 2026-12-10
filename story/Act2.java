@@ -25,7 +25,7 @@ public class Act2 {
             new Line("Omnis", "I don't know, hindi ako mapa, 'no! Knowledge ang meron ako, hindi GPS."),
             new Line("Player", "And you call yourself the book of knowledge..."))),
 
-        new StoryStep(ELOWEN, "ELOWEN", null, List.of( // she shows up when she speaks
+        new StoryStep(ELOWEN, "ELOWEN", null, List.of( // she shows up after the fade
             new Line("Female Guide", "Who's there? Sino ka?!"),
             new Line("Player", "Relax! Kakalabas ko lang ng dungeon na 'yon... I'm harmless! *stomach growls*"),
             new Line("Female Guide", "HAHA! Ano 'yon?!"),
@@ -37,7 +37,7 @@ public class Act2 {
             new Line("Elowen", "Ah, otherworlder ka pala. I'm assuming hindi mo alam ang daan?"),
             new Line("Player", "Yeah..."),
             new Line("Elowen", "Sumama ka na lang sa akin! Papunta ako sa kingdom of Valtoria, malaki 'yon, I'm pretty sure makikita mo doon lahat ng hinahanap mo!"),
-            new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))),
+            new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))).fadingIn(),
 
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     )).withScenery(

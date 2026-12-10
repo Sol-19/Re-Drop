@@ -63,19 +63,20 @@ public class DialoguePanel extends BorderPane {
     private int lettersSpoken = 0;
 
     public DialoguePanel() {
-        setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
+        getStyleClass().add("dark-wood");
         setPadding(new Insets(12));
 
         book.setViewport(BOOK);
         book.setPreserveRatio(true);
         book.fitHeightProperty().bind(portrait.heightProperty().multiply(BOOK_SIZE));
-        portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4;");
+        portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4; -fx-text-fill: black;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);
         portrait.setMaxHeight(Double.MAX_VALUE); // lets it stretch to the box's height
 
         speaker.setStyle("-fx-font-weight: bold;");
         streamedText.setFont(Font.font(Fonts.TEXT, TEXT_SIZE));
+        streamedText.setFill(Color.WHITE);
         hiddenText.setFont(Font.font(Fonts.TEXT, TEXT_SIZE));
         hiddenText.setFill(Color.TRANSPARENT);
         streaming.setCycleCount(Animation.INDEFINITE); // repeats until the line is finished
