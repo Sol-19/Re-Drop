@@ -5,7 +5,7 @@ import java.util.List;
 
 /*
 Summary:
-Act 3 (Valtoria), in order: arriving at the city, then the Chimera.
+Act 3 (Valtoria), in order: arriving at the park, then the Chimera in front of the cathedral.
 The lines are from the team's script. The fight starts once the player walks up to the Chimera
 after the talk, so she can change her weapon in between. A line with no speaker tells what happens.
 
@@ -16,16 +16,19 @@ public class Act3 {
     private static final double TALK = 0.5; // the talk ends here, so the player can still change weapons
     private static final double CHIMERA = 0.6; // where the player stops, in front of it
     private static final double CHIMERA_SPRITE = 0.75;
-    private static final double EXIT = 0.9;
     private static final int OMNIS_CODE_BLOCKS = 10; // Omnis's gift before the Chimera fight
 
-    public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "valtoria", "valtoria", true, false, START, List.of(
+    public static final StoryScene PARK = new StoryScene("Act 3: Valtoria", "valtoria-park", "valtoria", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Elowen", "We're here..."),
             new Line("", "*Distant screams*"),
             new Line("Elowen", "Let's go over there!"),
             new Line("Player", "Okay..."))),
 
+        new StoryStep(StoryStep.EXIT, "", null, List.of()) // walk to where the screams are
+    )).withElowen();
+
+    public static final StoryScene CATHEDRAL = new StoryScene("Act 3: Cathedral", "valtoria-cathedral", "valtoria", true, false, START, List.of(
         new StoryStep(TALK, "Chimera", null, List.of(
             new Line("Elowen", "Is that a..."),
             new Line("Omnis", "That's a Chimera. No single weakness, kasi each part has a different element."),
@@ -44,14 +47,13 @@ public class Act3 {
             new Line("Omnis", "This kid... Looks like you had some balls after all. Here, take these code blocks!", OMNIS_CODE_BLOCKS))).withSpriteAt(CHIMERA_SPRITE),
 
         new StoryStep(CHIMERA, "", null, List.of(
-            new Line("Player", "HAHHH... HAHH... gg puga ez..."),
+            new Line("Player", "HAHHH... HAHH... gg puga ez..."))),
+
+        new StoryStep(CHIMERA, "KNIGHT", null, List.of( // the knight shows up after the fade
             new Line("Knights", "Help them! I-evacuate ang mga citizen!"),
             new Line("Elowen", "*wakes up* What happened? Natalo mo ba ang chimera? Paano?"),
             new Line("Player", "*stomach growls* I'm hungry..."),
             new Line("Elowen", "Of course you are..."),
-            new Line("Player", "*faints*"),
-            new Line("", "To be continued..."))),
-
-        new StoryStep(EXIT, "", null, List.of())
+            new Line("Player", "*faints*"))).fadingIn() // the ending shows after this
     )).withElowen();
 }
