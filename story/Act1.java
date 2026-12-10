@@ -69,6 +69,8 @@ public class Act1 {
 
         new StoryStep(WOLF, "CHEST", null, List.of( // after the quiz
             new Line("Player", "A water bow and some codeblocks..."),
-            new Line("Omnis", "If you're done let's get out of here.")))
+            new Line("Omnis", "If you're done let's get out of here."))),
+
+        new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
 }
