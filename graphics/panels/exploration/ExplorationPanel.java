@@ -14,6 +14,11 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundImage;
+import javafx.scene.layout.BackgroundPosition;
+import javafx.scene.layout.BackgroundRepeat;
+import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -36,6 +41,10 @@ public class ExplorationPanel extends StackPane {
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
+    // The last true is "cover": as small as it can be while still filling the screen
+    private static final BackgroundSize COVER = new BackgroundSize(
+            BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, true);
+
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
@@ -45,7 +54,6 @@ public class ExplorationPanel extends StackPane {
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
-    private final Label background = new Label();
 
     private StoryScene scene;
     private double playerX; // where the player's left side is drawn, as part of the screen's width
@@ -58,7 +66,6 @@ public class ExplorationPanel extends StackPane {
         playerInfo.setOnInventory(this::toggleInventory);
         addBorderedBox(playerInfo, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
-        addBorderedBox(background, Pos.TOP_CENTER, 50);
 
         inventory.setVisible(false);
         getChildren().add(inventory); // added last so it's in front of everything
@@ -104,8 +111,15 @@ public class ExplorationPanel extends StackPane {
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
-        background.setText(scene.background());
+        world.setBackground(pictureOf(scene.background()));
         drawWorld();
+    }
+
+    // Fills the screen without stretching, so the sides are cut off on a narrow window.
+    // Every picture's ground is at GROUND_HEIGHT, where the player's feet are
+    private Background pictureOf(String name) {
+        return new Background(new BackgroundImage(Sprites.loadUnscaled("backgrounds/" + name),
+                BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, COVER));
     }
 
     // Runs to x. A direction of -1 faces left and 1 faces right

@@ -11,7 +11,7 @@ public class Act0 {
     private static final double START = 0.1;
     private static final double BOOK = 0.25;
 
-    public static final StoryScene CAS = new StoryScene("Act 0: CAS", "CAS BACKGROUND", "menu", "STAIRS", false, false, false, START, List.of(
+    public static final StoryScene CAS = new StoryScene("Act 0: CAS", "cas", "menu", "STAIRS", false, false, false, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Player", "Hala! anong oras na pala. I was so occupied with doing my assignments that I forgot the office hours ng Colsec. I better hurry up, baka mamaya hindi ko pa madrop 'tong Math 54 na 'to!"))),
 
@@ -22,7 +22,7 @@ public class Act0 {
             new Line("Player", "Woah woah!!!!")))
     ));
 
-    public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "DUNGEON BACKGROUND", "dungeon", "EXIT", false, true, START, List.of(
+    public static final StoryScene DUNGEON = new StoryScene("Act 0: Dungeon", "dungeon", "dungeon", "EXIT", false, true, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Player", "*grunts* Nasan ako? I remember slipping sa stairs nung pababa na ako ng Colsec... What the hell happened? This looks like a cave, so dark and nakakatakot!"))),
 
