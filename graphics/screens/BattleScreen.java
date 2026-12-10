@@ -50,9 +50,10 @@ public class BattleScreen extends StackPane {
         omnisPagePanel.meet(enemyName);
     }
 
-    public void showFighters(Player player, Monster monster) {
+    // The class name is how the terminal names the monster
+    public void showFighters(Player player, Monster monster, String className) {
         battlePanel.showFighters(player, monster);
-        playerControlPanel.showFighters(player, monster);
+        playerControlPanel.showFighters(player, monster, className);
     }
 
     // The player can't do anything until an attack is finished

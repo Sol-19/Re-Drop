@@ -56,7 +56,7 @@ public class BattleState implements GameState, BattleListener {
                 screen.showChimeraPart(part, chimeraBattle.getPart(part).getElement());
             }
         }
-        screen.showFighters(player, battle.getMonster());
+        showFighters(battle.getMonster());
         screen.setMonsterNameClickable(battle.canSelectTarget());
         clearMessages();
     }
@@ -174,7 +174,7 @@ public class BattleState implements GameState, BattleListener {
 
     @Override
     public void onMonsterChanged(Monster monster) {
-        screen.showFighters(player, monster);
+        showFighters(monster);
     }
 
     @Override
@@ -184,7 +184,19 @@ public class BattleState implements GameState, BattleListener {
 
     @Override
     public void onPlayerChanged(Player player) {
-        screen.showFighters(player, battle.getMonster());
+        showFighters(battle.getMonster());
+    }
+
+    private void showFighters(Monster monster) {
+        screen.showFighters(player, monster, className(monster));
+    }
+
+    // How the terminal names the monster: Ghoul_01, or ChimeraUpperBody for the Chimera's picked part
+    private String className(Monster monster) {
+        if (battle instanceof ChimeraBattle chimeraBattle) {
+            return "Chimera" + chimeraBattle.getSelectedPart().getCodeName();
+        }
+        return monster.getSpecies() + "_01";
     }
 
     @Override
