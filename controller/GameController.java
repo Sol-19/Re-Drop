@@ -10,6 +10,7 @@ import sounds.Sounds;
 import state.BattleState;
 import state.ExplorationState;
 import state.GameState;
+import state.OutroState;
 import state.TitleState;
 
 /*
@@ -25,6 +26,7 @@ public class GameController {
     private final GameState title = new TitleState();
     private final ExplorationState exploration = new ExplorationState();
     private final BattleState battle = new BattleState(this);
+    private final OutroState outro = new OutroState();
 
     private final Scene scene;
     private final FadePanel black = new FadePanel();
@@ -32,6 +34,7 @@ public class GameController {
     private final StackPane root = new StackPane(current.getScreen(), black); // the current screen is always the first
 
     public GameController() {
+        exploration.setOnEnding(this::showOutro);
         scene = new Scene(root, WIDTH, HEIGHT);
         scene.setCursor(new ImageCursor(Sprites.loadUnscaled("cursor"))); // stays when the screen changes
         scene.setOnKeyPressed(e -> {
@@ -61,6 +64,15 @@ public class GameController {
             whenBlack.run();
             battle.startFight(encounter, background);
             changeState(battle);
+        });
+    }
+
+    // After the story's ending: the credits play over the same movie as the title screen
+    public void showOutro() {
+        black.fade(() -> {
+            Sounds.playMusic("menu");
+            outro.start();
+            changeState(outro);
         });
     }
 

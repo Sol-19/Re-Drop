@@ -32,6 +32,7 @@ public class ExplorationState implements GameState {
     private boolean gettingUp = false;
     private int direction = 0; // -1 is left, 1 is right, 0 is standing still
     private long lastTick = 0;
+    private Runnable onEnding = () -> { }; // what happens once the story is over and the screen is black
 
     // While it's running, JavaFX calls handle() once per screen refresh (60, 144... times a second)
     private final AnimationTimer walkTimer = new AnimationTimer() {
@@ -52,6 +53,11 @@ public class ExplorationState implements GameState {
     // Call this again whenever the player's HP, Code Blocks or weapons change
     public void showPlayer() {
         screen.showPlayer(Player.getInstance());
+    }
+
+    // action runs once the story is over and the screen has gone black
+    public void setOnEnding(Runnable action) {
+        onEnding = action;
     }
 
     private void equip(Weapon weapon) {
@@ -234,7 +240,7 @@ public class ExplorationState implements GameState {
             if (story.hasNextScene()) {
                 screen.fade(this::startNextScene);
             } else {
-                screen.showEnding();
+                screen.showEnding(onEnding);
             }
         } else if (story.getStep().fadesIn()) {
             screen.fade(this::startStep);
