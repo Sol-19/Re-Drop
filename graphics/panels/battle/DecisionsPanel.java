@@ -27,6 +27,7 @@ An ability dropped on the trash can is removed. The can opens while an ability i
  */
 public class DecisionsPanel extends VBox {
     private static final int ATTACK_FONT_SIZE = 28;
+    private static final int MIN_TRASH_HEIGHT = 40; // for small windows with many Code Blocks
     private static final double CAN_HEIGHT = 0.85; // part of the trash area's height
     private static final Image CLOSED_CAN = Sprites.load("trash/closed");
     private static final Image OPEN_CAN = Sprites.load("trash/open");
@@ -47,7 +48,7 @@ public class DecisionsPanel extends VBox {
         attackButton.setFocusTraversable(false); // so Space can't attack by accident
 
         trash.setStyle("-fx-border-color: #808080; -fx-border-style: dashed;");
-        trash.setMinHeight(0);
+        trash.setMinSize(0, MIN_TRASH_HEIGHT);
         trash.setPrefHeight(0); // the can fits the area, not the other way around
         VBox.setVgrow(trash, Priority.ALWAYS); // fills the rest of the panel, so it's easy to drop on
         can.setPreserveRatio(true);
