@@ -5,14 +5,13 @@ import java.util.List;
 
 /*
 Summary:
-Act 2 (the forest), in order: meeting Elowen and the kid, the ghoul, then the golem.
+Act 2 (the forest), in order: meeting Elowen, the ghoul, then the golem.
 The lines are from the team's script. Lines the MC and Elowen say during a fight
 aren't here, since they belong to the battle screen.
  */
 public class Act2 {
     private static final double START = 0.1;
     private static final double ELOWEN = 0.35;
-    private static final double KID = 0.65;
     private static final double GHOUL = 0.6;
     private static final double GOLEM = 0.6;
     private static final double EARL = 0.8;
@@ -20,30 +19,21 @@ public class Act2 {
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
         new StoryStep(ELOWEN, "ELOWEN", null, List.of(
-            new Line("MC", "Nakalabas din! Where are we?"),
-            new Line("Omnis", "I don't know, I'm not a map, am I?"),
-            new Line("MC", "And you call yourself the book of knowledge..."),
-            new Line("Female Guide", "Who's there? Who are you?!"),
-            new Line("MC", "Relax! I just got out of that dungeon... I'm harmless! *stomach growls*"),
-            new Line("Female Guide", "HAHA! What was that?!"),
-            new Line("MC", "I can't help it, I haven't eaten since I got here."),
-            new Line("Elowen", "Let me give you some food, I'm Elowen, I'm from the Kingdom of Eleves, Sylvara. How about you?"),
-            new Line("MC", "I'm from the Philippines..."),
-            new Line("Elowen", "Philippines? I haven't heard of that place before!"),
-            new Line("MC", "I'm from another world, even I don't know how I got here."),
-            new Line("Elowen", "Ah, so you're an otherworlder, I'm assuming you don't know your way around?"),
-            new Line("MC", "Yeah..."),
-            new Line("Elowen", "How about you come with me? I'm travelling to the kingdom of Valtoria, it's a pretty big kingdom, I'm pretty sure you can find everything you're looking for there!"),
-            new Line("MC", "Thanks, as a token of appreciation I can give you this water bow that I found in the dungeon. Let's go!"))),
-
-        new StoryStep(KID, "KID", null, List.of(
-            new Line("Kid", "*crying*"),
-            new Line("MC", "Bakit ka naiyak, bata?"),
-            new Line("Kid", "My brother, he got lost in the forest while foraging... Please help my brother..."),
-            new Line("Elowen", "Don't worry, kid. We're gonna find your brother."),
-            new Line("MC", "That's right."),
-            new Line("Kid", "Really? Thank you! I last saw him over there!"),
-            new Line("MC", "Let's go..."))),
+            new Line("Player", "Nakalabas din! Where are we?"),
+            new Line("Omnis", "I don't know, hindi ako mapa, 'no! Knowledge ang meron ako, hindi GPS."),
+            new Line("Player", "And you call yourself the book of knowledge..."),
+            new Line("Female Guide", "Who's there? Sino ka?!"),
+            new Line("Player", "Relax! Kakalabas ko lang ng dungeon na 'yon... I'm harmless! *stomach growls*"),
+            new Line("Female Guide", "HAHA! Ano 'yon?!"),
+            new Line("Player", "I can't help it, wala pa akong kain since I got here."),
+            new Line("Elowen", "Let me give you some food. I'm Elowen, from Sylvara, a kingdom of elves. Ikaw?"),
+            new Line("Player", "Taga-Pilipinas ako..."),
+            new Line("Elowen", "Philippines? Ngayon ko lang narinig 'yan!"),
+            new Line("Player", "Galing ako sa ibang mundo. Even I don't know kung paano ako napunta dito."),
+            new Line("Elowen", "Ah, otherworlder ka pala. I'm assuming hindi mo alam ang daan?"),
+            new Line("Player", "Yeah..."),
+            new Line("Elowen", "Sumama ka na lang sa akin! Papunta ako sa kingdom of Valtoria, malaki 'yon, I'm pretty sure makikita mo doon lahat ng hinahanap mo!"),
+            new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))),
 
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
