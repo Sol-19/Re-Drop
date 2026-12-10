@@ -1,6 +1,7 @@
 package graphics.panels.battle;
 
 import graphics.assets.Fonts;
+import graphics.assets.Wood;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,6 +18,7 @@ public class BattleFailedPanel extends VBox {
         super(24);
         Label title = new Label("Battle Failed");
         title.setStyle("-fx-text-fill: white; -fx-font-family: '" + Fonts.TITLE + "'; -fx-font-size: 80;");
+        Wood.styleButton(tryAgainButton);
         tryAgainButton.setStyle("-fx-font-size: 22;");
 
         getChildren().addAll(title, tryAgainButton);

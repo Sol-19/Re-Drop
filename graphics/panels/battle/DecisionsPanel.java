@@ -3,6 +3,7 @@ package graphics.panels.battle;
 import graphics.assets.CodeBlock;
 import graphics.assets.Fonts;
 import graphics.assets.Sprites;
+import graphics.assets.Wood;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -43,6 +44,7 @@ public class DecisionsPanel extends VBox {
         setSpacing(6);
         setPadding(new Insets(10));
 
+        Wood.styleButton(attackButton);
         attackButton.setFont(Font.font(Fonts.TEXT, ATTACK_FONT_SIZE));
         attackButton.setMaxWidth(Double.MAX_VALUE); // lets it stretch to the panel's width
         attackButton.setFocusTraversable(false); // so Space can't attack by accident
