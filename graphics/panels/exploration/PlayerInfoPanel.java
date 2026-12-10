@@ -19,12 +19,13 @@ The player's HP and Code Blocks while exploring, and the backpack that opens the
  */
 public class PlayerInfoPanel extends HBox {
     private static final int BACKPACK_HEIGHT = 60; // twice its size in pixels, so it stays sharp
+    private static final int HEALTH_BAR_SCALE = 2; // smaller than in battle, so it doesn't crowd the scene
 
     // Only a picture, with no wooden frame. It lights up a little while the mouse is over it
     private static final Background CLEAR = Background.fill(Color.TRANSPARENT);
     private static final Background HOVERED = Background.fill(Color.rgb(255, 255, 255, 0.15));
 
-    private final HealthBar health = new HealthBar();
+    private final HealthBar health = new HealthBar(HEALTH_BAR_SCALE);
     private final Label codeBlocks = new Label();
     private final Button inventoryButton = new Button("(I)");
 
