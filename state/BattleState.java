@@ -41,12 +41,13 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnMonsterNameClicked(this::selectNextTarget);
     }
 
-    // Starts a fight with the monster the player met
-    public void startFight(Encounter encounter) {
+    // Starts a fight with the monster the player met, in front of the background of the scene she met it in
+    public void startFight(Encounter encounter, String background) {
         battle = encounter.startFight(player);
         monsterSound = battle.getEnemyName();
         Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
+        screen.showBackground(background);
         screen.useChimeraSprite(battle.canSelectTarget());
         screen.showFighters(player, battle.getMonster());
         screen.setMonsterNameClickable(battle.canSelectTarget());

@@ -194,7 +194,7 @@ public class ExplorationState implements GameState {
         // Temporary: every fight counts as won, so the next lines are already waiting after it
         if (step.fight() != null) {
             stopWalking(); // the battle gets the keys now, so this never hears the key being let go
-            game.showBattle(step.fight());
+            game.showBattle(step.fight(), story.getScene().background());
         }
     }
 

@@ -42,8 +42,8 @@ public class GameController {
         changeState(exploration);
     }
 
-    public void showBattle(Encounter encounter) {
-        battle.startFight(encounter);
+    public void showBattle(Encounter encounter, String background) {
+        battle.startFight(encounter, background);
         changeState(battle);
     }
 

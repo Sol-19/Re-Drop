@@ -21,6 +21,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import variants.Element;
 import variants.Variant;
@@ -45,6 +46,7 @@ public class BattlePanel extends StackPane {
     private final ChimeraSprite chimeraSprite = new ChimeraSprite(projectile);
     private MonsterSprite monsterSprite = singleMonsterSprite;
     private final Pane arena = new Pane();
+    private final Background background = new Background();
     private final Button skipButton = new Button("SKIP BATTLE");
     private final Label message = new Label();
     private final FadeTransition messageFade = new FadeTransition(Duration.seconds(0.5), message);
@@ -67,18 +69,35 @@ public class BattlePanel extends StackPane {
         info.setLeft(infoBox(new Label("Player"), playerHealth));
         info.setRight(infoBox(monsterName, monsterHealth));
 
+        // Hides the parts of the background that are outside the arena
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(arena.widthProperty());
+        clip.heightProperty().bind(arena.heightProperty());
+        arena.setClip(clip);
+
         useChimeraSprite(false);
         getChildren().addAll(arena, info); // the info is added last so it's in front of the fighters
 
-        // Place the fighters again when the window changes size
-        arena.widthProperty().addListener(e -> placeFighters());
-        arena.heightProperty().addListener(e -> placeFighters());
+        // Redraw when the window changes size
+        arena.widthProperty().addListener(e -> drawArena());
+        arena.heightProperty().addListener(e -> drawArena());
     }
 
     // The Chimera is drawn as one beast; every other fight shows its monster
     public void useChimeraSprite(boolean chimera) {
         monsterSprite = chimera ? chimeraSprite : singleMonsterSprite;
-        arena.getChildren().setAll(monsterSprite, playerSprite, projectile); // the player is in front when she attacks
+        arena.getChildren().setAll(background, monsterSprite, playerSprite, projectile); // the player is in front when she attacks
+    }
+
+    // A picture's name in graphics/assets/backgrounds
+    public void showBackground(String name) {
+        background.show(name);
+        background.fill(arena.getWidth(), arena.getHeight());
+    }
+
+    private void drawArena() {
+        background.fill(arena.getWidth(), arena.getHeight());
+        placeFighters();
     }
 
     // White, so it's readable over the arena
