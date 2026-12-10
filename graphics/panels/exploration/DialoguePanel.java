@@ -68,7 +68,7 @@ public class DialoguePanel extends BorderPane {
         VBox words = new VBox(6, speaker, new TextFlow(streamedText, hiddenText));
         words.setPadding(new Insets(0, 12, 0, 12));
 
-        Label hint = new Label("Space: next"); // Z works too, but the font's Z looks like a 2
+        Label hint = new Label("Space: next"); // Z and Enter work too
         BorderPane.setAlignment(hint, Pos.BOTTOM_RIGHT);
 
         setLeft(portrait);
