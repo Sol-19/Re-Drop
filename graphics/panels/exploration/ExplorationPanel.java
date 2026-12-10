@@ -116,11 +116,22 @@ public class ExplorationPanel extends StackPane {
         });
     }
 
-    // Shows a monster or chest a little past x, so the player stops in front of it. "" shows nothing
+    // Shows a monster, person or chest at x, and the player turns to it. "" shows nothing
     public void showAhead(String sprite, double x) {
         aheadSprite = sprite;
-        aheadX = x + 0.1;
+        aheadX = x;
+        if (!sprite.isEmpty()) {
+            facePoint(x);
+        }
         drawWorld();
+    }
+
+    private void facePoint(double x) {
+        if (x < playerX) {
+            player.faceLeft();
+        } else {
+            player.faceRight();
+        }
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
@@ -137,8 +148,8 @@ public class ExplorationPanel extends StackPane {
         addSprite(scene.exit(), 0.92, 0.045, 0.25);
         switch (aheadSprite) {
             case "" -> { } // nothing ahead
-            case "AIR SLIME" -> addBox(aheadSprite, aheadX, 0.58, 0.06, 0.08); // floats out of reach
-            case "GREAT WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
+            case "AIR SLIME" -> addSprite(aheadSprite, aheadX, 0.06, 0.08);
+            case "GALE WOLF" -> addSprite(aheadSprite, aheadX, 0.11, 0.13);
             case "CHEST" -> addSprite(aheadSprite, aheadX, 0.045, 0.055);
             case "ENCYCLOPEDIA" -> addSprite(aheadSprite, aheadX, 0.07, 0.04);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster

@@ -5,85 +5,84 @@ import java.util.List;
 
 /*
 Summary:
-Act 2 (the forest), in order: meeting Elowen and the kid, the ghoul, then the golem.
-The lines are from the team's script. Lines the MC and Elowen say during a fight
-aren't here, since they belong to the battle screen.
+Act 2 (the forest), in order: meeting Elowen, the ghoul, then the golem.
+The lines are from the team's script. Each fight is two steps: the talk, then the fight once
+the player walks up to the monster, so she can change her weapon in between.
+Each chest's quiz opens after the last line of its step, and the step after it reacts to what was inside.
  */
 public class Act2 {
     private static final double START = 0.1;
     private static final double ELOWEN = 0.35;
-    private static final double KID = 0.65;
+    private static final double TALK = 0.45; // talks before a fight end here, so the player can still change weapons
     private static final double GHOUL = 0.6;
     private static final double GOLEM = 0.6;
-    private static final double EARL = 0.8;
     private static final double EXIT = 0.9;
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
         new StoryStep(ELOWEN, "ELOWEN", null, List.of(
-            new Line("MC", "Nakalabas din! Where are we?"),
-            new Line("Omnis", "I don't know, I'm not a map, am I?"),
-            new Line("MC", "And you call yourself the book of knowledge..."),
-            new Line("Female Guide", "Who's there? Who are you?!"),
-            new Line("MC", "Relax! I just got out of that dungeon... I'm harmless! *stomach growls*"),
-            new Line("Female Guide", "HAHA! What was that?!"),
-            new Line("MC", "I can't help it, I haven't eaten since I got here."),
-            new Line("Elowen", "Let me give you some food, I'm Elowen, I'm from the Kingdom of Eleves, Sylvara. How about you?"),
-            new Line("MC", "I'm from the Philippines..."),
-            new Line("Elowen", "Philippines? I haven't heard of that place before!"),
-            new Line("MC", "I'm from another world, even I don't know how I got here."),
-            new Line("Elowen", "Ah, so you're an otherworlder, I'm assuming you don't know your way around?"),
-            new Line("MC", "Yeah..."),
-            new Line("Elowen", "How about you come with me? I'm travelling to the kingdom of Valtoria, it's a pretty big kingdom, I'm pretty sure you can find everything you're looking for there!"),
-            new Line("MC", "Thanks, as a token of appreciation I can give you this water bow that I found in the dungeon. Let's go!"))),
-
-        new StoryStep(KID, "KID", null, List.of(
-            new Line("Kid", "*crying*"),
-            new Line("MC", "Bakit ka naiyak, bata?"),
-            new Line("Kid", "My brother, he got lost in the forest while foraging... Please help my brother..."),
-            new Line("Elowen", "Don't worry, kid. We're gonna find your brother."),
-            new Line("MC", "That's right."),
-            new Line("Kid", "Really? Thank you! I last saw him over there!"),
-            new Line("MC", "Let's go..."))),
+            new Line("Player", "Nakalabas din! Where are we?"),
+            new Line("Omnis", "I don't know, hindi ako mapa, 'no! Knowledge ang meron ako, hindi GPS."),
+            new Line("Player", "And you call yourself the book of knowledge..."),
+            new Line("Female Guide", "Who's there? Sino ka?!"),
+            new Line("Player", "Relax! Kakalabas ko lang ng dungeon na 'yon... I'm harmless! *stomach growls*"),
+            new Line("Female Guide", "HAHA! Ano 'yon?!"),
+            new Line("Player", "I can't help it, wala pa akong kain since I got here."),
+            new Line("Elowen", "Let me give you some food. I'm Elowen, from Sylvara, a kingdom of elves. Ikaw?"),
+            new Line("Player", "Taga-Pilipinas ako..."),
+            new Line("Elowen", "Philippines? Ngayon ko lang narinig 'yan!"),
+            new Line("Player", "Galing ako sa ibang mundo. Even I don't know kung paano ako napunta dito."),
+            new Line("Elowen", "Ah, otherworlder ka pala. I'm assuming hindi mo alam ang daan?"),
+            new Line("Player", "Yeah..."),
+            new Line("Elowen", "Sumama ka na lang sa akin! Papunta ako sa kingdom of Valtoria, malaki 'yon, I'm pretty sure makikita mo doon lahat ng hinahanap mo!"),
+            new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))),
 
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
     ));
 
     public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
+        new StoryStep(TALK, "GHOUL", null, List.of(
+            new Line("", "*Bushes rustle*"),
+            new Line("Elowen", "A ghoul! Get behind me."),
+            new Line("Player", "Tsk, another enemy. Let me use my earth hammer..."),
+            new Line("Omnis", "Wait lang! That's a Grave Ghoul, Earth element. Earth din ang hammer mo, so walang advantage laban sa armor niya. Tumingin ka sa entry ng Grave Ghoul para malaman kung anong p'wedeng i-edit sa kan'ya."),
+            new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL + StoryStep.SPRITE_GAP),
+
         new StoryStep(GHOUL, "GHOUL", Encounters.E3, List.of(
-            new Line("Elowen", "A ghoul! Get behind me, kid."),
-            new Line("MC", "Tsk, another enemy, let me use my earth hammer..."),
-            new Line("Omnis", "That's a ghoul, it is strong against blunt weapons because of its armor. But using your code blocks, you can change its attributes to match the weapons you got earlier."))),
+            new Line("Player", "Okay, ready na ako!"))),
 
         new StoryStep(GHOUL, "CHEST", null, Chests.GHOUL, List.of(
-            new Line("Elowen", "I got it!... I killed it!"),
-            new Line("MC", "Let's open the chest... of course a quiz again..."),
+            new Line("Player", "It worked! I won!"),
+            new Line("Elowen", "Ang galing mo!"),
+            new Line("Player", "Let's open the chest... of course, quiz na naman..."))),
+
+        new StoryStep(GHOUL, "CHEST", null, List.of( // after the quiz
             new Line("Elowen", "A windcharged gauntlet!"),
-            new Line("MC", "And some codeblocks, nice! Let's move further so we can find her brother."))),
+            new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))),
 
         new StoryStep(EXIT, "", null, List.of())
     ));
 
     public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "forest", "VALTORIA ROAD", true, false, START, List.of(
-        new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
-            new Line("Kid", "*loud scream*"),
+        new StoryStep(TALK, "GOLEM", null, List.of(
+            new Line("", "*Loud thuds*"),
+            new Line("Player", "Ano 'yon? May nangyayari ata do'n!"),
             new Line("Elowen", "Over there!"),
-            new Line("MC", "What the hell is that!"),
-            new Line("Omnis", "That's a Golem, no weaknesses found. But it can be turned into an Earth Golem which is weak against wind elements."),
-            new Line("MC", "Perfect time to use the wind gauntlet I got! Let me use the codeblocks!"))),
+            new Line("Player", "Ano 'yan?!"),
+            new Line("Omnis", "That's a Storm Golem, Wind element. Wala sa mga weapon mo ang malakas laban sa Wind. You have to turn it into another variant."),
+            new Line("Player", "Perfect, may mga codeblocks pa ako! I'll use it to edit!"),
+            new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP),
+
+        new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
+            new Line("Player", "Here I go!"))),
 
         new StoryStep(GOLEM, "CHEST", null, Chests.GOLEM, List.of(
-            new Line("Elowen", "You did it! You killed the golem!"),
-            new Line("MC", "Hahh... Right... Let me open the chest... I better get something good considering I almost died."),
-            new Line("MC", "AHH! NO WEAPONS?! MALAS!"),
-            new Line("Elowen", "It's okay, at least you got some codeblocks, let's go to Valtoria now."))),
+            new Line("Elowen", "You did it! Natalo mo ang golem!"),
+            new Line("Player", "Hahh... Right... Let me open the chest... Sana maganda 'to, ang hirap ng laban na 'yon."))),
 
-        new StoryStep(EARL, "EARL", null, List.of(
-            new Line("Kid", "Earl! I was worried about you!"),
-            new Line("Earl", "Thank you for helping me and my sister, this is Misha. I did not mean to eavesdrop but I heard you guys are going to Valtoria, we can guide you there."),
-            new Line("Elowen", "Really?"),
-            new Line("Earl", "Yes, me and my sister are both from Valtoria, consider it as a repayment for saving me."),
-            new Line("Elowen", "Thank you, let's go!"),
-            new Line("MC", "Yeah..."))),
+        new StoryStep(GOLEM, "CHEST", null, List.of( // after the quiz
+            new Line("Player", "AHH! NO WEAPONS?! MALAS!"),
+            new Line("Elowen", "Okay lang 'yan, at least may codeblocks. Tara na sa Valtoria."),
+            new Line("Player", "Yeah..."))),
 
         new StoryStep(EXIT, "", null, List.of())
     ));
