@@ -16,6 +16,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.util.Duration;
+import sounds.Sounds;
 import story.Line;
 
 /*
@@ -28,6 +29,7 @@ public class DialoguePanel extends BorderPane {
     private static final int FACE_WIDTH = 110;
     private static final int TEXT_SIZE = 18;
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller streams faster
+    private static final int BLIP_EVERY = 2;
 
     // The player's head, cut out of her standing sprite
     private static final Rectangle2D HEAD = new Rectangle2D(
@@ -40,6 +42,8 @@ public class DialoguePanel extends BorderPane {
     private final Text streamedText = new Text();
     private final Text hiddenText = new Text();
     private final Timeline streaming = new Timeline(new KeyFrame(LETTER_TIME, e -> streamLetter()));
+    private double pitch = 1.0;
+    private int lettersSpoken = 0;
 
     public DialoguePanel() {
         setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
@@ -73,6 +77,16 @@ public class DialoguePanel extends BorderPane {
 
     public void showLine(Line line) {
         speaker.setText(line.speaker());
+        pitch = switch (line.speaker()) {
+            case "Omnis" -> 0.7;
+            case "Great Wolf" -> 0.6;
+            case "Earl" -> 0.85;
+            case "Knights" -> 0.9;
+            case "Elowen", "Female Guide", "Misha" -> 1.2;
+            case "Kid" -> 1.5;
+            default -> 1.0;
+        };
+        lettersSpoken = 0;
         ImageView picture = switch (line.speaker()) {
             case "Player" -> face;
             default -> null; // no art yet
@@ -104,7 +118,11 @@ public class DialoguePanel extends BorderPane {
             streaming.stop();
             return;
         }
-        streamedText.setText(streamedText.getText() + rest.charAt(0));
+        char letter = rest.charAt(0);
+        streamedText.setText(streamedText.getText() + letter);
         hiddenText.setText(rest.substring(1));
+        if (Character.isLetterOrDigit(letter) && lettersSpoken++ % BLIP_EVERY == 0) {
+            Sounds.play("dialog", pitch);
+        }
     }
 }
