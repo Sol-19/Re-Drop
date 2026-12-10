@@ -33,8 +33,7 @@ public class BattleState implements GameState, BattleListener {
 
     public BattleState(GameController game) {
         this.game = game;
-        // Temporary: skips the fight and counts as a win, for testing
-        screen.setOnSkip(game::showExploration);
+        screen.setOnSkip(this::skip);
         screen.setOnAttack(this::attack);
         screen.setOnTryAgain(this::tryAgain);
         screen.setOnVariantTyped(this::changeVariant);
@@ -151,6 +150,12 @@ public class BattleState implements GameState, BattleListener {
         } else if (battle.isOver()) {
             screen.showBattleFailed();
         }
+    }
+
+    // Temporary: skips the fight and counts as a win, for testing. The player's HP is refilled like after a real win
+    private void skip() {
+        player.setHealthPoints(player.getMaxHealthPoints());
+        game.showExploration();
     }
 
     private void tryAgain() {

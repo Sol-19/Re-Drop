@@ -305,6 +305,7 @@ public abstract class Fight {
         result = ending;
         if (ending == BattleResult.VICTORY) {
             healPlayer();
+            events.playerChanged(player);
         }
         events.battleEnded(ending);
     }
