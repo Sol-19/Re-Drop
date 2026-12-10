@@ -1,6 +1,7 @@
 package graphics.panels.exploration;
 
 import entities.Player;
+import graphics.assets.CodeBlock;
 import graphics.assets.HealthBar;
 import graphics.assets.Sprites;
 import javafx.beans.binding.Bindings;
@@ -19,6 +20,7 @@ The player's HP and Code Blocks while exploring, and the backpack that opens the
  */
 public class PlayerInfoPanel extends HBox {
     private static final int BACKPACK_HEIGHT = 60; // twice its size in pixels, so it stays sharp
+    private static final int CODE_BLOCK_HEIGHT = 64; // its own size in pixels, so it stays sharp
     private static final int HEALTH_BAR_SCALE = 2; // smaller than in battle, so it doesn't crowd the scene
 
     // Only a picture, with no wooden frame. It lights up a little while the mouse is over it
@@ -41,13 +43,18 @@ public class PlayerInfoPanel extends HBox {
         inventoryButton.setPadding(new Insets(2));
         inventoryButton.backgroundProperty().bind(
                 Bindings.when(inventoryButton.hoverProperty()).then(HOVERED).otherwise(CLEAR));
+        ImageView codeBlock = new ImageView(Sprites.loadUnscaled(CodeBlock.PICTURE));
+        codeBlock.setSmooth(false);
+        codeBlock.setPreserveRatio(true);
+        codeBlock.setFitHeight(CODE_BLOCK_HEIGHT);
+        codeBlocks.setGraphic(codeBlock); // the picture, then how many
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         getChildren().addAll(health, codeBlocks, inventoryButton);
     }
 
     public void showPlayer(Player player) {
         health.show(player);
-        codeBlocks.setText("Code Blocks: " + player.getCodeBlocks());
+        codeBlocks.setText("x" + player.getCodeBlocks());
     }
 
     public void setOnInventory(Runnable action) {

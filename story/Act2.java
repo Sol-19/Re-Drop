@@ -14,8 +14,8 @@ public class Act2 {
     private static final double START = 0.1;
     private static final double ELOWEN = 0.35;
     private static final double TALK = 0.45; // talks before a fight end here, so the player can still change weapons
-    private static final double GHOUL = 0.6;
     private static final double GHOUL_SPRITE = 0.8;
+    private static final double GHOUL = GHOUL_SPRITE - StoryStep.SPRITE_GAP; // stops in front of it, like every other monster
     private static final double GOLEM = 0.6;
 
     public static final StoryScene FOREST = new StoryScene("Act 2: Forest", "forest-rock", "forest", true, false, START, List.of(

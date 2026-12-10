@@ -6,6 +6,7 @@ import graphics.assets.Sprites;
 import graphics.assets.Wood;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -18,6 +19,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
@@ -99,9 +101,11 @@ public class DecisionsPanel extends VBox {
 
     private void dragCodeBlock(CodeBlock block) {
         Dragboard drag = block.startDragAndDrop(TransferMode.MOVE);
-        drag.setDragView(block.snapshot(null, null)); // the picture that follows the mouse
+        SnapshotParameters clear = new SnapshotParameters();
+        clear.setFill(Color.TRANSPARENT); // only the block, not a white square around it
+        drag.setDragView(block.snapshot(clear, null)); // the picture that follows the mouse
         ClipboardContent content = new ClipboardContent();
-        content.putString(block.getText()); // JavaFX cancels the drag if it carries nothing
+        content.putString(CodeBlock.PICTURE); // JavaFX cancels the drag if it carries nothing
         drag.setContent(content);
     }
 }
