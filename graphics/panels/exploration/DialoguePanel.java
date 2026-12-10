@@ -49,6 +49,8 @@ public class DialoguePanel extends BorderPane {
             0, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
     private static final Rectangle2D NARRATOR_HEAD = new Rectangle2D(
             6 * Sprites.SCALE, 0, 50 * Sprites.SCALE, 38 * Sprites.SCALE);
+    private static final Rectangle2D WOLF_HEAD = new Rectangle2D(
+            54 * Sprites.SCALE, 22 * Sprites.SCALE, 24 * Sprites.SCALE, 26 * Sprites.SCALE);
 
     // How many pixels tall their sprites are
     private static final int ELOWEN_HEIGHT = 54;
@@ -61,6 +63,7 @@ public class DialoguePanel extends BorderPane {
     private final ImageView elowenFace = createFace(Sprites.load("people/elowen/idle1", ELOWEN_HEIGHT), ELOWEN_HEAD);
     private final ImageView knightFace = createFace(Sprites.load("people/knight/idle1", KNIGHT_HEIGHT), KNIGHT_HEAD);
     private final ImageView narratorFace = createFace(Sprites.load("people/narrator", NARRATOR_HEIGHT), NARRATOR_HEAD);
+    private final ImageView wolfFace = createFace(Sprites.load("monsters/Wolf/GaleWolf/idle1"), WOLF_HEAD);
     private final ImageView chestPicture = createFace(Sprites.load("chest/closed", CHEST_HEIGHT), null); // all of it
     private final ImageView book = new ImageView(Sprites.load("omnis/closed", BOOK_PIXELS_TALL));
     private final Label speaker = new Label();
@@ -75,6 +78,7 @@ public class DialoguePanel extends BorderPane {
         setStyle(Wood.PANEL_STYLE);
         setPadding(new Insets(12));
 
+        wolfFace.setScaleX(1); // the wolf is drawn facing right, so it already looks toward the words
         book.setViewport(BOOK);
         book.setPreserveRatio(true);
         book.fitHeightProperty().bind(portrait.heightProperty().multiply(BOOK_SIZE));
@@ -115,7 +119,7 @@ public class DialoguePanel extends BorderPane {
         speaker.setText(line.speaker());
         pitch = switch (line.speaker()) {
             case "Omnis", "Encyclopedia", "Chest" -> 0.7;
-            case "Great Wolf" -> 0.6;
+            case "Gale Wolf" -> 0.6;
             case "Earl" -> 0.85;
             case "Knights" -> 0.9;
             case "Elowen", "Female Guide", "Misha" -> 1.2;
@@ -127,6 +131,7 @@ public class DialoguePanel extends BorderPane {
             case "Player" -> playerFace;
             case "Elowen", "Female Guide" -> elowenFace;
             case "Knights" -> knightFace;
+            case "Gale Wolf" -> wolfFace;
             case "Chest" -> chestPicture;
             case "Omnis", "Encyclopedia" -> book;
             case "" -> narratorFace; // tells what happens

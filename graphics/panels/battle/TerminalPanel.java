@@ -79,12 +79,13 @@ public class TerminalPanel extends StackPane {
         onAbilityTyped = action;
     }
 
-    // Call this again whenever the monster's variant, abilities or HP change
-    public void showMonster(Monster monster) {
+    // Call this again whenever the monster's variant, abilities or HP change.
+    // The class name is what comes after "class", for example Ghoul_01
+    public void showMonster(Monster monster, String className) {
         String variant = monster.getVariant().getName();
 
         codeArea.getChildren().clear();
-        addCode("class " + monster.getSpecies() + "_01 extends ");
+        addCode("class " + className + " extends ");
         acceptCodeBlock(addEditable(variant), name -> onVariantTyped.accept(name));
         addCode("\n        implements");
         addAbilities(monster);

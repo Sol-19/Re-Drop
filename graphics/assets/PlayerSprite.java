@@ -33,6 +33,7 @@ public class PlayerSprite extends ImageView {
     private static final Duration BREATH_TIME = Duration.millis(500); // the same tempo as the monsters' idle
     private static final double LOW_HEALTH = 0.3;       // at or below this part of her max HP, she's hurt
     private static final double ARROW_RAISE = -3.0 / 64; // the arrow on her bow is 3 pixels above the middle of arrow.png
+    private static final double ARROW_SIZE = 0.5;        // the arrow is drawn at this part of her size
     private static final double FLIGHT_HEIGHT = 0.3;    // how high she flies when she's thrown, as part of her height
     private static final Duration HURT_TIME = Duration.seconds(0.2);   // the hurt sprite before she's thrown
     private static final Duration LYING_TIME = Duration.seconds(2);    // how long she lies there before getting up
@@ -123,11 +124,13 @@ public class PlayerSprite extends ImageView {
         attack.play();
     }
 
-    // The arrow leaves from where it's drawn on her bow, at the same pixel size as her
+    // The arrow leaves from where it's drawn on her bow: its middle stays on the same spot at any size
     private void shoot(Projectile arrow, double distance, Runnable onHit) {
-        arrow.setFitHeight(getFitHeight());
+        double size = getFitHeight();
+        arrow.setFitHeight(size * ARROW_SIZE);
+        double shrink = (1 - ARROW_SIZE) / 2; // the space the smaller arrow leaves on each side
         Bounds bounds = getBoundsInParent();
-        arrow.fireArrow(bounds.getMinX(), bounds.getMinY() + ARROW_RAISE * getFitHeight(), distance, onHit);
+        arrow.fireArrow(bounds.getMinX() + shrink * size, bounds.getMinY() + (shrink + ARROW_RAISE) * size, distance, onHit);
     }
 
     // Shows that she's hurt for a moment, then runs onFinished

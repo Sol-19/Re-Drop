@@ -26,9 +26,9 @@ public class PlayerControlPanel extends HBox {
         getChildren().addAll(decisionsPanel, terminalPanel, omnisPanel);
     }
 
-    public void showFighters(Player player, Monster monster) {
+    public void showFighters(Player player, Monster monster, String className) {
         decisionsPanel.showCodeBlocks(player.getCodeBlocks());
-        terminalPanel.showMonster(monster);
+        terminalPanel.showMonster(monster, className);
     }
 
     public void setOnAttack(Runnable action) {
