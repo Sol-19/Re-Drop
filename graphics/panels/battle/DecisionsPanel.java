@@ -1,6 +1,7 @@
 package graphics.panels.battle;
 
 import graphics.assets.CodeBlock;
+import graphics.assets.Fonts;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,7 +33,7 @@ public class DecisionsPanel extends VBox {
         setSpacing(6);
         setPadding(new Insets(10));
 
-        attackButton.setFont(Font.font(ATTACK_FONT_SIZE));
+        attackButton.setFont(Font.font(Fonts.TEXT, ATTACK_FONT_SIZE));
         attackButton.setMaxWidth(Double.MAX_VALUE); // lets it stretch to the panel's width
         attackButton.setFocusTraversable(false); // so Space can't attack by accident
 
