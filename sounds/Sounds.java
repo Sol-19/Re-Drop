@@ -25,6 +25,10 @@ public class Sounds {
         effects.computeIfAbsent(name, n -> new AudioClip(url("sfx/" + n + ".wav"))).play();
     }
 
+    public static void play(String name, double rate) {
+        effects.computeIfAbsent(name, n -> new AudioClip(url("sfx/" + n + ".wav"))).play(1.0, 0.0, rate, 0.0, 0);
+    }
+
     public static void playMusic(String name) {
         if (name.equals(musicName)) {
             return;
