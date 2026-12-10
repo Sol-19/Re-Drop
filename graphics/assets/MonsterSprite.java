@@ -23,6 +23,7 @@ public class MonsterSprite extends ImageView {
     private static final double SLIME_FEET = 63.0 / 64; // where the sprite touches the ground, as part of its height
     private static final double GOLEM_FEET = 61.0 / 69;
     private static final double OTHER_FEET = 60.0 / 64;
+    private static final double GOLEM_SCALE = 1.5; // how many times bigger a golem is drawn than the others
     private static final int SHAKES = 8; // even, so it ends where it started
 
     private Image[] frames;
@@ -31,6 +32,7 @@ public class MonsterSprite extends ImageView {
     private Image windUp; // shown during the lunge, or null to keep idling
     private double gap; // the empty space in front of this monster
     private double feet;
+    private double scale = 1;
     private boolean drawnFacingRight;
     private boolean glitched;
     private int current = 0;
@@ -47,6 +49,7 @@ public class MonsterSprite extends ImageView {
         String folder = "monsters/" + species + "/" + variant.getName();
         attacking = Sprites.load(folder + "/attack");
         windUp = species == Species.GOLEM ? Sprites.load(folder + "/windup") : null;
+        scale = species == Species.GOLEM ? GOLEM_SCALE : 1;
         double feet = switch (species) {
             case SLIME -> SLIME_FEET;
             case GOLEM -> GOLEM_FEET;
@@ -74,6 +77,11 @@ public class MonsterSprite extends ImageView {
 
     public void faceRight() {
         setScaleX(drawnFacingRight ? 1 : -1);
+    }
+
+    // Sizes the monster next to a player whose sprite is this tall. Call this again after show(), since a golem is bigger
+    public void fitTo(double playerHeight) {
+        setFitHeight(playerHeight * scale);
     }
 
     // How far down the sprite its feet are, so it can stand on the ground

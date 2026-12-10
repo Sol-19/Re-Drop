@@ -204,9 +204,8 @@ public class ExplorationPanel extends StackPane {
         world.getChildren().add(background);
     }
 
-    // As tall as the player's sprite, so their pixels are the same size
     private void addMonster() {
-        monster.setFitHeight(PLAYER_SIZE * getHeight());
+        monster.fitTo(PLAYER_SIZE * getHeight());
         double center = (aheadX + MONSTER_WIDTH / 2) * getWidth();
         double width = monster.getLayoutBounds().getWidth();
         monster.relocate(center - width / 2, (1 - GROUND_HEIGHT) * getHeight() - monster.getFeetY());
