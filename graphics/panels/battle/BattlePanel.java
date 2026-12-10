@@ -10,6 +10,7 @@ import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
 import graphics.assets.Projectile;
 import graphics.assets.Sprites;
+import graphics.assets.Wood;
 import items.weapons.Weapon;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
@@ -60,6 +61,7 @@ public class BattlePanel extends StackPane {
         setStyle("-fx-border-color: #404040; -fx-border-width: 3;");
         setMinHeight(0); // so a long message never makes the arena taller
 
+        Wood.styleButton(skipButton);
         skipButton.setFocusTraversable(false); // so Space can't skip the battle by accident
         message.setStyle("-fx-background-color: #303030; -fx-text-fill: white; -fx-padding: 6 16;");
         message.setMinHeight(Region.USE_PREF_SIZE); // always shows every line

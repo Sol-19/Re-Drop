@@ -3,7 +3,6 @@ package controller;
 import battle.encounters.Encounter;
 import graphics.assets.Sprites;
 import graphics.screens.FadePanel;
-import java.nio.file.Path;
 import javafx.scene.ImageCursor;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
@@ -21,7 +20,6 @@ state's screen, and passes every key press to it. The screen fades to black betw
 public class GameController {
     private static final int WIDTH = 1280;
     private static final int HEIGHT = 720;
-    private static final String STYLE = Path.of("graphics/assets/style.css").toUri().toString();
 
     // Created once, so a screen keeps its contents when the player comes back to it
     private final GameState title = new TitleState();
@@ -35,7 +33,6 @@ public class GameController {
 
     public GameController() {
         scene = new Scene(root, WIDTH, HEIGHT);
-        scene.getStylesheets().add(STYLE);
         scene.setCursor(new ImageCursor(Sprites.loadUnscaled("cursor"))); // stays when the screen changes
         scene.setOnKeyPressed(e -> {
             if (!black.isFading()) {

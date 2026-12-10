@@ -3,6 +3,7 @@ package graphics.panels.exploration;
 import entities.Player;
 import graphics.assets.Fonts;
 import graphics.assets.PlayerSprite;
+import graphics.assets.Wood;
 import items.weapons.Weapon;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
@@ -25,7 +26,7 @@ public class InventoryPanel extends VBox {
     private Consumer<Weapon> onWeaponChosen;
 
     public InventoryPanel() {
-        getStyleClass().add("dark-wood");
+        setStyle(Wood.PANEL_STYLE);
         setSpacing(10);
         setPadding(new Insets(12));
         setAlignment(Pos.CENTER);
@@ -49,6 +50,7 @@ public class InventoryPanel extends VBox {
             picture.setFitHeight(PICTURE_HEIGHT);
 
             ToggleButton button = new ToggleButton(weapon.toString(), picture);
+            Wood.styleButton(button);
             button.setContentDisplay(ContentDisplay.TOP); // the picture goes above the name
             button.setSelected(weapon == player.getEquippedWeapon());
             button.setFocusTraversable(false); // the keyboard is for walking and dialogue

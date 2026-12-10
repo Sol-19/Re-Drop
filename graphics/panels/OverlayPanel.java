@@ -1,5 +1,6 @@
 package graphics.panels;
 
+import graphics.assets.Wood;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -18,6 +19,7 @@ public class OverlayPanel extends StackPane {
 
     public OverlayPanel() {
         Button closeButton = new Button("X");
+        Wood.styleButton(closeButton);
         closeButton.setOnAction(e -> setVisible(false));
         StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
 

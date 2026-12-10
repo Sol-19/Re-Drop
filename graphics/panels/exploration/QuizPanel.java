@@ -1,6 +1,7 @@
 package graphics.panels.exploration;
 
 import graphics.assets.Fonts;
+import graphics.assets.Wood;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -11,6 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import quiz.Question;
 import quiz.Quiz;
 
@@ -26,8 +28,8 @@ public class QuizPanel extends VBox {
     private static final int PADDING = 16;
     private static final int TEXT_SIZE = 20;
     private static final int MAX_WIDTH = 700;
-    private static final String RIGHT_STYLE = "-fx-background-color: #66bb6a;";
-    private static final String WRONG_STYLE = "-fx-background-color: #ef5350;";
+    private static final Color RIGHT_COLOR = Color.web("#66bb6a");
+    private static final Color WRONG_COLOR = Color.web("#ef5350");
 
     private final Label prompt = new Label();
     private final FlowPane choices = new FlowPane(SPACING, ROW_SPACING);
@@ -42,14 +44,14 @@ public class QuizPanel extends VBox {
     private Runnable onClosed;
 
     public QuizPanel() {
-        getStyleClass().add("dark-wood");
-        setStyle("-fx-font-size: " + TEXT_SIZE + ";");
+        setStyle(Wood.PANEL_STYLE + "-fx-font-size: " + TEXT_SIZE + ";");
         setSpacing(SPACING);
         setPadding(new Insets(PADDING));
         setAlignment(Pos.CENTER);
         setMaxSize(MAX_WIDTH, Region.USE_PREF_SIZE); // only as big as what's inside
         prompt.setWrapText(true);
         choices.setAlignment(Pos.CENTER);
+        Wood.styleButton(continueButton);
         continueButton.setFocusTraversable(false); // Z, Space and Enter go to the game, not the button
         continueButton.setOnAction(e -> close());
         Label title = new Label("Chest Quiz");
@@ -71,6 +73,7 @@ public class QuizPanel extends VBox {
         for (int i = 0; i < question.choices().size(); i++) {
             int choice = i; // the lambda needs a variable that doesn't change
             Button button = new Button(question.choices().get(i));
+            Wood.styleButton(button);
             button.setFocusTraversable(false);
             button.setOnAction(e -> answer(choice));
             choiceButtons.add(button);
@@ -89,11 +92,11 @@ public class QuizPanel extends VBox {
         }
         boolean right = quiz.answer(choice);
         choices.setMouseTransparent(true); // one answer only; the buttons keep their colors
-        choiceButtons.get(question.correctIndex()).setStyle(RIGHT_STYLE);
+        Wood.colorButton(choiceButtons.get(question.correctIndex()), RIGHT_COLOR);
         if (right) {
             result.setText("Correct!");
         } else {
-            choiceButtons.get(choice).setStyle(WRONG_STYLE);
+            Wood.colorButton(choiceButtons.get(choice), WRONG_COLOR);
             result.setText("Wrong! The answer was \"" + question.choices().get(question.correctIndex()) + "\".");
         }
         reward.setText("You got: " + onAnswered.apply(quiz));

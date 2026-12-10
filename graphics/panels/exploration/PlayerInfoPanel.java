@@ -3,11 +3,15 @@ package graphics.panels.exploration;
 import entities.Player;
 import graphics.assets.HealthBar;
 import graphics.assets.Sprites;
+import javafx.beans.binding.Bindings;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 
 /*
 Summary:
@@ -15,6 +19,10 @@ The player's HP and Code Blocks while exploring, and the backpack that opens the
  */
 public class PlayerInfoPanel extends HBox {
     private static final int BACKPACK_HEIGHT = 60; // twice its size in pixels, so it stays sharp
+
+    // Only a picture, with no wooden frame. It lights up a little while the mouse is over it
+    private static final Background CLEAR = Background.fill(Color.TRANSPARENT);
+    private static final Background HOVERED = Background.fill(Color.rgb(255, 255, 255, 0.15));
 
     private final HealthBar health = new HealthBar();
     private final Label codeBlocks = new Label();
@@ -28,7 +36,10 @@ public class PlayerInfoPanel extends HBox {
         backpack.setPreserveRatio(true);
         backpack.setFitHeight(BACKPACK_HEIGHT);
         inventoryButton.setGraphic(backpack);
-        inventoryButton.getStyleClass().add("icon-button");
+        inventoryButton.setTextFill(Color.WHITE);
+        inventoryButton.setPadding(new Insets(2));
+        inventoryButton.backgroundProperty().bind(
+                Bindings.when(inventoryButton.hoverProperty()).then(HOVERED).otherwise(CLEAR));
         inventoryButton.setFocusTraversable(false); // the keyboard is for walking and dialogue
         getChildren().addAll(health, codeBlocks, inventoryButton);
     }

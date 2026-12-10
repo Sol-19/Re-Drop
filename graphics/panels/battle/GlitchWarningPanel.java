@@ -1,5 +1,6 @@
 package graphics.panels.battle;
 
+import graphics.assets.Wood;
 import graphics.panels.OverlayPanel;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -17,6 +18,8 @@ public class GlitchWarningPanel extends OverlayPanel {
     private final Button cancelButton = new Button("Cancel");
 
     public GlitchWarningPanel() {
+        Wood.styleButton(castButton);
+        Wood.styleButton(cancelButton);
         cancelButton.setOnAction(e -> setVisible(false));
         HBox buttons = new HBox(12, castButton, cancelButton);
         buttons.setAlignment(Pos.CENTER);

@@ -2,6 +2,7 @@ package graphics.panels.battle;
 
 import entities.Monster;
 import entities.Player;
+import graphics.assets.Wood;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.scene.layout.HBox;
@@ -21,7 +22,7 @@ public class PlayerControlPanel extends HBox {
         omnisPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
         setHgrow(terminalPanel, Priority.ALWAYS);
         setSpacing(10);
-        getStyleClass().add("dark-wood");
+        setStyle(Wood.PANEL_STYLE);
         getChildren().addAll(decisionsPanel, terminalPanel, omnisPanel);
     }
 
