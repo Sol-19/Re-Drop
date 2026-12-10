@@ -56,16 +56,19 @@ public class OmnisPagePanel extends OverlayPanel {
         });
     }
 
-    // Adds the monster's page the first time it's met. It's the page the book opens on
-    public void meet(String enemyName) {
+    // Adds the monster's page the first time it's met. It's the page the book opens on.
+    // Returns true only when the page is new
+    public boolean meet(String enemyName) {
         if (!ENTRIES.contains(enemyName)) {
-            return;
+            return false;
         }
         fighting = enemyName;
-        if (!pages.contains(enemyName)) {
-            pages.add(enemyName);
-            pages.sort(Comparator.comparingInt(ENTRIES::indexOf));
+        if (pages.contains(enemyName)) {
+            return false;
         }
+        pages.add(enemyName);
+        pages.sort(Comparator.comparingInt(ENTRIES::indexOf));
+        return true;
     }
 
     @Override
