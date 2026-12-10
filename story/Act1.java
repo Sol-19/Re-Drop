@@ -17,7 +17,7 @@ public class Act1 {
     private static final double BEHIND = 0.33; // the slime sneaks up behind the player
     private static final double WOLF_ROOM_START = 0.1;
     private static final double WOLF = 0.7;
-    private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the Air Slime fight
+    private static final int OMNIS_CODE_BLOCKS = 3; // Omnis's gift before the Air Slime fight
 
     public static final StoryScene SLIME_ROOM = new StoryScene("Act 1: Slime Room", "dungeon-rubble", "dungeon", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
