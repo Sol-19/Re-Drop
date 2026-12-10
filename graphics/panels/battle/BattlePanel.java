@@ -111,10 +111,10 @@ public class BattlePanel extends StackPane {
         placeFighters();
     }
 
-    // White wood, so it's readable over the arena
+    // Wood, so it's readable over the arena
     private VBox infoBox(Node... contents) {
         VBox box = new VBox(contents);
-        box.setStyle(Wood.WHITE_PANEL_STYLE);
+        box.setStyle(Wood.PANEL_STYLE);
         box.setPadding(INFO_PADDING);
         box.setMaxHeight(Region.USE_PREF_SIZE); // only as tall as what's inside
         return box;
