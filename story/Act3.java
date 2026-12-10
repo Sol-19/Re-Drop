@@ -18,7 +18,7 @@ public class Act3 {
     private static final double EXIT = 0.9;
     private static final int OMNIS_CODE_BLOCKS = 10; // Omnis's gift before the Chimera fight
 
-    public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "VALTORIA BACKGROUND", "valtoria", "END", true, false, START, List.of(
+    public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "valtoria", "valtoria", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Elowen", "We're here..."),
             new Line("", "*Distant screams*"),

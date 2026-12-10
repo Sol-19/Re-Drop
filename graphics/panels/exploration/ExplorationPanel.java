@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -37,6 +38,7 @@ public class ExplorationPanel extends StackPane {
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private final Pane world = new Pane();
+    private final ImageView background = new ImageView();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
     private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
@@ -45,7 +47,6 @@ public class ExplorationPanel extends StackPane {
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
     private final Label area = new Label();
-    private final Label background = new Label();
 
     private StoryScene scene;
     private double playerX; // where the player's left side is drawn, as part of the screen's width
@@ -58,7 +59,6 @@ public class ExplorationPanel extends StackPane {
         playerInfo.setOnInventory(this::toggleInventory);
         addBorderedBox(playerInfo, Pos.TOP_LEFT, 12);
         addBorderedBox(area, Pos.TOP_RIGHT, 12);
-        addBorderedBox(background, Pos.TOP_CENTER, 50);
 
         inventory.setVisible(false);
         getChildren().add(inventory); // added last so it's in front of everything
@@ -104,7 +104,7 @@ public class ExplorationPanel extends StackPane {
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
-        background.setText(scene.background());
+        background.setImage(Sprites.loadUnscaled("backgrounds/" + scene.background()));
         drawWorld();
     }
 
@@ -168,7 +168,7 @@ public class ExplorationPanel extends StackPane {
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
-        box.setStyle("-fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
+        box.setStyle("-fx-background-color: white; -fx-border-color: #808080; -fx-padding: 4 10; -fx-font-size: 14;");
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         StackPane.setAlignment(box, position);
         StackPane.setMargin(box, new Insets(top, 12, 0, 12));
@@ -177,8 +177,7 @@ public class ExplorationPanel extends StackPane {
 
     private void drawWorld() {
         world.getChildren().clear();
-        addBox("GROUND", 0, 1 - GROUND_HEIGHT, 1, GROUND_HEIGHT);
-        addSprite(scene.exit(), 0.92, 0.045, 0.25);
+        addBackground();
         scene.scenery().forEach(this::addScenery);
         if (MONSTERS.contains(aheadSprite)) {
             addMonster();
@@ -192,6 +191,19 @@ public class ExplorationPanel extends StackPane {
         player.setFitHeight(PLAYER_SIZE * getHeight());
         world.getChildren().add(player);
         placePlayer();
+    }
+
+    // Fills the screen without stretching, and cuts off the same amount on the left and right.
+    // Every picture's ground is at GROUND_HEIGHT too, so it's lined up with the player's feet
+    private void addBackground() {
+        Image picture = background.getImage();
+        double scale = Math.max(getWidth() / picture.getWidth(), getHeight() / picture.getHeight());
+        double width = picture.getWidth() * scale;
+        double height = picture.getHeight() * scale;
+        background.setFitWidth(width);
+        background.setFitHeight(height);
+        background.relocate((getWidth() - width) / 2, (1 - GROUND_HEIGHT) * (getHeight() - height));
+        world.getChildren().add(background);
     }
 
     // As tall as the player's sprite, so their pixels are the same size
