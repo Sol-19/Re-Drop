@@ -60,9 +60,8 @@ public class Act1 {
             new Line("Player", "Then, what am I supposed to do?!"),
             new Line("Omnis", "You got some codeblocks, right? Use it."),
             new Line("Player", "Right!"),
-            new Line("Omnis", "Turning it into a tidal wolf would make it weak to earth elements..."),
-            new Line("Player", "Making the earth hammer I got, perfect for this match!"),
-            new Line("Omnis", "Don't get cocky, kid. Its Berserk and Fortify will still tear you apart, so fix those too."))),
+            new Line("Omnis", "Take a look at the entries I contain, there should be a hint on what to turn the wolf into. Some elements are extremely effective against other types."),
+            new Line("Player", "Gamit ang earth hammer na nakuha ko, perfect for this match!"))),
 
         new StoryStep(WOLF, "CHEST", null, Chests.WOLF, List.of(
             new Line("Player", "HIYAHH! YES! I defeated it. Time to get the loot from the chest!"),
