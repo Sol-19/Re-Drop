@@ -9,6 +9,7 @@ import items.weapons.Weapon;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
@@ -66,6 +67,14 @@ public class BattlePanel extends BorderPane {
 
     public void setOnSkip(Runnable action) {
         skipButton.setOnAction(e -> action.run());
+    }
+
+    public void setOnMonsterNameClicked(Runnable action) {
+        monsterName.setOnMouseClicked(e -> action.run());
+    }
+
+    public void setMonsterNameClickable(boolean clickable) {
+        monsterName.setCursor(clickable ? Cursor.HAND : Cursor.DEFAULT);
     }
 
     // An empty text hides it

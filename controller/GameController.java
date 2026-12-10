@@ -2,6 +2,7 @@ package controller;
 
 import battle.encounters.Encounter;
 import javafx.scene.Scene;
+import sounds.Sounds;
 import state.BattleState;
 import state.ExplorationState;
 import state.GameState;
@@ -28,6 +29,7 @@ public class GameController {
         scene = new Scene(current.getScreen(), WIDTH, HEIGHT);
         scene.setOnKeyPressed(e -> current.handleKey(e.getCode(), this));
         scene.setOnKeyReleased(e -> current.handleKeyRelease(e.getCode()));
+        Sounds.playMusic("menu");
     }
 
     public Scene getScene() {
@@ -36,6 +38,7 @@ public class GameController {
 
     public void showExploration() {
         exploration.showPlayer(); // the last battle may have changed it
+        exploration.playSceneMusic();
         changeState(exploration);
     }
 

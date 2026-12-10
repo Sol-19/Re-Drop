@@ -16,7 +16,7 @@ public class Act3 {
     private static final double CHIMERA = 0.65;
     private static final double EXIT = 0.9;
 
-    public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "VALTORIA BACKGROUND", "END", true, false, START, List.of(
+    public static final StoryScene VALTORIA = new StoryScene("Act 3: Valtoria", "VALTORIA BACKGROUND", "valtoria", "END", true, false, START, List.of(
         new StoryStep(START, "", null, List.of(
             new Line("Earl", "We're here..."),
             new Line("Misha", "Earl, what's happening?"),

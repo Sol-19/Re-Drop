@@ -9,6 +9,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import quiz.Quiz;
 import rewards.Chest;
+import sounds.Sounds;
 import story.Line;
 import story.StoryProgress;
 import story.StoryStep;
@@ -132,6 +133,11 @@ public class ExplorationState implements GameState {
     private void showScene() {
         playerX = story.getScene().startX();
         screen.showScene(story.getScene());
+        playSceneMusic();
+    }
+
+    public void playSceneMusic() {
+        Sounds.playMusic(story.getScene().music());
     }
 
     // Shows what's ahead in the story

@@ -15,6 +15,7 @@ import graphics.screens.BattleScreen;
 import java.util.function.Supplier;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
+import sounds.Sounds;
 
 /*
 Summary:
@@ -27,6 +28,7 @@ public class BattleState implements GameState, BattleListener {
     private final GameController game;
     private final Player player = Player.getInstance();
     private Fight battle;
+    private String monsterSound;
     private String messages = ""; // everything that happened in the latest move
 
     public BattleState(GameController game) {
@@ -38,14 +40,24 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnVariantTyped(this::changeVariant);
         screen.setOnAbilityTyped(this::changeAbility);
         screen.setOnAbilityTrashed(this::removeAbility);
+        screen.setOnMonsterNameClicked(this::selectNextPart);
     }
 
     // Starts a fight with the monster the player met
     public void startFight(Encounter encounter) {
         battle = encounter.isChimera() ? new ChimeraBattle(player, encounter) : new Battle(player, encounter);
+        monsterSound = encounter.isChimera() ? "Chimera" : battle.getMonster().getSpecies().toString();
+        Sounds.playMusic(encounter.isChimera() ? "boss" : "battle");
         battle.addListener(this);
         screen.showFighters(player, battle.getMonster());
+        screen.setMonsterNameClickable(encounter.isChimera());
         clearMessages();
+    }
+
+    private void selectNextPart() {
+        if (battle instanceof ChimeraBattle chimera && !battle.isOver()) {
+            chimera.selectNextPart();
+        }
     }
 
     // ---- The player's turn: attack, or edit the monster ----
@@ -56,7 +68,12 @@ public class BattleState implements GameState, BattleListener {
             onMessage("It floats beyond your reach! Change its form with a Code Block.");
             return;
         }
-        screen.playAttack(player.getEquippedWeapon(), battle::playerAttack, this::finishTurn);
+        screen.playAttack(player.getEquippedWeapon(), this::playerHit, this::finishTurn);
+    }
+
+    private void playerHit() {
+        Sounds.play("attack/" + player.getEquippedWeapon().getName());
+        battle.playerAttack();
     }
 
     private void changeVariant(String name) {
@@ -99,8 +116,12 @@ public class BattleState implements GameState, BattleListener {
                 onMessage(message);
                 checkResult(); // still the player's turn, unless she's stuck now
             }
-            case WARNED -> screen.askToGlitch(() -> tryEdit(change, message)); // trying it again glitches the monster
+            case WARNED -> {
+                Sounds.play("error");
+                screen.askToGlitch(() -> tryEdit(change, message)); // trying it again glitches the monster
+            }
             case GLITCHED -> {
+                Sounds.play("error");
                 onMessage("The spell breaks, and the monster is corrupted!");
                 finishTurn();
             }
@@ -119,6 +140,7 @@ public class BattleState implements GameState, BattleListener {
 
     private void monsterHit() {
         clearMessages(); // so the player's hit and the monster's hit show one at a time
+        Sounds.play("monster/" + monsterSound);
         battle.monsterTurn();
     }
 

@@ -7,6 +7,7 @@ import entities.ChimeraPart;
 import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
+import java.util.List;
 
 public final class ChimeraBattle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
     /*
@@ -79,6 +80,11 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         }
         selected = part;
         getEvents().monsterChanged(getMonster());
+    }
+
+    public void selectNextPart() {
+        List<ChimeraPart> alive = chimera.aliveParts();
+        selectPart(alive.get((alive.indexOf(selected) + 1) % alive.size()));
     }
 
     @Override

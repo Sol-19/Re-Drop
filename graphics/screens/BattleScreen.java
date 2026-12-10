@@ -100,4 +100,12 @@ public class BattleScreen extends StackPane {
     public void setOnSkip(Runnable action) {
         battlePanel.setOnSkip(action);
     }
+
+    public void setOnMonsterNameClicked(Runnable action) {
+        battlePanel.setOnMonsterNameClicked(action);
+    }
+
+    public void setMonsterNameClickable(boolean clickable) {
+        battlePanel.setMonsterNameClickable(clickable);
+    }
 }
