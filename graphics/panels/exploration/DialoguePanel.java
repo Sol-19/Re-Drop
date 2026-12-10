@@ -33,16 +33,21 @@ public class DialoguePanel extends BorderPane {
     private static final Duration LETTER_TIME = Duration.millis(25); // smaller streams faster
     private static final int BLIP_EVERY = 2;
 
-    // The player's head, cut out of her standing sprite
+    // Their heads, cut out of their standing sprites
     private static final Rectangle2D HEAD = new Rectangle2D(
             22 * Sprites.SCALE, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
 
-    private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(3, 0, 24, 18);
+    private static final Rectangle2D ELOWEN_HEAD = new Rectangle2D(
+            3 * Sprites.SCALE, 0, 24 * Sprites.SCALE, 18 * Sprites.SCALE);
+
+    // How many pixels tall their sprites are
+    private static final int ELOWEN_HEIGHT = 46;
+    private static final int CHEST_HEIGHT = 20;
 
     private final Label portrait = new Label();
     private final ImageView playerFace = createFace(Sprites.load("player/idle"), HEAD);
-    private final ImageView elowenFace = createFace(Sprites.loadUnscaled("people/elowen"), ELOWEN_HEAD);
-    private final ImageView chestPicture = createFace(Sprites.loadUnscaled("chest/closed"), null); // all of it
+    private final ImageView elowenFace = createFace(Sprites.load("people/elowen", ELOWEN_HEIGHT), ELOWEN_HEAD);
+    private final ImageView chestPicture = createFace(Sprites.load("chest/closed", CHEST_HEIGHT), null); // all of it
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -81,7 +86,6 @@ public class DialoguePanel extends BorderPane {
     private static ImageView createFace(Image sprite, Rectangle2D head) {
         ImageView face = new ImageView(sprite);
         face.setViewport(head);
-        face.setSmooth(false); // keeps the pixels sharp
         face.setPreserveRatio(true);
         face.setFitWidth(FACE_WIDTH);
         face.setScaleX(-1); // looks toward the words
