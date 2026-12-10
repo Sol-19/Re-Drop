@@ -21,11 +21,14 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import story.StoryEffect;
 import story.StoryScene;
+import variants.Element;
 
 /*
 Summary:
 The side-view level. Anything without a sprite yet is a box with its name.
+It also plays the story's effects (StoryEffect), like the Chimera throwing the player and Elowen back.
  */
 public class ExplorationPanel extends StackPane {
     private static final double PLAYER_WIDTH = 0.035; // part of the screen's width
@@ -38,6 +41,8 @@ public class ExplorationPanel extends StackPane {
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
+    private static final Element PAW = Element.EARTH;  // the Chimera's body, which throws the player (E5's parts before any edit)
+    private static final Element TAIL = Element.WIND;  // the Chimera's tail, which throws Elowen
 
     private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size
     private static final double BOOK_DOWN_PIXELS = 11;   // how many of the player's pixels tall the book lying in the dungeon is
@@ -51,9 +56,14 @@ public class ExplorationPanel extends StackPane {
     private final Background background = new Background();
     private final PlayerSprite player = new PlayerSprite();
     private final MonsterSprite singleMonster = new MonsterSprite();
-    private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
+    private final Projectile chimeraShot = new Projectile();
+    private final ChimeraSprite chimera = new ChimeraSprite(chimeraShot);
     private MonsterSprite monster = singleMonster;
     private final PersonSprite elowen = new PersonSprite("elowen"); // traveling behind the player
+    private boolean elowenFollows = true; // false once she's thrown: she stays where she is for the rest of the scene
+    private double elowenX; // her middle, as part of the screen's width
+    private boolean playerDown = false; // thrown and lying on the ground
+    private int effectsPlaying = 0;
     private final PersonSprite elowenAhead = new PersonSprite("elowen"); // when the player first meets her
     private final PersonSprite knight = new PersonSprite("knight");
     private boolean talking = false;
@@ -137,7 +147,12 @@ public class ExplorationPanel extends StackPane {
     public void showScene(StoryScene newScene) {
         scene = newScene;
         playerX = scene.startX();
+        playerDown = false;
         player.stand();
+        if (!elowenFollows) {
+            elowen.getUp();
+            elowenFollows = true;
+        }
         player.faceRight();
         playerInfo.setVisible(scene.hasInventory());
         area.setText(scene.name());
@@ -145,10 +160,10 @@ public class ExplorationPanel extends StackPane {
         drawWorld();
     }
 
-    // Elowen only shows while there's dialogue
+    // Elowen only shows while there's dialogue, or while she stays behind after being thrown
     public void setTalking(boolean talking) {
         this.talking = talking;
-        elowen.setVisible(scene.hasElowen() && talking);
+        elowen.setVisible(scene.hasElowen() && (talking || !elowenFollows));
     }
 
     // Runs to x. A direction of -1 faces left and 1 faces right
@@ -164,7 +179,9 @@ public class ExplorationPanel extends StackPane {
     }
 
     public void stopPlayer() {
-        player.stand();
+        if (!playerDown) { // she stays on the ground until she gets up
+            player.stand();
+        }
     }
 
     public void getUp(Runnable onFinished) {
@@ -238,6 +255,7 @@ public class ExplorationPanel extends StackPane {
         world.getChildren().add(omnis);
         player.setFitHeight(playerHeight());
         world.getChildren().add(player);
+        world.getChildren().add(chimeraShot);
         placePlayer();
         omnis.relocate(omnisX, omnisY); // a new scene starts with Omnis already in place
         omnisFloorY = omnisY;
@@ -277,7 +295,62 @@ public class ExplorationPanel extends StackPane {
         double omnisBottom = player.getLayoutY() + OMNIS_BOTTOM * pixel;
         omnisX = center + OMNIS_RIGHT * pixel - omnisWidth / 2;
         omnisY = omnisBottom - omnis.getFitHeight();
-        elowen.setLayoutX(center - ELOWEN_GAP * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
+        if (elowenFollows) {
+            elowenX = (center - ELOWEN_GAP * getWidth()) / getWidth();
+        }
+        placeElowen();
+    }
+
+    private void placeElowen() {
+        elowen.setLayoutX(elowenX * getWidth() - elowen.getLayoutBounds().getWidth() / 2);
+    }
+
+    // True while an effect is still moving someone, so the story waits for it
+    public boolean isPlayingEffect() {
+        return effectsPlaying > 0;
+    }
+
+    // Plays a line's effect. newPlayerX is where the player ends up, as part of the screen's width
+    public void playEffect(StoryEffect effect, double newPlayerX) {
+        switch (effect) {
+            case NONE -> { }
+            case PLAYER_THROWN -> throwPlayer(newPlayerX);
+            case ELOWEN_THROWN -> throwElowen(effect.getDistance());
+            case PLAYER_GETS_UP -> {
+                effectsPlaying++;
+                player.standUp(() -> {
+                    playerDown = false;
+                    effectsPlaying--;
+                });
+            }
+            case ELOWEN_GETS_UP -> elowen.getUp(); // where she landed
+        }
+    }
+
+    // The Chimera's paw shot hits the player, and she flies back to newPlayerX. Elowen stays where she is
+    private void throwPlayer(double newPlayerX) {
+        effectsPlaying++;
+        elowenFollows = false;
+        playerDown = true;
+        double playerMiddle = player.getBoundsInParent().getCenterX();
+        chimera.attack(PAW, chimera.getFrontX() - playerMiddle, () ->
+            player.knockBack((newPlayerX - playerX) * getWidth(), () -> {
+                player.setTranslateX(0); // the flight becomes her new place
+                playerX = newPlayerX;
+                placePlayer();
+                effectsPlaying--;
+            }), () -> { });
+    }
+
+    // The Chimera's tail shot hits Elowen, and she flies back and stays down
+    private void throwElowen(double distance) {
+        effectsPlaying++;
+        elowenFollows = false;
+        chimera.attack(TAIL, chimera.getFrontX() - elowenX * getWidth(), () ->
+            elowen.knockDown(-distance * getWidth(), () -> {
+                elowenX -= distance;
+                effectsPlaying--;
+            }), () -> { });
     }
 
     // A picture standing on the ground, with its pixels as big as the player's
