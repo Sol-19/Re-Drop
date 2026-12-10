@@ -2,6 +2,7 @@ package graphics.panels.exploration;
 
 import graphics.assets.Fonts;
 import graphics.assets.Sprites;
+import graphics.assets.Wood;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -63,7 +64,7 @@ public class DialoguePanel extends BorderPane {
     private int lettersSpoken = 0;
 
     public DialoguePanel() {
-        getStyleClass().add("dark-wood");
+        setStyle(Wood.PANEL_STYLE);
         setPadding(new Insets(12));
 
         book.setViewport(BOOK);

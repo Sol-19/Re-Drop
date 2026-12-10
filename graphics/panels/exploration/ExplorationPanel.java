@@ -8,6 +8,7 @@ import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
 import graphics.assets.Projectile;
 import graphics.assets.Sprites;
+import graphics.assets.Wood;
 import items.weapons.Weapon;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -207,8 +208,7 @@ public class ExplorationPanel extends StackPane {
     }
 
     private void addBorderedBox(Region box, Pos position, double top) {
-        box.getStyleClass().add("dark-wood");
-        box.setStyle("-fx-padding: 4 10;");
+        box.setStyle(Wood.PANEL_STYLE + "-fx-padding: 4 10;");
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         StackPane.setAlignment(box, position);
         StackPane.setMargin(box, new Insets(top, 12, 0, 12));
