@@ -37,15 +37,20 @@ public class Act2 {
             new Line("Player", "Thanks! As a token of appreciation, tutulungan kita sa biyahe. Wala rin naman akong ibang mapupuntahan. Tara na!"))),
 
         new StoryStep(EXIT, "", null, List.of()) // walk to the exit
-    ));
+    )).withScenery(
+        new Scenery("scenery/bush9_3", 0.22),
+        new Scenery("scenery/bush1_3", 0.62),
+        new Scenery("scenery/bush9_4", 0.8));
 
     public static final StoryScene GHOUL_PATH = new StoryScene("Act 2: Ghoul", "FOREST BACKGROUND", "forest", "FOREST PATH", true, false, START, List.of(
+        new StoryStep(TALK, "", null, List.of(
+            new Line("", "*Bushes rustle*"))),
+
         new StoryStep(TALK, "GHOUL", null, List.of(
-            new Line("", "*Bushes rustle*"),
             new Line("Elowen", "A ghoul! Get behind me."),
             new Line("Player", "Tsk, another enemy. Let me use my earth hammer..."),
             new Line("Omnis", "Wait lang! That's a Grave Ghoul, Earth element. Earth din ang hammer mo, so walang advantage laban sa armor niya. Tumingin ka sa entry ng Grave Ghoul para malaman kung anong p'wedeng i-edit sa kan'ya."),
-            new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL + StoryStep.SPRITE_GAP),
+            new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL + StoryStep.SPRITE_GAP).fadingIn(),
 
         new StoryStep(GHOUL, "GHOUL", Encounters.E3, List.of(
             new Line("Player", "Okay, ready na ako!"))),
@@ -60,7 +65,10 @@ public class Act2 {
             new Line("Player", "And some codeblocks, nice! Tara, tumuloy na tayo."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    ));
+    )).withScenery(
+        new Scenery("scenery/bush9_4", 0.2),
+        new Scenery("scenery/bush1_4", 0.53),
+        new Scenery("scenery/bush10_3", 0.67));
 
     public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "forest", "VALTORIA ROAD", true, false, START, List.of(
         new StoryStep(TALK, "GOLEM", null, List.of(
@@ -85,5 +93,8 @@ public class Act2 {
             new Line("Player", "Yeah..."))),
 
         new StoryStep(EXIT, "", null, List.of())
-    ));
+    )).withScenery(
+        new Scenery("scenery/bush9_3", 0.25),
+        new Scenery("scenery/bush10_4", 0.55),
+        new Scenery("scenery/bush1_3", 0.78));
 }
