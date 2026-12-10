@@ -39,7 +39,7 @@ public class TerminalPanel extends StackPane {
     private static final BorderWidths WINDOW_EDGES = new BorderWidths(112, 232, 32, 32);
     // The same parts on the screen, at half their size
     private static final BorderWidths WINDOW_EDGES_SHOWN = new BorderWidths(56, 116, 16, 16);
-    private static final Color WINDOW_COLOR = Color.web("#13104A"); // the same as in terminal.png
+    private static final Color WINDOW_COLOR = Color.web("#C0C0C0"); // the same gray as in terminal.png (the trash can's gray)
     private static final Insets CODE_PADDING = new Insets(62, 16, 10, 16); // starts below the title bar
 
     private final TextFlow codeArea = new TextFlow();
@@ -153,7 +153,7 @@ public class TerminalPanel extends StackPane {
         ability.setOnDragDetected(e -> {
             Dragboard drag = ability.startDragAndDrop(TransferMode.MOVE);
             SnapshotParameters picture = new SnapshotParameters();
-            picture.setFill(WINDOW_COLOR); // so the white code is readable outside the terminal
+            picture.setFill(WINDOW_COLOR); // so the black code is readable outside the terminal
             drag.setDragView(ability.snapshot(picture, null)); // the picture that follows the mouse
             ClipboardContent content = new ClipboardContent();
             content.putString(String.valueOf(slot));
@@ -170,7 +170,7 @@ public class TerminalPanel extends StackPane {
     private Text addCode(String code) {
         Text text = new Text(code);
         text.setFont(CODE_FONT);
-        text.setFill(Color.WHITE);
+        text.setFill(Color.BLACK);
         codeArea.getChildren().add(text);
         return text;
     }
