@@ -201,7 +201,7 @@ public abstract class Fight {
         createEnemies();
         editRules = new EditRules(player, events);
         glitched = false;
-        player.setHealthPoints(player.getMaxHealthPoints());
+        healPlayer();
     }
 
     // One hit on the player, then the end check (BR-5). Returns the damage.
@@ -303,6 +303,14 @@ public abstract class Fight {
 
     private void endBattle(BattleResult ending) {
         result = ending;
+        if (ending == BattleResult.VICTORY) {
+            healPlayer();
+        }
         events.battleEnded(ending);
+    }
+
+    // BR-31: back to full HP
+    private void healPlayer() {
+        player.setHealthPoints(player.getMaxHealthPoints());
     }
 }
