@@ -8,6 +8,7 @@ import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
+import variants.Element;
 import variants.Species;
 import variants.Variant;
 
@@ -41,23 +42,30 @@ public class MonsterSprite extends ImageView {
     }
 
     public void show(Variant variant, boolean glitched) {
-        this.glitched = glitched;
+        Species species = variant.getSpecies();
         // The sprite folders are named after the species and variant, like Wolf/GaleWolf
-        String folder = "monsters/" + variant.getSpecies() + "/" + variant.getName();
-        hurt = Sprites.load(folder + "/hit");
+        String folder = "monsters/" + species + "/" + variant.getName();
         attacking = Sprites.load(folder + "/attack");
-        windUp = variant.getSpecies() == Species.GOLEM ? Sprites.load(folder + "/windup") : null;
-        frames = new Image[] {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
-        gap = variant.getSpecies() == Species.SLIME ? SLIME_GAP : 0;
-        feet = switch (variant.getSpecies()) {
+        windUp = species == Species.GOLEM ? Sprites.load(folder + "/windup") : null;
+        double feet = switch (species) {
             case SLIME -> SLIME_FEET;
             case GOLEM -> GOLEM_FEET;
             default -> OTHER_FEET;
         };
-        drawnFacingRight = variant.getSpecies() == Species.WOLF; // only the wolves' sprites face right
+        // only the wolves' sprites face right
+        load(folder, glitched, species == Species.SLIME ? SLIME_GAP : 0, feet, species == Species.WOLF);
+    }
+
+    // Loads the idle and hit frames from a folder and starts idling
+    protected void load(String folder, boolean glitched, double gap, double feet, boolean drawnFacingRight) {
+        this.glitched = glitched;
+        this.gap = gap;
+        this.feet = feet;
+        this.drawnFacingRight = drawnFacingRight;
+        hurt = Sprites.load(folder + "/hit");
+        frames = new Image[] {Sprites.load(folder + "/idle1"), Sprites.load(folder + "/idle2")};
         faceLeft();
-        nextFrame();
-        idle.play();
+        resumeIdle();
     }
 
     public void faceLeft() {
@@ -86,35 +94,39 @@ public class MonsterSprite extends ImageView {
         shake.setByX(12);
         shake.setAutoReverse(true);
         shake.setCycleCount(SHAKES);
-        shake.setOnFinished(e -> {
-            nextFrame();
-            idle.play();
-        });
+        shake.setOnFinished(e -> resumeIdle());
         shake.play();
     }
 
-    // Waits a moment, lunges at the player, then goes back. Runs onHit when it lands and onFinished once it's back
-    public void attack(double distance, Runnable onHit, Runnable onFinished) {
+    // Waits a moment, lunges at the player, then goes back. Runs onHit when it lands and onFinished once it's back.
+    // The element is the attacker's, for a monster whose attack looks different per element
+    public void attack(Element element, double distance, Runnable onHit, Runnable onFinished) {
         Timeline attack = new Timeline(
             new KeyFrame(Duration.seconds(1.2), e -> windUp(), new KeyValue(translateXProperty(), 0)),
             new KeyFrame(Duration.seconds(1.5), e -> {
                 onHit.run();
-                idle.stop();
-                showFrame(attacking);
+                showStill(attacking);
             }, new KeyValue(translateXProperty(), -distance)),
-            new KeyFrame(Duration.seconds(1.9), e -> {
-                nextFrame();
-                idle.play();
-            }, new KeyValue(translateXProperty(), -distance)),
+            new KeyFrame(Duration.seconds(1.9), e -> resumeIdle(), new KeyValue(translateXProperty(), -distance)),
             new KeyFrame(Duration.seconds(2.3), e -> onFinished.run(), new KeyValue(translateXProperty(), 0))
         );
         attack.play();
     }
 
+    // Stops idling and holds one frame
+    protected void showStill(Image frame) {
+        idle.stop();
+        showFrame(frame);
+    }
+
+    protected void resumeIdle() {
+        nextFrame();
+        idle.play();
+    }
+
     private void windUp() {
         if (windUp != null) {
-            idle.stop();
-            showFrame(windUp);
+            showStill(windUp);
         }
     }
 

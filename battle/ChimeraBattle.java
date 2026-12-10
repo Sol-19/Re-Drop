@@ -108,6 +108,11 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         return chimera.nextAttacker();
     }
 
+    @Override
+    public Monster getAttacker() {
+        return chimera.getPart(getNextAttacker());
+    }
+
     // ---- State ----
 
     // A fresh Chimera for each attempt, with the Head selected

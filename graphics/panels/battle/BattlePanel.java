@@ -2,9 +2,11 @@ package graphics.panels.battle;
 
 import entities.Monster;
 import entities.Player;
+import graphics.assets.ChimeraSprite;
 import graphics.assets.HealthBar;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
+import graphics.assets.Projectile;
 import items.weapons.Weapon;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
@@ -16,6 +18,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import variants.Element;
 import variants.Variant;
 
 /*
@@ -32,7 +35,11 @@ public class BattlePanel extends BorderPane {
     private final Label monsterName = new Label();
     private final HealthBar monsterHealth = new HealthBar();
     private final PlayerSprite playerSprite = new PlayerSprite();
-    private final MonsterSprite monsterSprite = new MonsterSprite();
+    private final Projectile projectile = new Projectile();
+    private final MonsterSprite singleMonsterSprite = new MonsterSprite();
+    private final ChimeraSprite chimeraSprite = new ChimeraSprite(projectile);
+    private MonsterSprite monsterSprite = singleMonsterSprite;
+    private final BorderPane fighters = new BorderPane();
     private final Button skipButton = new Button("SKIP BATTLE");
     private final Label message = new Label();
     private final FadeTransition messageFade = new FadeTransition(Duration.seconds(0.5), message);
@@ -50,10 +57,10 @@ public class BattlePanel extends BorderPane {
         messageFade.setDelay(MESSAGE_TIME);
         messageFade.setToValue(0);
 
-        BorderPane fighters = new BorderPane();
         fighters.setPadding(new Insets(0, 150, 0, 150)); // keeps the fighters away from the edges
         fighters.setRight(monsterSprite);
         fighters.setLeft(playerSprite); // added last so she's in front when she attacks
+        fighters.getChildren().add(projectile);
         setBottom(fighters);
 
         VBox top = new VBox(8, skipButton, message);
@@ -62,7 +69,14 @@ public class BattlePanel extends BorderPane {
         setMinHeight(0); // so a long message never makes the arena taller
 
         playerSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
-        monsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        singleMonsterSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+        chimeraSprite.fitHeightProperty().bind(heightProperty().multiply(SPRITE_SIZE));
+    }
+
+    // The Chimera is drawn as one beast; every other fight shows its monster
+    public void useChimeraSprite(boolean chimera) {
+        monsterSprite = chimera ? chimeraSprite : singleMonsterSprite;
+        fighters.setRight(monsterSprite);
     }
 
     public void setOnSkip(Runnable action) {
@@ -108,8 +122,8 @@ public class BattlePanel extends BorderPane {
 
     // The monster attacks the player. Runs onHit when it lands.
     // Runs onFinished once the monster is back, or once the player has fallen if she has no HP left
-    public void playMonsterAttack(Player player, Runnable onHit, Runnable onFinished) {
-        monsterSprite.attack(attackDistance(), () -> {
+    public void playMonsterAttack(Player player, Element element, Runnable onHit, Runnable onFinished) {
+        monsterSprite.attack(element, attackDistance(), () -> {
             onHit.run();
             playerSprite.hit(() -> recover(player));
         }, () -> {

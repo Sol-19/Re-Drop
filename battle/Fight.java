@@ -96,6 +96,9 @@ public abstract class Fight {
     // ChimeraBattle when the player selects a part), so always ask the fight for it.
     public abstract Monster getMonster();
 
+    // The enemy that hits on the enemy's next turn (in a ChimeraBattle, the next part in the rotation)
+    public abstract Monster getAttacker();
+
     // True when the player can pick which enemy the attack and the edits go to (the Chimera's parts)
     public abstract boolean canSelectTarget();
 

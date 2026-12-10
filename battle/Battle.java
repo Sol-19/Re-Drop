@@ -34,6 +34,11 @@ public final class Battle extends Fight { // final: the constructor calls startA
     }
 
     @Override
+    public Monster getAttacker() {
+        return monster;
+    }
+
+    @Override
     public boolean canSelectTarget() {
         return false;
     }

@@ -2,8 +2,10 @@ package graphics.panels.exploration;
 
 import entities.MonsterFactory;
 import entities.Player;
+import graphics.assets.ChimeraSprite;
 import graphics.assets.MonsterSprite;
 import graphics.assets.PlayerSprite;
+import graphics.assets.Projectile;
 import graphics.assets.Sprites;
 import items.weapons.Weapon;
 import java.util.Set;
@@ -30,12 +32,15 @@ public class ExplorationPanel extends StackPane {
     private static final double FEET = 60.0 / 64;     // the sprite is 64 pixels tall and the feet end at pixel 60
     private static final double PIXEL = PLAYER_SIZE / 64; // one sprite pixel, as part of the screen's height
 
-    private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf"); // the variants met here that have sprites
+    private static final String CHIMERA = "Chimera";
+    private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
 
     private final Pane world = new Pane();
     private final PlayerSprite player = new PlayerSprite();
-    private final MonsterSprite monster = new MonsterSprite();
+    private final MonsterSprite singleMonster = new MonsterSprite();
+    private final ChimeraSprite chimera = new ChimeraSprite(new Projectile());
+    private MonsterSprite monster = singleMonster;
     private Label omnis;
     private final PlayerInfoPanel playerInfo = new PlayerInfoPanel();
     private final InventoryPanel inventory = new InventoryPanel();
@@ -141,8 +146,14 @@ public class ExplorationPanel extends StackPane {
     }
 
     // The monster faces the player, even from behind her
-    private void showMonster(String variant, double x) {
-        monster.show(MonsterFactory.variantByName(variant), false);
+    private void showMonster(String name, double x) {
+        if (name.equals(CHIMERA)) {
+            chimera.show(false);
+            monster = chimera;
+        } else {
+            singleMonster.show(MonsterFactory.variantByName(name), false);
+            monster = singleMonster;
+        }
         if (x < playerX) {
             monster.faceRight();
         }

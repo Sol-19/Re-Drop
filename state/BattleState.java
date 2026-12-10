@@ -47,6 +47,7 @@ public class BattleState implements GameState, BattleListener {
         monsterSound = battle.getEnemyName();
         Sounds.playMusic(encounter.getMusic());
         battle.addListener(this);
+        screen.useChimeraSprite(battle.canSelectTarget());
         screen.showFighters(player, battle.getMonster());
         screen.setMonsterNameClickable(battle.canSelectTarget());
         clearMessages();
@@ -125,7 +126,7 @@ public class BattleState implements GameState, BattleListener {
         if (battle.isOver()) {
             checkResult();
         } else {
-            screen.playMonsterAttack(player, this::monsterHit, this::checkResult);
+            screen.playMonsterAttack(player, battle.getAttacker().getElement(), this::monsterHit, this::checkResult);
         }
     }
 

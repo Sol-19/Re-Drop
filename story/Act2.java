@@ -46,13 +46,13 @@ public class Act2 {
         new StoryStep(TALK, "", null, List.of(
             new Line("", "*Bushes rustle*"))),
 
-        new StoryStep(TALK, "GHOUL", null, List.of(
+        new StoryStep(TALK, "GraveGhoul", null, List.of(
             new Line("Elowen", "A ghoul! Get behind me."),
             new Line("Player", "Tsk, another enemy. Let me use my earth hammer..."),
             new Line("Omnis", "Wait lang! That's a Grave Ghoul, Earth element. Earth din ang hammer mo, so walang advantage laban sa armor niya. Tumingin ka sa entry ng Grave Ghoul para malaman kung anong p'wedeng i-edit sa kan'ya."),
             new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL + StoryStep.SPRITE_GAP).fadingIn(),
 
-        new StoryStep(GHOUL, "GHOUL", Encounters.E3, List.of(
+        new StoryStep(GHOUL, "GraveGhoul", Encounters.E3, List.of(
             new Line("Player", "Okay, ready na ako!"))),
 
         new StoryStep(GHOUL, "CHEST", null, Chests.GHOUL, List.of(
@@ -71,7 +71,7 @@ public class Act2 {
         new Scenery("scenery/bush10_3", 0.67));
 
     public static final StoryScene GOLEM_PATH = new StoryScene("Act 2: Golem", "FOREST BACKGROUND", "forest", "VALTORIA ROAD", true, false, START, List.of(
-        new StoryStep(TALK, "GOLEM", null, List.of(
+        new StoryStep(TALK, "StormGolem", null, List.of(
             new Line("", "*Loud thuds*"),
             new Line("Player", "Ano 'yon? May nangyayari ata do'n!"),
             new Line("Elowen", "Over there!"),
@@ -80,7 +80,7 @@ public class Act2 {
             new Line("Player", "Perfect, may mga codeblocks pa ako! I'll use it to edit!"),
             new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP),
 
-        new StoryStep(GOLEM, "GOLEM", Encounters.E4, List.of(
+        new StoryStep(GOLEM, "StormGolem", Encounters.E4, List.of(
             new Line("Player", "Here I go!"))),
 
         new StoryStep(GOLEM, "CHEST", null, Chests.GOLEM, List.of(
