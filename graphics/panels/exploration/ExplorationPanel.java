@@ -211,7 +211,7 @@ public class ExplorationPanel extends StackPane {
             case "" -> { } // nothing ahead
             case "CHEST" -> addPicture("chest/closed", aheadX);
             case "OPEN_CHEST" -> addPicture("chest/open", aheadX);
-            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX);
+            case "ENCYCLOPEDIA" -> addPicture("omnis/down", aheadX, OMNIS_SIZE);
             default -> addSprite(aheadSprite, aheadX, 0.05, 0.16); // a person or another monster
         }
     }
@@ -232,10 +232,15 @@ public class ExplorationPanel extends StackPane {
 
     // A picture standing on the ground, with its pixels as big as the player's
     private void addPicture(String sprite, double x) {
+        addPicture(sprite, x, 1);
+    }
+
+    // A picture standing on the ground, with its pixels size times as big as the player's
+    private void addPicture(String sprite, double x, double size) {
         ImageView picture = new ImageView(Sprites.loadUnscaled(sprite));
         picture.setSmooth(false);
         picture.setPreserveRatio(true);
-        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS);
+        picture.setFitHeight(picture.getImage().getHeight() * playerHeight() / SPRITE_PIXELS * size);
         picture.relocate(x * getWidth(), (1 - Background.GROUND_HEIGHT) * getHeight() - picture.getFitHeight());
         world.getChildren().add(picture);
     }

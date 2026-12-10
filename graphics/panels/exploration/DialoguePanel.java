@@ -34,9 +34,14 @@ public class DialoguePanel extends BorderPane {
     // The player's head, cut out of her standing sprite
     private static final Rectangle2D HEAD = new Rectangle2D(
             22 * Sprites.SCALE, 3 * Sprites.SCALE, 30 * Sprites.SCALE, 22 * Sprites.SCALE);
+    // The Omnis book's cover, without the empty space around it
+    private static final Rectangle2D BOOK = new Rectangle2D(
+            7 * Sprites.SCALE, 19 * Sprites.SCALE, 53 * Sprites.SCALE, 69 * Sprites.SCALE);
+    private static final int BOOK_PIXELS_TALL = 88;
 
     private final Label portrait = new Label();
     private final ImageView face = new ImageView(Sprites.load("player/idle"));
+    private final ImageView book = new ImageView(Sprites.load("omnis/closed", BOOK_PIXELS_TALL));
     private final Label speaker = new Label();
     // The rest of the line is there but invisible, so words don't jump to the next row while streaming
     private final Text streamedText = new Text();
@@ -53,6 +58,9 @@ public class DialoguePanel extends BorderPane {
         face.setPreserveRatio(true);
         face.setFitWidth(FACE_WIDTH);
         face.setScaleX(-1); // looks toward the words
+        book.setViewport(BOOK);
+        book.setPreserveRatio(true);
+        book.setFitHeight(face.getFitWidth() * HEAD.getHeight() / HEAD.getWidth()); // as tall as the player's face
         portrait.setStyle("-fx-border-color: #808080; -fx-background-color: #e4e4e4;");
         portrait.setAlignment(Pos.CENTER);
         portrait.setMinWidth(PORTRAIT_WIDTH);
@@ -78,7 +86,7 @@ public class DialoguePanel extends BorderPane {
     public void showLine(Line line) {
         speaker.setText(line.speaker());
         pitch = switch (line.speaker()) {
-            case "Omnis" -> 0.7;
+            case "Omnis", "Encyclopedia" -> 0.7;
             case "Great Wolf" -> 0.6;
             case "Earl" -> 0.85;
             case "Knights" -> 0.9;
@@ -89,6 +97,7 @@ public class DialoguePanel extends BorderPane {
         lettersSpoken = 0;
         ImageView picture = switch (line.speaker()) {
             case "Player" -> face;
+            case "Omnis", "Encyclopedia" -> book;
             default -> null; // no art yet
         };
         portrait.setGraphic(picture);
