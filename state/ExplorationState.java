@@ -190,12 +190,13 @@ public class ExplorationState implements GameState {
             openChest(step.chest()); // the step ends when the quiz is closed
             return;
         }
-        finishStep();
-        // Temporary: every fight counts as won, so the next lines are already waiting after it
-        if (step.fight() != null) {
-            stopWalking(); // the battle gets the keys now, so this never hears the key being let go
-            game.showBattle(step.fight(), story.getScene().background());
+        if (step.fight() == null) {
+            finishStep();
+            return;
         }
+        stopWalking(); // the battle gets the keys now, so this never hears the key being let go
+        // Temporary: every fight counts as won, so the next lines are already waiting after it
+        game.showBattle(step.fight(), story.getScene().background(), this::finishStep);
     }
 
     // The chest's quiz. Right or wrong, the chest gives its reward; then the story goes on

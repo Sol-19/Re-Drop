@@ -21,6 +21,7 @@ public class PlayerControlPanel extends HBox {
         omnisPanel.prefWidthProperty().bind(widthProperty().multiply(0.25));
         setHgrow(terminalPanel, Priority.ALWAYS);
         setSpacing(10);
+        getStyleClass().add("light-wood");
         getChildren().addAll(decisionsPanel, terminalPanel, omnisPanel);
     }
 

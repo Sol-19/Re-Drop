@@ -25,7 +25,7 @@ public class InventoryPanel extends VBox {
     private Consumer<Weapon> onWeaponChosen;
 
     public InventoryPanel() {
-        setStyle("-fx-background-color: white; -fx-border-color: #404040; -fx-border-width: 3;");
+        getStyleClass().add("dark-wood");
         setSpacing(10);
         setPadding(new Insets(12));
         setAlignment(Pos.CENTER);
