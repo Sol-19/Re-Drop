@@ -1,11 +1,8 @@
 package graphics.panels.battle;
 
 import graphics.assets.Fonts;
+import graphics.assets.Shine;
 import graphics.assets.Sprites;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
@@ -16,8 +13,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.util.Duration;
-import sounds.Sounds;
 
 /*
 Summary:
@@ -33,21 +28,16 @@ public class OmnisPanel extends StackPane {
             7 * Sprites.SCALE, 19 * Sprites.SCALE, 53 * Sprites.SCALE, 69 * Sprites.SCALE);
     private static final double GLOW_MIN = 10;   // the glow's radius at its smallest
     private static final double GLOW_MAX = 30;   // and at its biggest
-    private static final double GLOW_SPREAD = 0.5; // how solid the glow is near the book, from 0 to 1
-    private static final Duration GLOW_TIME = Duration.millis(700); // from smallest to biggest
+
     private static final String NEW_TAG_STYLE =
             "-fx-font-family: '" + Fonts.TITLE + "'; -fx-font-size: 28; -fx-text-fill: gold;";
     private static final double NEW_TAG_TILT = 15; // degrees, clockwise
     private static final double NEW_TAG_EDGE = 4;  // the dark edge around its letters, so it reads on wood
-    private static final String NEW_ENTRY_SOUND = "new-entry";
 
     private final ImageView book = new ImageView(CLOSED);
     private final Button openButton = new Button();
     private final Label newTag = new Label("NEW!");
-    private final DropShadow glow = new DropShadow(BlurType.GAUSSIAN, Color.GOLD, GLOW_MIN, GLOW_SPREAD, 0, 0);
-    private final Timeline pulse = new Timeline(
-            new KeyFrame(Duration.ZERO, new KeyValue(glow.radiusProperty(), GLOW_MIN)),
-            new KeyFrame(GLOW_TIME, new KeyValue(glow.radiusProperty(), GLOW_MAX)));
+    private final Shine shine = new Shine(book, GLOW_MIN, GLOW_MAX);
 
     public OmnisPanel() {
         book.setSmooth(false);
@@ -64,8 +54,6 @@ public class OmnisPanel extends StackPane {
         openButton.hoverProperty().addListener((property, wasHovered, isHovered) ->
                 book.setImage(isHovered ? HOVER : CLOSED));
 
-        pulse.setAutoReverse(true); // grows, then shrinks back
-        pulse.setCycleCount(Animation.INDEFINITE);
 
         newTag.setStyle(NEW_TAG_STYLE);
         newTag.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, NEW_TAG_EDGE, 1, 0, 0)); // 1 = a solid edge
@@ -87,15 +75,12 @@ public class OmnisPanel extends StackPane {
 
     // Omnis has a new page: the book glows and wears a "NEW!" tag until it's opened
     public void startShining() {
-        book.setEffect(glow);
+        shine.start();
         newTag.setVisible(true);
-        pulse.play();
-        Sounds.play(NEW_ENTRY_SOUND);
     }
 
     public void stopShining() {
-        pulse.stop();
-        book.setEffect(null);
+        shine.stop();
         newTag.setVisible(false);
     }
 
