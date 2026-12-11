@@ -56,6 +56,7 @@ public class BattlePanel extends StackPane {
     private static final Duration SWITCH_CLICK_TIME = Duration.seconds(0.4); // how long it spins fast after a click
     private static final double SWITCH_CLICK_RATE = 6; // how many times faster it spins then
     private static final String SWITCH_TIP = "Click to change the targeted part";
+    private static final boolean DEV_MODE = Boolean.getBoolean("redrop.dev"); // started with -Dredrop.dev=true
 
     private final HealthBar playerHealth = new HealthBar(HEALTH_BAR_SCALE);
     private final Label monsterName = new Label();
@@ -81,6 +82,8 @@ public class BattlePanel extends StackPane {
 
         Wood.styleButton(skipButton);
         skipButton.setFocusTraversable(false); // so Space can't skip the battle by accident
+        skipButton.setVisible(DEV_MODE); // only for testing
+        skipButton.setManaged(DEV_MODE); // no empty gap when it's hidden
         message.setStyle("-fx-background-color: #303030; -fx-text-fill: white; -fx-padding: 6 16;");
         message.setMinHeight(Region.USE_PREF_SIZE); // always shows every line
         message.setOpacity(0); // hidden until there's a message
