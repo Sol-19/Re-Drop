@@ -16,19 +16,12 @@ import variants.golem.*;
 public final class MonsterFactory {
     /*
     Summary:
-    This is the class you use to create monsters. Pass in a variant's exact class name.
-
-    Example:
-    Monster slime01 = MonsterFactory.createMonster("MagmaSlime", new Fortify());
-
-    Names are case-sensitive, so "magmaslime" is not found.
-    Throws InvalidMonsterException if no variant has that name.
+    Creates monsters from a variant's exact class name (case-sensitive), for example
+    MonsterFactory.createMonster("MagmaSlime", new Fortify()).
      */
 
     /*
-    VARIANTS: every variant in the game, looked up by its name (its class name).
-    Variants are immutable (private final fields, no setters), so one shared object per name is safe.
-    To add a new variant, add it to the list below. A LinkedHashMap keeps the list's order.
+    Every variant in the game, by name. Variants never change, so one shared object per name is safe.
      */
     private static final Map<String, Variant> VARIANTS = new LinkedHashMap<>();
 
@@ -73,9 +66,7 @@ public final class MonsterFactory {
 
     /*
     Creates a new monster from a variant name, with its starting abilities.
-    Example: createMonster("TidalWolf", new Empower(), new Berserk(), new Glass())
-    Starting abilities follow the same rules as edits (allowed, no duplicates, enough slots).
-    The species (slot count, allowed abilities) comes from the variant.
+    The starting abilities follow the same rules as edits.
     */
     public static Monster createMonster(String name, Ability... startingAbilities) {
         return new Monster(variantByName(name), startingAbilities);

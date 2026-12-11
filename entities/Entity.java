@@ -3,17 +3,8 @@ package entities;
 public abstract class Entity {
     /*
     Summary:
-    This is the base class for everything in the game that has HP and attack (the Player and all monsters).
-    You can't create an Entity directly, only one of its subclasses.
-
-    Every subclass has to override toString(), which returns the entity's stats as text.
-
-    The constructor is package-private, so code outside the entities package can't call
-    new Monster(...) directly. Use MonsterFactory to create monsters instead.
-
-    Encapsulation rules:
-    - HP always stays between 0 and maxHealthPoints (setHealthPoints clamps it).
-    - Attack can never be negative.
+    The base class for everything with HP and attack: the Player and every monster.
+    HP always stays between 0 and max HP, and attack is never negative.
      */
     private int maxHealthPoints;
     private int healthPoints;
@@ -52,8 +43,7 @@ public abstract class Entity {
         this.healthPoints = Math.max(0, Math.min(health, this.maxHealthPoints));
     }
 
-    // Loses HP, never below 0 (BR-13). The player and monsters both take hits through this.
-    // A loss of 0 or a hit on a defeated entity does nothing.
+    // Loses HP, never below 0. A loss of 0 or a hit on a defeated entity does nothing.
     public void takeDamage(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Damage can't be negative");
@@ -64,7 +54,7 @@ public abstract class Entity {
         setHealthPoints(getHealthPoints() - amount);
     }
 
-    // final: the constructor calls this, so a subclass must not override it (code-review R12)
+    // final, because the constructor calls it
     public final void setAttackPoints(int attackPoints) {
         if (attackPoints < 0) {
             throw new IllegalArgumentException("Attack can't be negative");
@@ -74,7 +64,6 @@ public abstract class Entity {
 
     /*
     Changes max HP but keeps the same HP percentage (50% stays 50%).
-    Protected: only subclasses can call this (e.g. a Monster changing variant).
     A living entity never drops to 0 HP just from rounding.
      */
     protected void setMaxHealthPoints(int newMax) {

@@ -33,7 +33,7 @@ public class ChimeraSprite extends MonsterSprite {
     private final Map<ChimeraPart, Element> elements = new EnumMap<>(Map.of(
         ChimeraPart.HEAD, Element.FIRE,
         ChimeraPart.UPPER_BODY, Element.EARTH,
-        ChimeraPart.LOWER_BODY, Element.WIND)); // E5's parts before any edit
+        ChimeraPart.LOWER_BODY, Element.WIND)); // the parts' elements before any edit
     private final Map<List<Element>, Image[]> stitched = new HashMap<>();
     private final Image hurt = Sprites.load(FOLDER + "/hit");
     private boolean glitched;

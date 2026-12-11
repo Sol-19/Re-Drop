@@ -20,13 +20,8 @@ import java.util.List;
 public enum Species {
     /*
     Summary:
-    Every monster species in the game, with the rules Omnis records for it:
-    how many ability slots it has, and which abilities it is allowed to have
-    (four buffs and four debuffs each, so every Omnis entry looks the same).
-
-    Allowed abilities are listed as classes (Regeneration.class), not strings,
-    so a typo is a compile error instead of a silent bug.
-    toString() gives the display name ("Slime"), which is what error messages show.
+    Every monster species: how many ability slots it has and which four buffs and four
+    debuffs it may have. The abilities are classes, not strings, so a typo won't compile.
      */
 
     // Slime: 2 slots

@@ -2,14 +2,8 @@ package variants;
 public abstract class Variant {
     /*
     Summary:
-    A variant is one "kind" of a species (e.g. MagmaSlime is a kind of Species.SLIME).
-    It holds the stats a monster gets when it becomes this variant.
-    Starting abilities are NOT part of a variant: they are given per monster
-    in MonsterFactory.createMonster(name, abilities...).
-
-    All fields are private and final: a variant never changes after it is made,
-    so other classes can only read it through the getters below.
-    This is why MonsterFactory can safely share one object per variant name.
+    One kind of a species (MagmaSlime is a kind of Slime) and the stats a monster gets from it.
+    A variant never changes after it is made.
      */
     private final String name;
     private final Species species;
@@ -24,8 +18,7 @@ public abstract class Variant {
         if (baseHp <= 0 || baseAttack < 0) {
             throw new IllegalArgumentException("Invalid stats for " + getClass().getSimpleName());
         }
-        // The variant's name is always its class name, so the two can never disagree
-        // (e.g. class MagmaSlime -> name "MagmaSlime").
+        // The name is always the class name, so the two can never disagree
         this.name = getClass().getSimpleName();
         this.species = species;
         this.element = element;

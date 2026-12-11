@@ -10,11 +10,8 @@ import rewards.Reward;
 
 /*
 Summary:
-Every chest of the story, with its question and its reward, in one place.
-The acts only point at these constants, so the questions and the rewards
-are changed here and nowhere else. The questions are placeholders: replace them.
-Each chest asks one multiple-choice Question: (prompt, choices, index of the right choice, starting at 0).
-The chest says the prompt one row at a time, so start a new row for each line of dialogue.
+Every chest of the story, with its question and its reward. The chest says the prompt
+one row at a time, so start a new row for each line of dialogue.
  */
 //QUESTIONS ARE STILL PLACEHOLDERS, REPLACE THEM WITH REAL ONES. LATERRR
 public final class Chests {
@@ -80,7 +77,7 @@ public final class Chests {
                                 "Abstraction: only the outline of a beast is shown, never its details",
                                 "Encapsulation: the beast keeps its inner workings hidden from the world"),
                         3),
-                new Reward(null, 3)); // keep whatever your Reward uses for "no weapon"
+                new Reward(null, 3)); // no weapon
 
     private Chests() {
         // only holds data, never created

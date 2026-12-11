@@ -6,15 +6,11 @@ import entities.GlitchDecorator;
 import entities.Monster;
 import entities.Player;
 
-public final class Battle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
+public final class Battle extends Fight { // final, because the constructor calls startAttempt()
     /*
     Summary:
-    One fight between the player and one encounter's monster (E1 to E4).
-    Fight runs the turns (see Fight for how a fight is driven); Battle only fills in
-    what's different about a single monster:
-    - a fresh monster from the encounter on every attempt
-    - the monster's own start-of-turn effects and its full-damage hit (BR-7, BR-8, BR-10)
-    - a glitch wraps the monster in a GlitchDecorator (BR-25)
+    A fight against a single monster. Fight runs the turns; Battle only says
+    how one monster is made, takes its turn and gets glitched.
      */
     private final MonsterEncounter encounter;
     private Monster monster; // made again for each attempt
@@ -89,7 +85,7 @@ public final class Battle extends Fight { // final: the constructor calls startA
         enemyChanged(); // there's only the one
     }
 
-    // BR-25: its next hit loses the battle
+    // Its next hit loses the battle
     @Override
     protected void glitchEnemy() {
         monster = new GlitchDecorator(monster);

@@ -27,21 +27,16 @@ import java.util.Scanner;
 public class ConsoleGame {
     /*
     Summary:
-    Plays the fights of Acts 1 and 2 in the terminal (roadmap B5): E1 to E4 in order,
-    with each chest's reward in between, and a retry after a loss.
-    Weapons are equipped only between fights, before the next one starts (BR-12).
-
-    It's the console's View and Controller: it reads the player's choices, calls Battle,
-    and shows the state. Every rule lives in Battle; this class only asks and prints.
-    The JavaFX screens (roadmap C) will do the same job with buttons.
+    Plays the fights of Acts 1 and 2 in the terminal, with each chest's reward in between
+    and a retry after a loss. It only asks and prints: every rule lives in Battle.
      */
-    private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before E1
+    private static final int OMNIS_CODE_BLOCKS = 1; // Omnis's gift before the first fight
     private static final List<MonsterEncounter> FIGHTS = Encounters.ACTS_1_AND_2;
-    private static final Reward[] REWARDS = {       // given after each fight (battle-rules §9)
+    private static final Reward[] REWARDS = {       // given after each fight
         new Reward(new EarthHammer(), 3),
         new Reward(new WaterBow(), 2),
         new Reward(new WindGauntlet(), 3),
-        new Reward(null, 3)                         // E4's chest: Code Blocks only ("MALAS!")
+        new Reward(null, 3)                         // the golem's chest: Code Blocks only
     };
 
     private final Scanner input;
@@ -118,7 +113,7 @@ public class ConsoleGame {
 
     private void edit(Battle battle) {
         if (player.getCodeBlocks() == 0) {
-            System.out.println("  No Code Blocks left. You can only attack."); // BR-4
+            System.out.println("  No Code Blocks left. You can only attack.");
             return;
         }
         int kind = askNumber("Edit: 1) Change variant  2) Add ability  3) Change ability  4) Remove ability  5) Back", 1, 5);
@@ -158,7 +153,7 @@ public class ConsoleGame {
                 + " | ATK " + monster.getAttackPoints() + " | " + monster.getElement());
     }
 
-    // The monster as code: generated from its state every time, never stored (roadmap C3)
+    // The monster as code, built from its current state
     private static String codeOf(Monster monster) {
         StringBuilder code = new StringBuilder("class Monster extends " + monster.getVariant().getName());
         List<String> names = new ArrayList<>();
@@ -171,7 +166,7 @@ public class ConsoleGame {
         return code.toString();
     }
 
-    // A plain-text page of the Book; roadmap C4 builds the real one
+    // A plain-text page of Omnis
     private static void showOmnis(Monster monster) {
         System.out.println("\n--- Omnis: the " + monster.getSpecies() + " ---");
         System.out.println("Slots: " + monster.getSlotCount());
@@ -206,7 +201,7 @@ public class ConsoleGame {
         }
     }
 
-    // Between fights only: the weapon is locked once a fight starts (BR-12)
+    // Between fights only: the weapon is locked once a fight starts
     private void chooseWeapon() {
         List<Weapon> weapons = player.getWeapons();
         if (weapons.size() == 1) {
@@ -226,8 +221,8 @@ public class ConsoleGame {
         return weapon + " (+" + weapon.getPower() + (weapon.hasElement() ? ", " + weapon.getElement() : "") + ")";
     }
 
-    // BR-11's design rule: no fight may start weak to a weapon the player owns by then,
-    // so the variant edit is always needed. Fails at once if a new fight or chest breaks it.
+    // No fight may start weak to a weapon the player owns by then, so editing the variant
+    // is always needed. Fails at once if a new fight or chest breaks this.
     private static void checkStartingElements() {
         List<Weapon> owned = new ArrayList<>(List.of(new Dagger()));
         for (int i = 0; i < FIGHTS.size(); i++) {
@@ -235,7 +230,7 @@ public class ConsoleGame {
             for (Weapon weapon : owned) {
                 if (weapon.hasElement() && start.isWeakTo(weapon.getElement())) {
                     throw new IllegalStateException(FIGHTS.get(i).getTitle()
-                            + " starts weak to the " + weapon + " (breaks BR-11's design rule)");
+                            + " starts weak to the " + weapon);
                 }
             }
             if (REWARDS[i].weapon() != null) {

@@ -5,13 +5,7 @@ import java.util.List;
 
 /*
 Summary:
-Act 3 (Valtoria), in order: arriving at the park, then the Chimera in front of the cathedral.
-The lines are from the team's script. The fight starts once the player walks up to the Chimera
-after the talk, so she can change her weapon in between. A line with no speaker tells what happens.
-In front of the cathedral, the Chimera throws the player and Elowen back (StoryEffect). The player gets up
-at "Elowen!", and Elowen stays down until she wakes up after the fight.
-
-The Chimera's fight is Encounters.E5: three parts fought as one boss (see ChimeraBattle).
+Act 3 (Valtoria): arriving at the park, then the Chimera in front of the cathedral.
  */
 public class Act3 {
     private static final double START = 0.1;
@@ -45,7 +39,7 @@ public class Act3 {
             new Line("Player", "OMNISSSSS! Get ready to kill that monster."),
             new Line("Omnis", "Isang weapon lang ang pwede mong gamitin sa laban na 'to, so pumili ka na ngayon. Bawat parte may sariling element at ability."))).withSpriteAt(CHIMERA_SPRITE),
 
-        new StoryStep(CHIMERA, "Chimera", Encounters.E5, List.of(
+        new StoryStep(CHIMERA, "Chimera", Encounters.CHIMERA, List.of(
             new Line("Omnis", "This kid... Looks like you had some balls after all. Here, take these code blocks!", OMNIS_CODE_BLOCKS))).withSpriteAt(CHIMERA_SPRITE),
 
         new StoryStep(CHIMERA, "", null, List.of(

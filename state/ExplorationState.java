@@ -208,7 +208,7 @@ public class ExplorationState implements GameState {
             return;
         }
         stopWalking(); // the battle gets the keys now, so this never hears the key being let go
-        // Temporary: every fight counts as won, so the next lines are already waiting after it
+        // The player only leaves a fight by winning, so the story moves on while the screen is black
         game.showBattle(step.fight(), story.getScene().background(), this::finishStep);
     }
 

@@ -3,7 +3,7 @@ package battle.events;
 public enum BattleResult {
     /*
     Summary:
-    How a battle stands. GLITCHED is a defeat caused by a second wrong edit (BR-25).
+    How a battle stands. GLITCHED is a defeat caused by a second wrong edit.
      */
     ONGOING,
     VICTORY,

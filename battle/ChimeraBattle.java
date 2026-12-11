@@ -9,37 +9,19 @@ import entities.Monster;
 import entities.Player;
 import java.util.List;
 
-public final class ChimeraBattle extends Fight { // final: the constructor calls startAttempt() (see code-review R12)
+public final class ChimeraBattle extends Fight { // final, because the constructor calls startAttempt()
     /*
     Summary:
-    The final fight: the player against the Chimera's three parts. It follows the same
-    rules as Battle (turn order, Code Blocks, the weapon lock, the glitch), with these differences:
-
-    - The player selects a part (selectPart). The attack and every edit go to the selected part.
-      getMonster() is that part, so a screen written for one monster keeps working.
-    - The Chimera's turn: every living part runs its start-of-turn effects (BR-7), then ONE part
-      attacks. The attacker is a fixed rotation Head -> Upper body -> Lower body, skipping
-      destroyed parts. getNextAttacker() tells the player who it will be. Nothing is random (BR-6).
-    - A destroyed part can't be selected, attacked or edited, and its abilities stop.
-    - The player wins when every part is destroyed.
-    - Its hits do HIT_SCALE of the part's damage (see the tuning note below).
-    - A glitch (a second wrong edit) corrupts the selected part. It attacks next, and that hit loses the fight.
-
-    Fight runs the turns, the edits, the glitch and retry the same way it does for Battle;
-    ChimeraBattle only fills in the parts above.
+    The final fight against the Chimera's three parts. The player picks which part to hit and edit.
+    On the Chimera's turn every living part runs its start-of-turn effects, then one part attacks,
+    in a fixed order (Head, Upper body, Lower body). The player wins when every part is destroyed.
      */
-    /*
-    Tuning knob: how much of its damage each Chimera hit does. A simulation (the player has 100 HP
-    and 5 to 7 Code Blocks) showed that at 1.0 even the best plan only wins with about 50 HP left
-    and a sensible plan loses; at 0.5 a careless fight still loses, a sensible plan wins narrowly
-    and a clever one wins with about 70 HP. Change it here if the fight feels too hard or too easy.
-     */
-    public static final double HIT_SCALE = 0.5;
+    public static final double HIT_SCALE = 0.5; // each Chimera hit does half its damage, so the fight is fair
 
     private final ChimeraEncounter encounter;
     private Chimera chimera;          // these are made again for each attempt
     private ChimeraPart selected;
-    private ChimeraPart glitchedPart; // null unless a wrong edit corrupted a part (BR-25)
+    private ChimeraPart glitchedPart; // null unless a wrong edit corrupted a part
 
     public ChimeraBattle(Player player, ChimeraEncounter encounter) {
         super(player);
@@ -169,7 +151,7 @@ public final class ChimeraBattle extends Fight { // final: the constructor calls
         }
     }
 
-    // BR-25: the selected part becomes overpowered, and it attacks next
+    // The selected part becomes overpowered, and it attacks next
     @Override
     protected void glitchEnemy() {
         glitchedPart = selected;

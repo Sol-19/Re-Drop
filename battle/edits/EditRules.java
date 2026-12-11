@@ -9,25 +9,13 @@ import exceptions.InvalidMonsterException;
 public final class EditRules {
     /*
     Summary:
-    Judges one edit attempt and applies it if it's allowed (BR-20 to BR-25):
-    - no Code Blocks left:      not allowed at all (BR-4)
-    - a harmless mistake:       refused for free (a wrong slot, a duplicate, BR-23)
-    - a wrong edit:             the first one only warns (BR-24), the second one glitches (BR-25)
-    - otherwise:                applied, for 1 Code Block (BR-20)
-
-    It answers with an EditResult. Battle then does what that means for the fight:
-    still the player's turn after APPLIED, an overpowered monster's turn after GLITCHED.
-    The edit itself validates and applies itself through Monster (BR-22).
-
-    One is made for each attempt at a fight, so the warning
-    comes back on a retry (BR-30).
-
-    Only Battle uses this class. It's public only because Battle sits in the parent package
-    (Java has no "parent package only" access). Everything outside battle/ goes through Battle.
+    Judges one edit and applies it if it's allowed. A harmless mistake is refused for free,
+    the first wrong edit only warns, the second one glitches, and anything else costs 1 Code Block.
+    A new one is made for each attempt, so the warning comes back on a retry.
      */
     private final Player player;
     private final BattleEvents events;
-    private boolean warned = false; // BR-24: the battle's one warning is used up
+    private boolean warned = false; // the battle's one warning is used up
 
     public EditRules(Player player, BattleEvents events) {
         this.player = player;
@@ -37,13 +25,13 @@ public final class EditRules {
     // Tries one edit. Throws IllegalStateException if there are no Code Blocks left.
     public EditResult attempt(Runnable edit) {
         if (player.getCodeBlocks() == 0) {
-            throw new IllegalStateException("No Code Blocks left"); // BR-4
+            throw new IllegalStateException("No Code Blocks left");
         }
         try {
             edit.run();
         } catch (HarmlessEditException e) {
             events.message(e.getMessage());
-            return EditResult.REFUSED; // BR-23: free, still the player's turn
+            return EditResult.REFUSED; // free, still the player's turn
         } catch (InvalidEditException | InvalidMonsterException e) {
             return wrongEdit(e.getMessage());
         }
@@ -56,8 +44,7 @@ public final class EditRules {
         warned = false;
     }
 
-    // BR-24: the first wrong edit only warns (free, not applied).
-    // BR-25: the second one glitches the monster; Battle carries that out.
+    // The first wrong edit only warns; the second one glitches the monster
     private EditResult wrongEdit(String reason) {
         if (!warned) {
             warned = true;

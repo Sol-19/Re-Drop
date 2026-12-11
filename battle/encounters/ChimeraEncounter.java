@@ -8,7 +8,7 @@ public final class ChimeraEncounter extends Encounter {
     /*
     Summary:
     The Chimera's fight: three part encounters (head, upper body, lower body) fought as one boss.
-    createChimera() builds fresh parts every time, so a retry starts from a clean slate (BR-30).
+    createChimera() builds fresh parts every time, so a retry starts from a clean slate.
     Each part is checked when its own MonsterEncounter is written.
      */
     private static final String MUSIC = "boss";

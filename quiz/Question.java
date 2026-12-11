@@ -3,10 +3,7 @@ import java.util.List;
 
 /*
 Summary:
-One multiple-choice question. The scene that owns a chest writes its questions,
-so the quiz logic never needs to know what they are about.
-correctIndex is the position of the right answer in choices, starting at 0.
-It never changes, so a scene can keep it as constant data.
+One multiple-choice question. correctIndex is the position of the right answer, starting at 0.
  */
 
 public record Question(String prompt, List<String> choices, int correctIndex) {

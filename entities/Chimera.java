@@ -8,18 +8,9 @@ import java.util.Map;
 public class Chimera {
     /*
     Summary:
-    The final boss: three Monsters that fight as one (Head, Upper body, Lower body).
-    Chimera only keeps the parts and the order they attack in. It never prints
-    anything and never does damage: ChimeraBattle runs the fight, the same way Battle does.
-
-    A part at 0 HP is destroyed: it can't be attacked or edited, it is skipped when
-    the Chimera picks who attacks, and its abilities stop (ChimeraBattle only runs
-    start-of-turn effects for living parts).
-
-    The attack order is a fixed rotation (nothing is random, BR-6): after a part attacks,
-    the next living part in the order HEAD, UPPER_BODY, LOWER_BODY goes next.
-
-    The Chimera is defeated when every part is destroyed.
+    The final boss: three Monsters that fight as one. It keeps the parts and whose turn
+    it is to attack (Head, Upper body, Lower body, skipping destroyed parts).
+    It is defeated when every part is destroyed.
      */
     private final Map<ChimeraPart, Monster> parts = new EnumMap<>(ChimeraPart.class);
     private ChimeraPart lastAttacker = null; // null until the first attack

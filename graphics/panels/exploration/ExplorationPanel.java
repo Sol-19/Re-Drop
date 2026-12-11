@@ -42,7 +42,7 @@ public class ExplorationPanel extends StackPane {
     private static final String CHIMERA = "Chimera";
     private static final Set<String> MONSTERS = Set.of("AirSlime", "GaleWolf", "GraveGhoul", "StormGolem", CHIMERA); // the ones met here that have sprites
     private static final double MONSTER_WIDTH = 0.08; // part of the screen's width
-    private static final Element PAW = Element.EARTH;  // the Chimera's body, which throws the player (E5's parts before any edit)
+    private static final Element PAW = Element.EARTH;  // the Chimera's body, which throws the player
     private static final Element TAIL = Element.WIND;  // the Chimera's tail, which throws Elowen
 
     private static final double OMNIS_SIZE = 1.0 / 3;     // how big Omnis's pixels are next to the player's, so it's about her head's size

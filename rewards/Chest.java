@@ -7,12 +7,8 @@ import quiz.Quiz;
 
 /*
 Summary:
-A chest in a scene: the one question that guards it and the reward inside.
-The scene writes both. It never changes, so a scene can keep it as constant data.
-The reward comes out through open() once the quiz is answered. Right or wrong, the player
-gets the reward, since the story needs the weapon; a right answer adds QUIZ_BONUS Code Blocks.
-newQuiz() is called once, when the player reaches the chest. The story step ends
-after the quiz, so a chest is never opened twice and its question can't be tried again.
+A chest in a scene: the question that guards it and the reward inside. The player always
+gets the reward, and a right answer adds QUIZ_BONUS Code Blocks.
  */
 
 public final class Chest {

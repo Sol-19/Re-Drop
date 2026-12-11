@@ -6,10 +6,7 @@ public abstract class Weapon {
     /*
     Summary:
     Base class for the player's weapons. A weapon's power is added to the player's attack.
-    A weapon whose element is the monster's weakness deals double damage.
-
-    The Dagger has no element (getElement() returns null), so check hasElement() first.
-    getName() is the class name ("EarthHammer"), toString() the display name ("Earth Hammer").
+    The Dagger has no element, so check hasElement() before getElement().
      */
     private final int power;
     private final Element element; // null means no element

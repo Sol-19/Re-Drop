@@ -4,13 +4,8 @@ import java.util.List;
 
 /*
 Summary:
-One place in the story and what happens there, in order. The next scene starts
-after the last step. The background is a picture's name in graphics/assets/backgrounds.
-If hasInventory is false, the player's HP, Code Blocks and inventory are hidden.
-If startsLyingDown is true, the player is on the ground and gets up before the first step.
-The first step's sprite is already there while she lies down.
-The scenery (bushes and such) stays on the ground for the whole scene.
-If hasElowen is true, Elowen stands behind the player whenever there's dialogue.
+One place in the story and its steps, in order. The background is a picture's name in
+graphics/assets/backgrounds. Without an inventory, the player's HP, Code Blocks and items are hidden.
  */
 public record StoryScene(String name, String background, String music, boolean hasInventory,
                          boolean hasOmnis, boolean startsLyingDown, double startX, List<StoryStep> steps,

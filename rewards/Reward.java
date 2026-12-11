@@ -5,10 +5,8 @@ import items.weapons.Weapon;
 
 /*
 Summary:
-What a chest gives for a win: an optional weapon and some Code Blocks.
-The scene that has the chest decides both (the last chest gives only Code Blocks).
-A weapon the player already owns is skipped, so giving a reward never crashes.
-Code Blocks are the resource spent on edits (Player.spendCodeBlock).
+What a chest gives: an optional weapon and some Code Blocks.
+A weapon the player already owns is skipped.
  */
 
 public record Reward(Weapon weapon, int codeBlocks) {

@@ -6,10 +6,7 @@ import java.util.List;
 
 /*
 Summary:
-Act 1 (the dungeon), in order: the slime's room, then the wolf's room. The lines are from the team's script.
-Lines the player says during a fight aren't here, since they belong to the battle screen.
-Omnis gives the first Code Block on its line. Each chest's quiz opens after the line that mentions it,
-and the step after it reacts to what was inside.
+Act 1 (the dungeon): the slime's room, then the wolf's room.
  */
 public class Act1 {
     private static final double START = 0.25; // where the player found Omnis in Act 0
@@ -29,7 +26,7 @@ public class Act1 {
         new StoryStep(SLIME, "", null, List.of(
             new Line("Omnis", "Ganyan na ba ang mga kabataan ngayon? So disrespectful. Speaking of monsters, there's one behind you."))),
 
-        new StoryStep(SLIME, "AirSlime", Encounters.E1, List.of(
+        new StoryStep(SLIME, "AirSlime", Encounters.AIR_SLIME, List.of(
             new Line("Player", "Ano?! *screams* AHHH, ANO 'YAN?!"),
             new Line("Omnis", "Air slime. It's weak against sharp objects, but its Fortify makes it tough. Check your inventory, there should be a dagger there."),
             new Line("Player", "Found it! But what am I supposed to do? Ang tigas n'ya, parang hindi tatalab 'tong dagger."),
@@ -55,7 +52,7 @@ public class Act1 {
         new StoryStep(WOLF, "", null, List.of(
             new Line("Player", "Nakikita ko na 'yung exit!"))),
 
-        new StoryStep(WOLF, "GaleWolf", Encounters.E2, List.of( // it shows up after the fade
+        new StoryStep(WOLF, "GaleWolf", Encounters.GALE_WOLF, List.of( // it shows up after the fade
             new Line("Player", "Hala! Why is there a wolf guarding the entrance?!"),
             new Line("Gale Wolf", "*ROARS*"),
             new Line("Omnis", "That's a Gale Wolf, Wind element. With its thick fur and hide, your normal dagger is completely useless against it."),
