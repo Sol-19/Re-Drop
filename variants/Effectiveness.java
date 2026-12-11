@@ -3,10 +3,8 @@ package variants;
 public enum Effectiveness {
     /*
     Summary:
-    How well an attack's element does against a monster's element (BR-9).
-    Element.effectivenessAgainst(attack) picks one, and the damage is multiplied by it:
-    hitting the weakness doubles the damage, hitting a resistance halves it.
-    An attack with no element (the Dagger) is always NEUTRAL.
+    How well an attack's element does against a monster's element: a weakness doubles
+    the damage and a resistance halves it. An attack with no element is always NEUTRAL.
      */
     SUPER_EFFECTIVE(2.0),
     NEUTRAL(1.0),

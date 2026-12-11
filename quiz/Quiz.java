@@ -5,14 +5,8 @@ import java.util.List;
 public class Quiz {
     /*
     Summary:
-    One attempt at a chest's quiz. It asks the questions in order and counts the wrong answers.
-    The player may get MAX_MISTAKES wrong; the one after that fails the quiz.
-    A wrong answer still moves on to the next question.
-    A chest asks one question, so with MAX_MISTAKES at 0 a right answer passes and a wrong one fails.
-
-    A quiz is used up once it is passed or failed, so it can't be answered twice:
-    the player doesn't get a second try at the same chest.
-    It never prints anything: the screen asks it for the current question and shows it.
+    One attempt at a chest's quiz. It asks the questions in order and fails once the player
+    gets more than MAX_MISTAKES wrong. It can only be answered once.
      */
 
     public static final int MAX_MISTAKES = 0;
