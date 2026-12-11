@@ -220,8 +220,13 @@ public class ExplorationState implements GameState {
 
     // Opens the chest for the answered quiz and returns what it gave, e.g. "Earth Hammer + 3 Code Blocks"
     private String takeReward(Chest chest, Quiz quiz) {
-        String reward = chest.open(quiz, Player.getInstance());
+        Player player = Player.getInstance();
+        int weaponsBefore = player.getWeapons().size();
+        String reward = chest.open(quiz, player);
         showPlayer();
+        if (player.getWeapons().size() > weaponsBefore) {
+            screen.shineBackpack();
+        }
         return reward;
     }
 

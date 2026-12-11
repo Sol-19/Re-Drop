@@ -3,6 +3,7 @@ package graphics.panels.exploration;
 import entities.Player;
 import graphics.assets.CodeBlock;
 import graphics.assets.HealthBar;
+import graphics.assets.Shine;
 import graphics.assets.Sprites;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
@@ -20,6 +21,8 @@ The player's HP and Code Blocks while exploring, and the backpack that opens the
  */
 public class PlayerInfoPanel extends HBox {
     private static final int BACKPACK_HEIGHT = 60; // twice its size in pixels, so it stays sharp
+    private static final double GLOW_MIN = 6;  // the glow's radius at its smallest
+    private static final double GLOW_MAX = 18; // and at its biggest
     private static final int CODE_BLOCK_HEIGHT = 64; // its own size in pixels, so it stays sharp
     private static final int HEALTH_BAR_SCALE = 2; // smaller than in battle, so it doesn't crowd the scene
 
@@ -30,11 +33,12 @@ public class PlayerInfoPanel extends HBox {
     private final HealthBar health = new HealthBar(HEALTH_BAR_SCALE);
     private final Label codeBlocks = new Label();
     private final Button inventoryButton = new Button("(I)");
+    private final ImageView backpack = new ImageView(Sprites.loadUnscaled("ui/backpack"));
+    private final Shine shine = new Shine(backpack, GLOW_MIN, GLOW_MAX);
 
     public PlayerInfoPanel() {
         super(20);
         setAlignment(Pos.CENTER_LEFT);
-        ImageView backpack = new ImageView(Sprites.loadUnscaled("ui/backpack"));
         backpack.setSmooth(false);
         backpack.setPreserveRatio(true);
         backpack.setFitHeight(BACKPACK_HEIGHT);
@@ -55,6 +59,15 @@ public class PlayerInfoPanel extends HBox {
     public void showPlayer(Player player) {
         health.show(player);
         codeBlocks.setText("x" + player.getCodeBlocks());
+    }
+
+    // A new weapon: the backpack glows until the inventory is opened
+    public void shineBackpack() {
+        shine.start();
+    }
+
+    public void stopShining() {
+        shine.stop();
     }
 
     public void setOnInventory(Runnable action) {

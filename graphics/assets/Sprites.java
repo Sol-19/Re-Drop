@@ -28,8 +28,16 @@ public class Sprites {
         return new Image(url(name));
     }
 
+    public static boolean exists(String name) {
+        return Sprites.class.getResource(path(name)) != null;
+    }
+
     // Found on the classpath, so it works from the project folder and from the jar
     private static String url(String name) {
-        return Sprites.class.getResource("/graphics/assets/" + name + ".png").toExternalForm();
+        return Sprites.class.getResource(path(name)).toExternalForm();
+    }
+
+    private static String path(String name) {
+        return "/graphics/assets/" + name + ".png";
     }
 }
