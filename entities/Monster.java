@@ -11,14 +11,8 @@ import java.util.List;
 public class Monster extends Entity {
     /*
     Summary:
-    A monster is a Variant (its kind: element, base HP, base attack) plus its ability slots.
-
-    Monster is the only way to read or edit a monster's abilities. Its max HP is always
-    its variant's base HP (BR-27): a variant change keeps the same HP percentage,
-    and ability edits never change max HP.
-
-    Abilities never appear here by name. The only ability rule Monster runs itself is
-    startTurn: it adds up every TurnStartEffect (BR-7).
+    A monster is a Variant (its element, base HP and base attack) plus its ability slots.
+    It is the only way to read or edit a monster's abilities.
      */
     private Variant variant;
     private final AbilitySlots abilities;
@@ -99,16 +93,13 @@ public class Monster extends Entity {
             throw new HarmlessEditException("It already has its " + variant.getName() + " form.");
         }
         this.variant = variant;
-        setMaxHealthPoints(variant.getBaseHp()); // keeps the HP percentage (BR-26)
+        setMaxHealthPoints(variant.getBaseHp()); // keeps the HP percentage
         this.setAttackPoints(variant.getBaseAttack());
     }
 
     /*
-    The start of the monster's turn (battle rules BR-7).
-    Every TurnStartEffect adds up into one HP change, so their order never matters.
-    Each one is a percent of max HP, rounded on its own; a loss is at least 1 HP.
-    A combo like Frenzy counts here only for its HP part.
-    The change goes through takeDamage, so a loss can defeat the monster before it attacks.
+    The start of the monster's turn: every TurnStartEffect adds up into one HP change.
+    A loss goes through takeDamage, so it can defeat the monster before it attacks.
      */
     public void startTurn() {
         int change = 0;

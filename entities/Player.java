@@ -7,13 +7,8 @@ import java.util.List;
 public class Player extends Entity{
     /*
     Summary:
-    This is a class for the Player. There's only one in the whole game (a Singleton), so everything
-    gets the same HP, Code Blocks and weapons from Player.getInstance(). Its starting stats are the constants below.
-    The player starts with the Dagger (equipped) and no Code Blocks.
-    Code Blocks are spent on edits; weapons are found in chests and kept in the inventory.
-
-    One weapon is equipped at a time, and it can only be changed outside a fight (BR-12):
-    a Battle takes the equipped weapon when it starts and keeps it, retries included.
+    The player. There's only one (a Singleton), shared through Player.getInstance().
+    She starts with the Dagger and no Code Blocks, and can only change weapons outside a fight.
      */
     private static final int STARTING_HP = 100;
     private static final int STARTING_ATTACK = 10;

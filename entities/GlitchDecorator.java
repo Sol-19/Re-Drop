@@ -7,7 +7,7 @@ import variants.Variant;
 public class GlitchDecorator extends Monster {
     /*
     Summary:
-    Wraps a monster to turn it into its glitched form (BR-25). It has its own overpowered HP and attack.
+    Wraps a monster to turn it into its glitched form. It has its own overpowered HP and attack.
     Everything else, like the variant and the abilities, still comes from the monster inside.
      */
     private static final int HP = 99999;
