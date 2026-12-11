@@ -1,0 +1,9 @@
+{
+  "java.project.sourcePaths": [
+    "."
+  ],
+  "java.project.referencedLibraries": [
+    "C:/path/to/javafx-sdk-26/lib/**/*.jar",
+    "lib/**/*.jar"
+  ]
+}
