@@ -1,6 +1,5 @@
 package sounds;
 
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.scene.media.AudioClip;
@@ -57,6 +56,6 @@ public class Sounds {
     }
 
     private static String url(String path) {
-        return new File("sounds/" + path).toURI().toString();
+        return Sounds.class.getResource("/sounds/" + path).toExternalForm(); // works from the project folder and from the jar
     }
 }

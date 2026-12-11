@@ -14,6 +14,12 @@
 
 “Re:Drop” is an interactive turn-based RPG game. It follows the story of a 2nd year BSCS student, trying to drop Math 54 in CAS, then got thrown into another world after slipping on the stairs. The main character has a talking encyclopedia that shows the traits or the ‘inner code’ of a monster. The main character can modify a monster’s ‘code’ before attacking, so they can battle the monster effectively. But putting in the wrong code can make monsters bugged which makes them overpowered and ends the battle with a failure. Through this, the game helps players understand OOP concepts like inheritance and interfaces by actually using them in battle instead of just memorizing them.
 
+## Download
+
+Get `Re-Drop-windows.zip` from the [latest release](https://github.com/Sol-19/Re-Drop/releases/latest), unzip it, and open `Re-Drop.exe`. Nothing else needs to be installed. It only runs on Windows.
+
+The first time, Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**.
+
 ## Key Features
 
 - **Isekai Storyline**: four acts: CAS, the Dungeon, the Forest, and the city of Valtoria
@@ -48,12 +54,16 @@ From the project folder, with your JavaFX path in the first line:
 ```
 $fx = "C:\path\to\javafx-sdk-26\lib"
 javac -d out --module-path $fx --add-modules javafx.controls,javafx.media (Get-ChildItem -Recurse -Filter *.java -Exclude *Test.java).FullName
-java --module-path $fx --add-modules javafx.controls,javafx.media --enable-native-access=javafx.graphics,javafx.media -cp out Main
+java --module-path $fx --add-modules javafx.controls,javafx.media --enable-native-access=javafx.graphics,javafx.media -cp "out;." Main
 ```
 
 There is also a text version of the battles that runs without JavaFX: `java -cp out Check`.
 
 For testing, add `-Dredrop.dev=true` after `java` to get a SKIP BATTLE button in every fight. VS Code's **Run Re:Drop** already does this.
+
+### Making the download
+
+Run `package.ps1` with a JDK that has JavaFX built in, like Liberica JDK 26 Full. It makes `dist/Re-Drop-windows.zip`.
 
 ## Controls
 
