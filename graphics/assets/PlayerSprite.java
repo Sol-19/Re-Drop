@@ -196,11 +196,9 @@ public class PlayerSprite extends ImageView {
 
     // The bandaged picture at low HP. A sprite without one (like the dagger's) stays as it is
     private Image picture(String sprite) {
-        if (lowHealth) {
-            Image bandaged = SPRITES.computeIfAbsent("player/low-health-" + sprite, Sprites::load);
-            if (!bandaged.isError()) {
-                return bandaged;
-            }
+        String bandaged = "player/low-health-" + sprite;
+        if (lowHealth && Sprites.exists(bandaged)) {
+            return SPRITES.computeIfAbsent(bandaged, Sprites::load);
         }
         return SPRITES.computeIfAbsent("player/" + sprite, Sprites::load);
     }
