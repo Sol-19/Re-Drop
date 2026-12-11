@@ -6,7 +6,7 @@
       "name": "Run Re:Drop",
       "request": "launch",
       "mainClass": "Main",
-      "vmArgs": "--module-path \"C:/path/to/javafx-sdk-26/lib\" --add-modules javafx.controls,javafx.media --enable-native-access=javafx.graphics,javafx.media"
+      "vmArgs": "-Dredrop.dev=true --module-path \"C:/path/to/javafx-sdk-26/lib\" --add-modules javafx.controls,javafx.media --enable-native-access=javafx.graphics,javafx.media"
     },
     {
       "type": "java",
