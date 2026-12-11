@@ -1,2 +1,5 @@
 # Compiled Java classes
 *.class
+
+# Compiled tests
+out/
