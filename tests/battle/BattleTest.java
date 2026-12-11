@@ -10,6 +10,7 @@ import battle.encounters.MonsterEncounter;
 import battle.events.BattleResult;
 import entities.Player;
 import items.weapons.Dagger;
+import items.weapons.EarthHammer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,6 +67,17 @@ class BattleTest {
         assertEquals(player.getMaxHealthPoints(), player.getHealthPoints());
         assertEquals(60, battle.getMonster().getHealthPoints());
         assertTrue(battle.getMonster().getAbilities().isEmpty());
+    }
+
+    @Test
+    void retryUsesTheNewlyEquippedWeapon() {
+        Battle battle = new Battle(player, slime);
+        if (!player.owns(new EarthHammer())) {
+            player.addWeapon(new EarthHammer());
+        }
+        player.equip(new EarthHammer());
+        battle.retry();
+        assertEquals("EarthHammer", battle.getWeapon().getName());
     }
 
     @Test
