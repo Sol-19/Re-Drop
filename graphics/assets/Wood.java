@@ -24,9 +24,11 @@ The wooden look shared by the whole game.
 A panel gets it with setStyle(Wood.PANEL_STYLE), a button with Wood.styleButton(button).
  */
 public class Wood {
+    private static final String WOOD_URL = Wood.class.getResource("/graphics/assets/ui/dark-wood.png").toExternalForm();
+
     // For setStyle(). Every label inside the panel is white
     public static final String PANEL_STYLE =
-            "-fx-background-image: url('file:graphics/assets/ui/dark-wood.png');"
+            "-fx-background-image: url('" + WOOD_URL + "');"
             + "-fx-background-repeat: repeat; -fx-border-color: #1c0f09; -fx-border-width: 3;"
             + "-fx-text-background-color: white;";
 
