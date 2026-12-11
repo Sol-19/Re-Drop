@@ -53,6 +53,8 @@ java --module-path $fx --add-modules javafx.controls,javafx.media --enable-nativ
 
 There is also a text version of the battles that runs without JavaFX: `java -cp out Check`.
 
+For testing, add `-Dredrop.dev=true` after `java` to get a SKIP BATTLE button in every fight. VS Code's **Run Re:Drop** already does this.
+
 ## Controls
 
 | Where | Key | What it does |
