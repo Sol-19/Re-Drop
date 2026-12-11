@@ -48,7 +48,7 @@ From the project folder, with your JavaFX path in the first line:
 ```
 $fx = "C:\path\to\javafx-sdk-26\lib"
 javac -d out --module-path $fx --add-modules javafx.controls,javafx.media (Get-ChildItem -Recurse -Filter *.java -Exclude *Test.java).FullName
-java --module-path $fx --add-modules javafx.controls,javafx.media -cp out Main
+java --module-path $fx --add-modules javafx.controls,javafx.media --enable-native-access=javafx.graphics,javafx.media -cp out Main
 ```
 
 There is also a text version of the battles that runs without JavaFX: `java -cp out Check`.
