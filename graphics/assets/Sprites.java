@@ -21,10 +21,15 @@ public class Sprites {
     // For a sprite with another height, in pixels.
     // Enlarged without smoothing (the last false), so the pixel art stays sharp
     public static Image load(String name, int height) {
-        return new Image("file:graphics/assets/" + name + ".png", 0, height * SCALE, true, false);
+        return new Image(url(name), 0, height * SCALE, true, false);
     }
 
     public static Image loadUnscaled(String name) {
-        return new Image("file:graphics/assets/" + name + ".png");
+        return new Image(url(name));
+    }
+
+    // Found on the classpath, so it works from the project folder and from the jar
+    private static String url(String name) {
+        return Sprites.class.getResource("/graphics/assets/" + name + ".png").toExternalForm();
     }
 }
