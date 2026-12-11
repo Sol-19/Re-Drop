@@ -18,10 +18,10 @@ public abstract class Fight {
     Summary:
     The turn flow shared by Battle and ChimeraBattle: whose turn it is, the order of each step,
     and when the fight ends. The steps are final here (Template Method), and the subclasses only
-    fill in the protected abstract methods. The weapon is locked for the whole fight.
+    fill in the protected abstract methods. The weapon is locked for each attempt.
      */
     private final Player player;
-    private final Weapon weapon;          // locked for the whole fight
+    private Weapon weapon;                // locked until the next attempt
     private final int startingCodeBlocks; // given back on a retry
     private final BattleEvents events = new BattleEvents();
     private EditRules editRules;          // made again for each attempt
@@ -35,7 +35,6 @@ public abstract class Fight {
             throw new IllegalArgumentException("A battle needs a player");
         }
         this.player = player;
-        this.weapon = player.getEquippedWeapon();
         this.startingCodeBlocks = player.getCodeBlocks();
     }
 
@@ -43,7 +42,7 @@ public abstract class Fight {
         events.add(listener);
     }
 
-    // The weapon this fight uses: the one equipped when it started
+    // The weapon this attempt uses: the one equipped when it started
     public Weapon getWeapon() {
         return weapon;
     }
@@ -133,8 +132,8 @@ public abstract class Fight {
 
     // ---- Retry ----
 
-    // Starts the fight again with fresh enemies, full HP and the starting Code Blocks.
-    // The weapon stays the same, and a won fight can't be retried.
+    // Starts the fight again with fresh enemies, full HP, the starting Code Blocks
+    // and the weapon equipped now. A won fight can't be retried.
     public final void retry() {
         if (result == BattleResult.VICTORY) {
             throw new IllegalStateException("The battle is already won");
@@ -160,9 +159,10 @@ public abstract class Fight {
         return events;
     }
 
-    // New enemies, new edit rules and a full-HP player, at the start and on every retry.
+    // The equipped weapon, new enemies, new edit rules and a full-HP player, at the start and on every retry.
     // Subclasses call it last in their constructors, so their fields are ready for createEnemies().
     protected final void startAttempt() {
+        weapon = player.getEquippedWeapon();
         createEnemies();
         editRules = new EditRules(player, events);
         glitched = false;

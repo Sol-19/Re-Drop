@@ -93,8 +93,12 @@ public class BattleScreen extends StackPane {
         next.run();
     }
 
-    public void showBattleFailed() {
-        battleFailedPanel.setVisible(true);
+    public void showBattleFailed(Player player) {
+        battleFailedPanel.show(player);
+    }
+
+    public void setOnWeaponChosen(Consumer<Weapon> action) {
+        battleFailedPanel.setOnWeaponChosen(action);
     }
 
     public void setOnTryAgain(Runnable action) {

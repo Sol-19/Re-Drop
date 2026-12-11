@@ -12,6 +12,7 @@ import entities.ChimeraPart;
 import entities.Monster;
 import entities.Player;
 import graphics.screens.BattleScreen;
+import items.weapons.Weapon;
 import java.util.function.Supplier;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
@@ -36,6 +37,7 @@ public class BattleState implements GameState, BattleListener {
         screen.setOnSkip(this::skip);
         screen.setOnAttack(this::attack);
         screen.setOnTryAgain(this::tryAgain);
+        screen.setOnWeaponChosen(this::equip);
         screen.setOnVariantTyped(this::changeVariant);
         screen.setOnAbilityTyped(this::changeAbility);
         screen.setOnAbilityTrashed(this::removeAbility);
@@ -149,7 +151,7 @@ public class BattleState implements GameState, BattleListener {
         if (battle.getResult() == BattleResult.VICTORY) {
             game.showExploration();
         } else if (battle.isOver()) {
-            screen.showBattleFailed();
+            screen.showBattleFailed(player);
         }
     }
 
@@ -157,6 +159,12 @@ public class BattleState implements GameState, BattleListener {
     private void skip() {
         player.setHealthPoints(player.getMaxHealthPoints());
         game.showExploration();
+    }
+
+    // After a loss: the next attempt uses this weapon
+    private void equip(Weapon weapon) {
+        player.equip(weapon);
+        screen.showBattleFailed(player);
     }
 
     private void tryAgain() {
