@@ -26,6 +26,7 @@ public class Fonts {
 
     // Returns the font's family name. The size doesn't matter here, each text sets its own
     private static String load(String name) {
-        return Font.loadFont("file:graphics/assets/fonts/" + name + ".ttf", 0).getFamily();
+        String url = Fonts.class.getResource("/graphics/assets/fonts/" + name + ".ttf").toExternalForm();
+        return Font.loadFont(url, 0).getFamily();
     }
 }
