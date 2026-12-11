@@ -5,10 +5,8 @@ import java.util.List;
 
 /*
 Summary:
-Act 2 (the forest), in order: meeting Elowen, the ghoul, then the golem.
-The lines are from the team's script. Each fight is two steps: the talk, then the fight once
-the player walks up to the monster, so she can change her weapon in between.
-Each chest's quiz opens after the last line of its step, and the step after it reacts to what was inside.
+Act 2 (the forest): meeting Elowen, the ghoul, then the golem. Each fight is two steps,
+the talk and then the fight, so the player can change her weapon in between.
  */
 public class Act2 {
     private static final double START = 0.1;

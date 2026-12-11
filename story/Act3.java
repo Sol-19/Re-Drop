@@ -5,13 +5,7 @@ import java.util.List;
 
 /*
 Summary:
-Act 3 (Valtoria), in order: arriving at the park, then the Chimera in front of the cathedral.
-The lines are from the team's script. The fight starts once the player walks up to the Chimera
-after the talk, so she can change her weapon in between. A line with no speaker tells what happens.
-In front of the cathedral, the Chimera throws the player and Elowen back (StoryEffect). The player gets up
-at "Elowen!", and Elowen stays down until she wakes up after the fight.
-
-The Chimera's fight is Encounters.CHIMERA: three parts fought as one boss (see ChimeraBattle).
+Act 3 (Valtoria): arriving at the park, then the Chimera in front of the cathedral.
  */
 public class Act3 {
     private static final double START = 0.1;

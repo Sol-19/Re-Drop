@@ -6,10 +6,7 @@ import java.util.List;
 
 /*
 Summary:
-Act 1 (the dungeon), in order: the slime's room, then the wolf's room. The lines are from the team's script.
-Lines the player says during a fight aren't here, since they belong to the battle screen.
-Omnis gives the first Code Block on its line. Each chest's quiz opens after the line that mentions it,
-and the step after it reacts to what was inside.
+Act 1 (the dungeon): the slime's room, then the wolf's room.
  */
 public class Act1 {
     private static final double START = 0.25; // where the player found Omnis in Act 0

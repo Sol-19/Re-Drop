@@ -5,7 +5,6 @@ import java.util.List;
 /*
 Summary:
 Act 0: the player rushes to Colsec, slips on the stairs and wakes up in a dungeon.
-The lines are from the team's script.
  */
 public class Act0 {
     private static final double START = 0.1;
