@@ -26,6 +26,11 @@ public class InventoryPanel extends VBox {
     private Consumer<Weapon> onWeaponChosen;
 
     public InventoryPanel() {
+        this("I or Esc: close");
+    }
+
+    // The hint is the line under the weapons
+    public InventoryPanel(String hint) {
         setStyle(Wood.PANEL_STYLE);
         setSpacing(10);
         setPadding(new Insets(12));
@@ -33,7 +38,7 @@ public class InventoryPanel extends VBox {
         setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         Label title = new Label("Inventory");
         title.setStyle(Fonts.HEADING_STYLE);
-        getChildren().addAll(title, weapons, new Label("I or Esc: close"));
+        getChildren().addAll(title, weapons, new Label(hint));
     }
 
     // The action gets the weapon the player clicked
