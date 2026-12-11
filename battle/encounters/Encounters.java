@@ -5,29 +5,21 @@ import java.util.List;
 public final class Encounters {
     /*
     Summary:
-    The scripted fights of Acts 1 and 2, in story order (battle-rules §9).
-    Each one starts in an element the player's weapons can't beat yet,
-    so editing the variant is what makes it beatable.
-    E1 is the exception: the Dagger can always hit the slime, and editing its
-    abilities (Fortify) is what makes the fight easier.
+    Every scripted fight, in story order. Most monsters start in an element the
+    player's weapons can't beat yet, so editing the variant is what makes them beatable.
      */
-    public static final MonsterEncounter E1 = new MonsterEncounter("E1: Air Slime", "AirSlime", "Fortify");
-    public static final MonsterEncounter E2 = new MonsterEncounter("E2: Gale Wolf", "GaleWolf", "Berserk", "Fortify", "Glass");
-    public static final MonsterEncounter E3 = new MonsterEncounter("E3: Ghoul", "GraveGhoul", "Regeneration", "LowPower");
-    public static final MonsterEncounter E4 = new MonsterEncounter("E4: Golem", "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
+    public static final MonsterEncounter AIR_SLIME = new MonsterEncounter("Air Slime", "AirSlime", "Fortify");
+    public static final MonsterEncounter GALE_WOLF = new MonsterEncounter("Gale Wolf", "GaleWolf", "Berserk", "Fortify", "Glass");
+    public static final MonsterEncounter GRAVE_GHOUL = new MonsterEncounter("Ghoul", "GraveGhoul", "Regeneration", "LowPower");
+    public static final MonsterEncounter STORM_GOLEM = new MonsterEncounter("Golem", "StormGolem", "Stoneform", "Crystallize", "Hibernate", "Decay");
 
-    /*
-    E5: the Chimera, in Act 3. Three parts fought as one boss (see ChimeraBattle).
-    Every weapon the player owns is strong against one part, weak against another
-    and neutral against the third. The Wolf is Wind: nothing the player owns hits Wind hard,
-    so it has to be edited.
-     */
-    public static final ChimeraEncounter E5 = new ChimeraEncounter("E5: Chimera",
-            new MonsterEncounter("E5: Chimera's Head", "EmberGhoul", "Regeneration", "Ravenous"),
-            new MonsterEncounter("E5: Chimera's Upper body", "GraniteGolem", "Stoneform", "Fortify"),
-            new MonsterEncounter("E5: Chimera's Lower body", "GaleWolf", "Berserk"));
+    // Every weapon is strong against one part, weak against another and neutral against the third
+    public static final ChimeraEncounter CHIMERA = new ChimeraEncounter("Chimera",
+            new MonsterEncounter("Chimera's Head", "EmberGhoul", "Regeneration", "Ravenous"),
+            new MonsterEncounter("Chimera's Upper body", "GraniteGolem", "Stoneform", "Fortify"),
+            new MonsterEncounter("Chimera's Lower body", "GaleWolf", "Berserk"));
 
-    public static final List<MonsterEncounter> ACTS_1_AND_2 = List.of(E1, E2, E3, E4);
+    public static final List<MonsterEncounter> ACTS_1_AND_2 = List.of(AIR_SLIME, GALE_WOLF, GRAVE_GHOUL, STORM_GOLEM);
 
     private Encounters() {
         // only holds data, never created

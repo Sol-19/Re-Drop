@@ -9,16 +9,11 @@ import entities.Player;
 import exceptions.InvalidEditException;
 import exceptions.InvalidMonsterException;
 
-public final class MonsterEncounter extends Encounter { // final: the constructor calls createMonster() (see code-review R12)
+public final class MonsterEncounter extends Encounter { // final, because the constructor calls createMonster()
     /*
     Summary:
-    A fight against one monster: its title, and the monster's variant and starting
-    abilities, kept as names. createMonster() builds a fresh monster with new ability
-    objects every time, so a retry always starts from a clean slate (BR-30).
-
-    The constructor builds one monster straight away, so a broken script
-    (an unknown name, an ability the species can't have) fails when it's written,
-    not in the middle of a fight.
+    A fight against one monster, kept as names. createMonster() builds a fresh monster every time,
+    and the constructor builds one straight away so a typo fails at startup, not mid-fight.
      */
     private static final String MUSIC = "battle";
 

@@ -54,7 +54,7 @@ public class Act2 {
             new Line("Omnis", "Wait lang! That's a Grave Ghoul, Earth element. Earth din ang hammer mo, so walang advantage laban sa armor niya. Tumingin ka sa entry ng Grave Ghoul para malaman kung anong p'wedeng i-edit sa kan'ya."),
             new Line("Player", "Okay, pag-iisipan ko what weapon to use!"))).withSpriteAt(GHOUL_SPRITE).fadingIn(),
 
-        new StoryStep(GHOUL, "GraveGhoul", Encounters.E3, List.of(
+        new StoryStep(GHOUL, "GraveGhoul", Encounters.GRAVE_GHOUL, List.of(
             new Line("Player", "Okay, ready na ako!"))).withSpriteAt(GHOUL_SPRITE),
 
         new StoryStep(GHOUL, "CHEST", null, Chests.GHOUL, List.of(
@@ -84,7 +84,7 @@ public class Act2 {
             new Line("Player", "Perfect, may mga codeblocks pa ako! I'll use it to edit!"),
             new Line("Omnis", "Matigas ang katawan niya, pero mabagal siyang umatake. If needed, tanggalin mo ang mga ability niya."))).withSpriteAt(GOLEM + StoryStep.SPRITE_GAP).fadingIn(),
 
-        new StoryStep(GOLEM, "StormGolem", Encounters.E4, List.of(
+        new StoryStep(GOLEM, "StormGolem", Encounters.STORM_GOLEM, List.of(
             new Line("Player", "Here I go!"))),
 
         new StoryStep(GOLEM, "CHEST", null, Chests.GOLEM, List.of(
