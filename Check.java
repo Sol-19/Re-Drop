@@ -4,7 +4,7 @@ import java.util.Scanner;
 public class Check {
     /*
     Summary:
-    Starts the console version of the game (roadmap B5): E1 to E4 in the terminal.
+    Starts the console version of the game: the first four fights in the terminal.
     The JavaFX game starts from Main.
      */
     public static void main(String[] args) {
