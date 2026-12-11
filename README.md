@@ -75,3 +75,23 @@ The Decorator design pattern is a structural design pattern that lets you attach
 The State design pattern is a behavioral design pattern that lets an object change its behavior when its internal state changes, appearing as if it changed its class.
 
 The title, exploration and battle are each a `GameState`. Each one has its own screen and decides what the keys do.
+
+## Running the Tests
+
+The JUnit 5 tests are in the `tests/` folder, and JUnit itself is in `lib/`. From the project folder, in PowerShell:
+
+```
+javac -d out -cp lib\junit-platform-console-standalone-1.11.4.jar (Get-ChildItem abilities,battle,entities,exceptions,items,quiz,rewards,variants,tests -Recurse -Filter *.java).FullName
+java -jar lib\junit-platform-console-standalone-1.11.4.jar execute -cp out --scan-classpath
+```
+
+| Test class | What it checks |
+| --- | --- |
+| `ElementTest` | each element's weakness and resistance |
+| `PlayerTest` | stats, Code Blocks and weapons |
+| `MonsterTest` | creating monsters, editing them, start-of-turn effects |
+| `DamageCalculatorTest` | damage with each element and ability |
+| `BattleTest` | edits, warnings, glitches, retries and winning |
+| `ChimeraBattleTest` | the Chimera's parts and turn order |
+| `QuizTest` | passing and failing a chest's quiz |
+| `ChestTest` | a chest's reward and bonus |
