@@ -1,4 +1,5 @@
 import controller.GameController;
+import graphics.assets.Sprites;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -19,6 +20,7 @@ public class Main extends Application {
         stage.setMinWidth(960);
         stage.setMinHeight(540);
         stage.setTitle("Re:Drop");
+        stage.getIcons().add(Sprites.loadUnscaled("icon"));
         stage.show();
         stage.setMaximized(true);
     }
