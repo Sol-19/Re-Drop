@@ -85,6 +85,10 @@ public class ExplorationScreen extends StackPane {
         return explorationPanel.isInventoryOpen();
     }
 
+    public void shineBackpack() {
+        explorationPanel.shineBackpack();
+    }
+
     public void showScene(StoryScene scene) {
         explorationPanel.showScene(scene);
     }

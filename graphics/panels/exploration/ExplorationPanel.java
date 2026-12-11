@@ -124,7 +124,12 @@ public class ExplorationPanel extends StackPane {
     public void toggleInventory() {
         if (playerInfo.canOpenInventory()) {
             inventory.setVisible(!inventory.isVisible());
+            playerInfo.stopShining();
         }
+    }
+
+    public void shineBackpack() {
+        playerInfo.shineBackpack();
     }
 
     // Turning it off also closes it
