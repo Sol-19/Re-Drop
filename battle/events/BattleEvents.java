@@ -9,12 +9,8 @@ import java.util.List;
 public final class BattleEvents {
     /*
     Summary:
-    Tells every BattleListener what happened in a fight (Observer).
-    Battle and EditRules report through this one object, so neither of them
-    loops over the listeners or knows who is listening (the console runner, the GUI).
-
-    Only Battle uses this class. It's public only because Battle sits in the parent package
-    (Java has no "parent package only" access). Outside battle/, add listeners with Battle.addListener.
+    Tells every BattleListener what happened in a fight (Observer), so the fight
+    never needs to know who is listening.
      */
     private final List<BattleListener> listeners = new ArrayList<>();
 
