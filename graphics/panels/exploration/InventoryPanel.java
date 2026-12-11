@@ -35,6 +35,7 @@ public class InventoryPanel extends VBox {
         setSpacing(10);
         setPadding(new Insets(12));
         setAlignment(Pos.CENTER);
+        weapons.setAlignment(Pos.CENTER); // with one or two weapons, the row is narrower than the panel
         setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); // only as big as what's inside
         Label title = new Label("Inventory");
         title.setStyle(Fonts.HEADING_STYLE);
